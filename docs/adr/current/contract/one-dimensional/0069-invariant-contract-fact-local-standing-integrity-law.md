@@ -30,9 +30,10 @@ Invariant declares the standing internal integrity law that factual information 
 the Contract Core. Fact declares the immutable information, while Invariant declares the property that information
 must satisfy. The two Contracts remain independent.
 
-An Invariant Definition declares its required factual observations and integrity law independently of a particular
-Fact Kind. The IDL selects the Fact to which the law applies (Section 4). Each application concerns exactly one
-complete canonical candidate of that Fact Kind, regardless of its formation path.
+An Invariant Definition declares its integrity law and requires one exact Versioned Fact Definition (Section 5.2).
+The IDL selects whether that law applies in the enclosing Core (Section 4). Each application concerns one complete
+canonical Fact material, regardless of its formation path. A Composite Fact may be judged as a whole; its actual
+Atomic constituents also receive their expressly selected unary Invariants under ADR-0068 Section 16.
 
 Every lawfully established Fact satisfies all Invariants applicable to its establishment. The obligation is to
 preserve this guarantee for the same immutable information under the applicable authority and validity laws, not to
@@ -53,28 +54,27 @@ as constructors, validators, services, repository hooks, Operation implementatio
 object methods. This makes the law dependent on those entry points and encourages Invariant to become a general
 validator for obligations that belong elsewhere.
 
-Allowing such a validator to inspect multiple Facts, populations, histories, repositories, State, Operation inputs,
-implementation-local values or arbitrary callbacks would turn Invariant into a hidden query and computation engine.
-The machine therefore needs a narrower authority: each Invariant application must be completely judgeable from one
-complete canonical candidate Fact.
+Allowing such a validator to inspect independently established Facts, populations, histories, repositories, State,
+Operation inputs, implementation-local values or arbitrary callbacks would turn Invariant into a hidden query and
+computation engine. Each Invariant application must instead be completely judgeable from one complete canonical Fact.
 
-Anything that needs another Fact, another machine surface, an external source, a history of separately established
-Facts or Operation-specific material is outside Invariant. This boundary still admits calculations over collections
-and structured values contained in the one Fact.
+Anything that needs independent factual information outside that subject, another machine surface, an external source
+or Operation-specific material is outside Invariant. This boundary admits calculations over the complete structure of
+one Fact, including its Atomic constituents and collections.
 
 ---
 
 ## 3. Decision Drivers
 
 Invariant is selected at the enclosing interface's explicit Core scope, through the Fact row in the IDL (Section 4).
-An Operation does not select, own, repeat or bypass the standing law. The Definition is reusable across Fact Kinds,
-but each declared application selects one exact Fact Kind and obtains all factual observations from one complete
-canonical candidate of that kind.
+An Operation does not select, own, repeat or bypass the standing law. Each Definition requires one exact Versioned
+Fact Definition and each application obtains its factual observations from one complete material of that Definition.
 
-The user declares the required observations, not a Change Proposal, current/proposed wrappers, populations,
-histories, graphs or backend coordinates. Invariant neither grants Fact meaning nor defines Fact changes. Fact
-Sameness and any coexistence restriction are outside its authority, as are State movement and the Operation
-algorithm. It cannot acquire another Fact or construct populations or graphs from separately established Facts.
+The user declares the required Fact, not a Change Proposal, current/proposed wrappers, populations of independent
+Facts, histories or backend coordinates. Invariant neither grants Fact meaning nor defines Fact changes. Fact
+Sameness and restrictions on the coexistence of independent Facts are outside its authority, as are State movement
+and the Operation algorithm. Invariant may observe the structure of its own subject but cannot acquire another
+independent Fact or construct a population or graph from separately established Facts.
 
 The admitted relation must be total, deterministic, terminating and completely refinable into Kontrakt-owned
 material. Host runtime behavior must not remain Contract authority. A backend may optimize judgment only when it
@@ -109,23 +109,27 @@ Each row selects one exact Fact Definition. A colon followed by a comma-separate
 that Fact; a row without such a list selects none. Neither row order nor Invariant list order establishes judgment
 order. No separate Fact vocabulary class or Invariant catalog is required or admitted.
 
-The same Invariant Definition may be selected for different Fact Kinds. Each selection retains its own exact Fact
-association. The shared authoring position neither composes their Definitions nor transfers authority between them.
-In particular, Invariant selection does not become Fact Binding meaning (ADR-0068 Section 19.4).
+Each Invariant Definition requires the exact Versioned Fact Definition to which it may apply. It may be selected in
+more than one Interface for that same Definition. The shared authoring position neither composes their Definitions nor
+transfers authority between them. In particular, Invariant selection does not become Fact Binding meaning (ADR-0068
+Section 19.4).
 
-The IDL selection supplies the declared association; it does not by itself establish the legality of that association.
-Each Invariant selection targets one exact Invariant Definition and identifies the exact Fact selection in the enclosing
-interface (Section 19.5). The complete selection for that Fact is the scope of its standing-law Composition.
-Repeating the same exact Versioned Invariant Definition for the same Fact selection is unlawful. Reusing that
-Definition for another Fact is permitted. Independently identified Invariants with equal meaning are not duplicate
-selections; established redundancy is diagnosed under Section 5.4.
+The IDL supplies the declared association; it does not by itself establish its legality. Each selection targets one
+exact Invariant Definition and identifies the exact Fact selection in the enclosing interface (Section 19.5). The
+selected Fact must be the one required by the Invariant under Section 19.1. Its complete direct selection and, for
+a Composite, the applicable constituent selections determine the standing-law Composition scope (Section 19.9).
+Repeating the same exact Versioned Invariant Definition for the same
+Fact selection is unlawful. Selection for a different Fact Kind or Version is unlawful. Independently identified
+Invariants with equal meaning are not duplicate selections; established redundancy is diagnosed under Section 5.4.
 
 The existing selection and Composition laws govern resolution and judgment (Section 19.9). No name, type resemblance,
 package placement, inheritance, annotation, or runtime discovery adds an Invariant implicitly.
 
 Whenever complete canonical candidate material of a selected Fact Kind may receive Fact authority in the applicable
-Core, every standing law selected for that Fact applies. It is not repeated or selected inside an Operation manifest.
-An Operation cannot bypass an applicable Invariant by omitting a slot.
+Core, every standing law selected for that exact Definition applies. The selected unary laws also apply to actual
+Atomic constituents of a Composite Candidate under ADR-0068 Section 16, without establishing those constituents
+independently. These laws are not repeated or selected inside an Operation manifest. An Operation cannot bypass an
+applicable Invariant by omitting a slot.
 
 ---
 
@@ -153,59 +157,53 @@ retain its receiver, allocation, generated JVM shape, or executable host behavio
 
 ### 5.2. Required Factual Observations
 
-An independent condition declares its required factual observations through ordinary named Java or Kotlin parameters.
-As in Admission, each parameter addresses a coordinate by its exact declared name, not by argument position, similar
-host types, or an inferred synonym. The frontend resolves the required value meaning and the complete meaning of the
-judgment under the common Type and SDK laws. Helper parameters follow the exact authored call; their names do not
-independently select Fact coordinates.
+Each independent condition declares exactly one parameter of the nominal Fact it judges. All independent conditions
+of the Invariant must require the same exact Versioned Fact Definition. The parameter is a non-null requirement for
+one complete Fact, not an independent runtime object, an optional Fact, a collection of independent Facts or a
+structural list of field requirements. A condition without a Fact parameter is not an admitted independent condition.
 
-The Factual Observation Requirement Law defines the factual information required by the integrity judgment. It is
-independent of the particular Fact Definition used during source interpretation or selected in the IDL. Source
-coordinates for attribution remain distinct from the law's meaning. The same Definition may therefore be selected
-for different Facts under Section 4. Section 19.1 defines the complete Definition meaning.
+The frontend resolves the parameter's exact declaration and the meaning of its member observations under the common
+Type and SDK laws. A type alias is admissible only when those laws resolve it to the exact required Fact; a generic or
+otherwise unresolved type cannot stand in for that requirement. The parameter name binds the Fact within the condition.
+It is not a factual coordinate, a participant identity or a selector for another Fact. Source coordinates for
+attribution remain distinct from the law's meaning. Source-only renaming does not change the requirement where the
+resolved meaning remains the same (Section 19.1).
 
-Several independent conditions may require the same named coordinate. They address one factual coordinate, not
-independent values that happen to have the same name. The requirement law retains the resolved meaning of each
-declared requirement and its relation to the condition that declares it. Equal requirements may share a representation;
-that sharing must not erase a declaration's meaning or its use in the judgment. A physical observation of the same
-coordinate may also serve several conditions.
+For example, `positive(account: Account)` and `active(value: Account)` may declare independent conditions of one
+Invariant. Both observe the same complete Account material in one application, despite their different parameter names.
+The Factual Observation Requirement Law retains each declared requirement and its relation to its condition. Equal
+requirements may share backing and observations may serve several conditions, but neither form of sharing may erase
+the declared requirements or their multiplicity. Differing resolved requirements remain distinct for the owning
+judgment; they cannot be replaced by an inferred common type or an intersection of types. An independent condition
+cannot require another Fact Definition or introduce a second Fact parameter, even of the same Kind.
 
-For example, conditions requiring `amount: Long` may independently constrain its lower and upper bounds. Both
-judge the same factual amount. Neither the number of conditions nor the number of physical reads determines how
-many coordinates the Fact must provide.
+The one-parameter rule applies to independent conditions, not helpers. A helper may receive several values, a collection
+or several Atomic constituents obtained from the subject through an exact authored call. Helper parameters declare no
+additional factual requirements. All observations must originate in the subject Fact, and any derived values must
+come from the closed computation admitted by Section 13. This permits comparisons and reductions within a Composite
+Fact without treating its constituents as independently participating Facts.
 
-Different resolved requirements for one name remain distinct where their meanings differ. The requirement law does
-not infer a common type, intersect the declared types into a replacement requirement, or arbitrarily select one of
-them. The provided coordinate must satisfy every requirement under the common Type and Composition laws. A
-nullable and a non-null requirement, for example, must be judged against the offered value meaning under those laws.
-A presence test in one independent condition does not make a nullable coordinate admissible as a non-null operand
-of another (Section 5.3). A lawful observation relation does not authorize an implicit transformation of the Fact.
+A legal application supplies the complete canonical material of the required Fact Definition. Type resemblance, equal
+coordinates or a matching name cannot substitute for that Definition. Composition obtains the required information
+through the Fact producer's semantic protocol (ADR-0068 Sections 19.5 and 19.11), without reconstructing its meaning
+inside Invariant. Observation compatibility must hold over the permitted domain (Section 19.9.3); a condition's
+presence test does not provide a guard for another independent condition (Section 5.3). Kontrakt must not supply
+missing information, infer a coordinate relation or implicitly convert or normalize the Fact to make a judgment
+applicable (ADR-0068 Sections 5.1 and 6).
 
-A legal application must supply every required observation from the same complete canonical candidate Fact. A matching
-name alone does not establish compatibility. The applicable Fact law, resolved value meaning and existing Composition
-law determine whether the observation is legal. During composition, the required information about the selected Fact
-is obtained through its producer-owned semantic protocol (ADR-0068 Sections 19.5 and 19.11), not by reconstructing
-Fact meaning inside Invariant. Compatibility must hold throughout the Fact's permitted domain (Section 19.9.3). Kontrakt
-must not supply missing information, infer a coordinate relation or implicitly
-convert or normalize the Fact to make the judgment applicable (ADR-0068 Sections 5.1 and 6).
+Every declared Fact parameter remains a requirement even when its value does not contribute to the judgment.
+Section 5.4 governs the diagnostic for an unused requirement. Removing a physical read or calculation does not
+remove the declaration's meaning.
 
-Every explicitly declared observation parameter of an independent condition remains a requirement, even when its
-value does not contribute to the judgment. The declaration therefore still requires that observation from the
-selected Fact. Section 5.4 governs the diagnostic for an unused requirement; removing a physical read or calculation
-must not remove the declared requirement.
+The complete Fact requirement and the observations needed to compute a judgment serve different purposes. A nested
+read preserves the resolved coordinate and constituent relations. A collection predicate or reduction retains the
+collection meaning on which it depends, including membership, multiplicity, order and presence where relevant.
+These meanings follow ADR-0068 Section 6 and the common Type and SDK laws. Nested constituents are not additional
+direct Fact coordinates; neither a host carrier nor a reference to the whole Core becomes an additional operand.
 
-The complete declared requirement and the observations needed to compute the judgment serve different purposes.
-A condition may use only part of the declared value, but the required value meaning must still be provided lawfully.
-For a structured value, a nested read retains the resolved constituent relation within that value. A collection
-predicate retains the member observations and the collection meaning on which it depends, including membership,
-multiplicity, order or presence distinctions where relevant. These meanings follow ADR-0068 Section 6 and the
-common Type and SDK laws. Nested constituents are not additional direct Fact coordinates, and neither a host
-carrier nor a reference to the whole Core becomes an additional operand.
-
-A narrower observation may suffice for a particular computation or comparison without weakening the complete
-requirement. This allows shared reads and fine-grained reuse where the relevant meaning and its validity are
-preserved. It does not permit an incomplete candidate to enter judgment or replace the obligation to supply every
-declared requirement. Judgment and establishment remain subject to Sections 10 and 16.
+A narrower observation may suffice for a computation or comparison, allowing shared reads and fine-grained reuse
+when the relevant meaning and its validity are preserved. It does not weaken the complete requirement or permit an
+incomplete candidate to enter judgment. Judgment and establishment remain subject to Sections 10 and 16.
 
 ### 5.3. Independent Conditions and Authored Evaluation
 
@@ -223,18 +221,20 @@ and termination requirements of Section 14.
 
 #### 5.4.1. Definition-Local Satisfiability
 
-The Definition is satisfiable if at least one lawful assignment of its required factual observations makes its
-complete integrity judgment true. This is a property of the reusable Definition, independent of a particular
-Fact Kind or a formation path. The domain includes all declared requirements, even those not used in the
-calculation. Observations of the same named coordinate must describe the same factual value under lawful
-observation relations. Constituent and collection observations retain the relations of the value from which they
-are obtained (Section 5.2). Treating those observations as independent variables may change the judgment's domain
-and is not a sound analysis of the Definition.
+The Definition is satisfiable if at least one lawful complete assignment of its required Fact material makes the
+integrity judgment true. Its declared nominal requirement is part of the Definition, so the analysis cannot substitute
+a structurally similar Fact or independent variables for observations of the same factual value. The domain includes
+unused declared requirements and preserves the constituent and collection relations of Section 5.2.
 
-A lawful assignment must satisfy the observation requirements and the applicable resolved value laws. The
-compiler may establish satisfiability with a witness whose admissibility and complete judgment are independently
-verified, or with another sound argument that establishes existence in the legal domain. No particular Fact
-Definition, actual Fact occurrence, Lowering or Operation reachability is required for this conclusion.
+The domain is the set of complete factual values permitted by the exact required Fact Definition, including its
+constituent Definition and resolved value laws. It does not include restrictions introduced by Invariant selection,
+Lowering, Operation reachability or previously observed values. The domain is shared with Joint Satisfiability (Section
+19.3), but Definition-local analysis judges only this Invariant's law.
+
+The compiler may establish satisfiability with a witness whose admissibility and complete judgment are independently
+verified, or another sound argument establishing existence in that domain. A narrow analysis may omit unobserved
+coordinates only when its conclusion accounts for lawful completion of the required Fact. No actual Fact occurrence
+is required. Section 5.4.2 governs sound approximations and inconclusive results.
 
 #### 5.4.2. Analysis Conclusions and Legality
 
@@ -276,16 +276,17 @@ Failure to establish an additional redundancy or tautology does not prevent an o
 application from being established. An established relation must still be diagnosed; a compiler may not silently
 remove a condition or requirement on the strength of that relation.
 
-For example, over the resolved `Int` domain, the following independent conditions express the same restriction:
+For example, where `Amount.value` has the resolved `Int` meaning, the following independent conditions express the
+same restriction:
 
 ```kotlin
 class ValidAmount {
 
-    fun belowOne(a: Int): Boolean =
-        a < 1
+    fun belowOne(amount: Amount): Boolean =
+        amount.value < 1
 
-    fun nonPositive(a: Int): Boolean =
-        a <= 0
+    fun nonPositive(amount: Amount): Boolean =
+        amount.value <= 0
 }
 ```
 
@@ -344,32 +345,29 @@ A single Boolean condition may express the entire integrity law.
 ```kotlin
 class NonNegativeBalance {
 
-    fun preserved(amountMinor: Long): Boolean =
-        amountMinor >= 0L
+    fun preserved(balance: Balance): Boolean =
+        balance.amountMinor >= 0L
 }
 ```
 
 When selected beside `Balance` in Section 4, the law constrains the exact `amountMinor` coordinate of each complete
-candidate. The same declaration may be selected beside another Fact that lawfully provides the required observation.
-The body acquires no additional Fact information and performs no authoritative formation or movement.
+candidate of the required Versioned Definition. The body acquires no additional Fact information and performs no
+authoritative formation or movement.
 
 Coordinate ordering may be declared in either supported source language:
 
 ```kotlin
 class ValidPeriod {
 
-    fun preserved(
-        startEpochMillis: Long,
-        endEpochMillis: Long,
-    ): Boolean =
-        startEpochMillis <= endEpochMillis
+    fun preserved(period: ReservationPeriod): Boolean =
+        period.startEpochMillis <= period.endEpochMillis
 }
 ```
 
 ```java
 public final class ValidPeriod {
-    public boolean preserved(long startEpochMillis, long endEpochMillis) {
-        return startEpochMillis <= endEpochMillis;
+    public boolean preserved(ReservationPeriod period) {
+        return period.startEpochMillis() <= period.endEpochMillis();
     }
 }
 ```
@@ -380,7 +378,7 @@ exactly under the IDL selection and the applicable source profile.
 ```text
 facts : invariants {
     ReservationPeriod : ValidPeriod
-    MaintenancePeriod : ValidPeriod
+    MaintenancePeriod
 }
 ```
 
@@ -389,12 +387,8 @@ Arithmetic coherence may compare explicit coordinates already present in one Fac
 ```kotlin
 class ValidAmountBreakdown {
 
-    fun preserved(
-        totalMinor: Long,
-        principalMinor: Long,
-        feeMinor: Long,
-    ): Boolean =
-        totalMinor == principalMinor + feeMinor
+    fun preserved(amount: AmountBreakdown): Boolean =
+        amount.totalMinor == amount.principalMinor + amount.feeMinor
 }
 ```
 
@@ -406,29 +400,29 @@ Several independent conditions may contribute to the same law, including conditi
 ```kotlin
 class ValidRange {
 
-    fun ordered(min: Long, max: Long): Boolean =
-        min <= max
+    fun ordered(range: MemoryRange): Boolean =
+        range.min <= range.max
 
-    fun nonNegative(min: Long): Boolean =
-        isNonNegative(min)
+    fun nonNegative(value: MemoryRange): Boolean =
+        isNonNegative(value.min)
 
     private fun isNonNegative(value: Long): Boolean =
         value >= 0L
 }
 ```
 
-The two independent conditions form one integrity judgment. The helper contributes only where called. The following
-selection shows reuse of that Definition and the separate selection of another Invariant:
+The two independent conditions form one integrity judgment over the same MemoryRange. The helper contributes only
+where called. The following selection shows the separate selection of another Invariant for that Fact:
 
 ```text
 facts : invariants {
     MemoryRange : ValidRange, ValidAlignment
-    IndexRange  : ValidRange
+    IndexRange
 }
 ```
 
-Each application requires a legal association with the corresponding Fact and obtains all its observations from one
-complete candidate of that Fact Kind.
+Each application requires a legal association with the exact required Fact Definition and obtains all its observations
+from one complete material of that Definition.
 
 ---
 
@@ -447,9 +441,9 @@ Invariant provides Fact-local integrity over explicit factual material. Represen
 - **Flag and bit compatibility:** constrains explicit factual flags or bits contained by that Fact.
 
 These examples describe integrity laws, not a separate value or operation inventory. A law may also judge the
-constituents, cardinality, order or relations of a complete structured value owned by the same Fact. Section 13
-governs the supported source and calculation meanings. None of these functions authorizes acquisition of material
-outside that one complete Fact.
+constituents, cardinality, order or relations of a complete structured value owned by the same Fact, including the
+Atomic constituents of a Composite Fact. Section 13 governs the supported source and calculation meanings. None of
+these functions authorizes acquisition of material outside that one complete Fact.
 
 ---
 
@@ -473,19 +467,24 @@ For example, an explicitly declared total may be compared with a reduction of th
 ```kotlin
 class ValidTotal {
 
-    fun coherent(amounts: List<Long>, totalMinor: Long): Boolean =
-        amounts.sum() == totalMinor
+    fun coherent(total: AmountTotal): Boolean =
+        total.amounts.sum() == total.totalMinor
 }
 ```
 
 The example presupposes eligible, completely interpreted Fact value meanings and qualified Source operations. It
 declares coherence within the one Fact; it does not establish whether the entries or the total were formed correctly
-from external sources. Invariant may not acquire or collect other Facts, external entries, or historical material to
-perform an aggregation. Formation remains the responsibility of its owning law and replaceable realization.
+from external sources. The same rule permits a Composite Portfolio to compare the sum of balances in its
+`accounts: List<Account>` coordinate with its own `totalLimit`. A helper may receive that list through an exact
+authored call, but the independent condition must require the Portfolio itself (Section 5.2). Invariant may not
+acquire or collect independent Facts, external entries or historical material to perform an aggregation. Formation
+remains the responsibility of its owning law and replaceable realization.
 
-If a relation between explicit Operation material and a produced aggregate is contractually meaningful, that relation
-needs an explicit owner elsewhere in the Operation pipeline. This ADR creates no Result Contract and assigns no such
-obligation automatically.
+Relations and aggregates involving independent Facts belong to the Operation domain, not to a 1D Contract. Users
+express them explicitly through Java or Kotlin declarations. The compiler interprets and analyzes their meaning for
+qualified verification and optimization. Their detailed authoring, judgment
+and persistence boundaries are outside this ADR. This introduces no Result Contract. An ordinary calculation does
+not automatically establish an obligation.
 
 When a Fact independently declares scalar coordinates with aggregate meaning, they lower as ordinary canonical
 coordinates. An arithmetic relation over those coordinates needs no aggregate-specific IR node merely because the
@@ -499,12 +498,15 @@ Operation Result Material, processing material, or backend implementation materi
 
 ## 10. Exactly One Fact
 
-Each Invariant application judges exactly one Fact, even when its Definition is selected for other Fact Kinds.
-Its user-facing parameters expose only the required factual observations under Section 5.2.
+Each Invariant application judges exactly one complete Fact of its required Versioned Definition. Its independent
+conditions expose that subject under Section 5.2. A Composite Fact may contain Atomic Facts and collections under
+ADR-0068; those constituents are part of the subject's factual material, not independent participants.
 
-Kontrakt rejects several Fact parameters and collections of Facts, including `Set<Fact>`, `List<Fact>`,
-`Sequence<Fact>`, `Stream<Fact>`, arrays and iterators of Facts. It also rejects acquiring another Fact through
-lookup, navigation, a repository or a callback. Facts do not reference other Facts.
+Kontrakt rejects multiple Fact parameters and direct collection parameters in independent conditions, including
+`Set<Fact>`, `List<Fact>`, `Sequence<Fact>`, `Stream<Fact>`, arrays and iterators of Facts. This does not prohibit
+qualified collection observations or helper parameters supplied from the subject. Acquiring another independent Fact
+through lookup, navigation, a repository or a callback remains forbidden. Constituent material is not a live reference
+to an independently established Fact.
 
 Shared coordinate names, types and values create no implicit relation, join, lookup obligation, existence obligation
 or Invariant scope. Kontrakt must not construct an implicit collection of all Facts of one kind or a group from equal
@@ -520,9 +522,10 @@ aggregate a Fact population, impose conservation, order independently establishe
 enforce continuity across Facts. Coexistence, coverage, partition, population and historical monotonicity obligations
 across Facts are outside its authority as well.
 
-Excluding such a law from Invariant does not automatically assign it to Admission, Lowering, Change, State, Transition,
-Publication or another Contract. If the machine needs that obligation, its exact subject, material, scope and owning
-Contract must be determined separately. This ADR decides only that an implicit cross-Fact judgment is not Invariant.
+Independent Fact relations and aggregates are addressed in the Operation domain as described in Section 9. This does
+not automatically assign their obligations to Admission, Lowering, Change, State, Transition, Publication or another
+Contract. Their exact subject, scope and judgment ownership require the applicable Operation and Composition design.
+Invariant does not own a cross-Fact standing law, whether its relationship is implicit or explicit.
 
 ---
 
@@ -536,9 +539,10 @@ between Facts.
 The decisive test for an Invariant is:
 
 ```text
-Can this law be judged completely from one complete canonical candidate Fact
-without observing another Fact, Operation Input, Operation Result Material,
-State, a collection or history of separate Facts, repository, or external source?
+Can this law be judged completely from one complete canonical Fact,
+including its own constituents, without observing another independent Fact,
+Operation Input, Operation Result Material, State, a population or history of separate Facts,
+a repository or an external source?
 
 yes:
     it may be an Invariant
@@ -637,7 +641,9 @@ following observations and behaviors are forbidden in Invariant source:
 
 - **Operation or proposal material:** Operation Input, Operation Result Material, implementation-local values, Change
   Proposal, current/proposed pairs, candidate wrappers or overlay views.
-- **Other factual information:** another Fact, a Fact reference, a Fact collection or a hidden Fact context.
+- **Other factual information:** another independent Fact, a live Fact reference, a collection of independent Facts or
+  a hidden Fact context. This excludes neither the subject's own constituents nor lawful observations of its
+  collections.
 - **Other Contract authorities:** State, Transition, Policy, Budget, Capacity, Governance, Publication or Diagnostic
   material.
 - **External information and execution state:** database rows, repositories, services, network, files, clock,
@@ -672,9 +678,14 @@ under
 its declared Fact Kind and canonical factual material.
 
 For each proposed Fact, Kontrakt applies the Fact-owned judgments required by ADR-0068 and every interface-level
-Invariant selected for that exact Fact Kind. Fact Sameness governs informational equality and multiplicity under
-ADR-0068; neither identical information nor shared factual values alone justify refusal or remove an independent
-judgment obligation.
+Invariant selected for its exact Versioned Definition. For a Composite Candidate, the required judgments cover both
+its selected whole-structure laws and every expressly selected unary law applicable to its actual Atomic constituents
+under ADR-0068 Section 16. Direct and constituent applications use the same Invariant law. The latter judge actual
+Atomic material within the enclosing candidate; they do not create separate Fact Candidates or establish those
+constituents independently. Every actual constituent in the applicable scope receives its selected unary laws,
+including those not read by a Composite's own Invariant. An empty collection contributes no constituent application.
+Fact Sameness governs informational equality and multiplicity under ADR-0068; neither identical information nor shared
+factual values alone justify refusal or remove an independent judgment obligation.
 
 All required judgments and the resulting establishment concern the same complete, stable information (ADR-0068
 Section 5.1). Partial observations, asynchronous computation and parallel evaluation must preserve that correspondence.
@@ -687,6 +698,10 @@ judgment to that candidate. Formation, judgment and use must preserve the same c
 application, including through shared backing or deferred physical materialization. Deferred materialization may
 represent information already determined; it cannot defer the choice of factual meaning until after judgment.
 
+A proved violation in actual material required by the compilation causes compilation failure under ADR-0068 Section 16
+and the applicable result law. An unresolved value or inconclusive analysis is not such a violation; remaining lawful
+actual-value obligations must be realized.
+
 The applicable parts of the proposal complete under the Boundary Processing Completion law (ADR-0057 Section 4.3.3).
 One Invariant refusal does not suppress another independently reachable judgment in the same active boundary.
 The shared Composition consumes each owning judgment and alone determines indivisible establishment under ADR-0049.
@@ -694,8 +709,11 @@ Neither successful integrity judgment nor successful movement grants partial est
 by other owners remain their results when the proposal cannot be established. This requires no new transaction or
 post-Crash persistence guarantee.
 
-The law also applies independently of the formation path. Physical restoration of an already Established Fact is not
-new establishment when its exact information, authority and validity are preserved under ADR-0068 Section 5.3. Equal
+The law also applies independently of the formation path. New candidate establishment requires its own applicable
+judgments, even when its payload equals previously established information. Observing an Established Fact or supplying
+it to an Operation does not by itself create another application. Physical restoration of an already Established
+Fact is not new establishment when its exact information, authority and validity are preserved under ADR-0068
+Section 5.3. Equal
 payload or backing identity alone is insufficient to preserve the guarantee. The existing applicable World and
 Governance laws govern selection and continuity; Invariant does not acquire those authorities or observe ambient
 Policy state.
@@ -705,7 +723,7 @@ one complete internally formed Change Proposal
     -> each proposed Fact material
         -> resolved Fact kind and complete canonical factual material
         -> applicable Fact-owned judgments under ADR-0068
-        -> every interface-level Invariant selected for that Fact Kind
+        -> every required direct and constituent Invariant application
             -> all preserved
                 -> proposed Fact remains eligible for indivisible establishment
             -> any refused
@@ -746,8 +764,8 @@ established Facts.
 ## 19. Definition-Time Law
 
 At definition time, Kontrakt resolves each exact Invariant declaration and its IDL selections under ADR-0046 and
-ADR-0047. Source interpretation must produce the complete integrity law and required factual observations under
-Sections 5 and 13–15, without making the selected Fact a determinant of the reusable Invariant Definition.
+ADR-0047. Source interpretation must produce the complete integrity law and the declared nominal Fact requirement
+under Sections 5 and 13–15. Selection remains independent of Definition meaning; the required Fact Definition does not.
 
 ### 19.1. Definition Meaning and Semantic Equality
 
@@ -763,23 +781,24 @@ retains declared conditions even when an analysis establishes redundancy (Sectio
 
 **Factual Observation Requirement Law**
 
-Defines the factual information required by the judgment under Section 5.2. It preserves the complete declared
-requirements, their resolved value meanings and their relations to the judgment. Requirements that do not affect
-the Boolean result remain part of this meaning.
+Identifies the exact Versioned Fact Definition required by the judgment under Section 5.2. This determinant includes
+its Fact Authority, Version and complete required factual meaning. It preserves each declared requirement and its
+relation to the declaring condition, including requirements that do not affect the Boolean result.
 
 Any semantic basis that determines either component is preserved as part of that component under its owning law.
 It may be observed through an exact producer-owned reference to completed meaning; an unresolved source or type
 reference does not supply that meaning. No additional determinant is introduced merely because the frontend
-consulted another compiler product. The selected Fact Definition, its Version, the selecting Interface and the
-particular IDL association remain outside Invariant Definition meaning. Source attribution, qualification and
-analysis evidence, solver configuration and derived realizations are also distinct from that meaning. Required
-compiler evidence remains available under its own law.
+consulted another compiler product. The required Fact Definition and its Version belong to the second determinant.
+The selecting Interface and particular IDL association remain outside Invariant Definition meaning. Source attribution,
+qualification and analysis evidence, solver configuration and derived realizations are distinct from that meaning.
+Required compiler evidence remains available under its own law.
 
 Invariant owns semantic equality for its Definition meaning. Two Definition meanings are equal only when both
 complete determinants are equal under their owning laws. Common source refinement may eliminate source-only
-differences, including names of condition methods or helpers and declaration order where they do not determine
-meaning. It must retain authored evaluation wherever it is significant. Neither the original host syntax nor a
-particular IR structure prescribes semantic equality.
+differences, including names of condition methods, helpers or bound parameters and declaration order where they do not
+determine meaning. It must retain authored evaluation and the resolved Binding of every observation wherever
+significant.
+Neither the original host syntax nor a particular IR structure prescribes semantic equality.
 
 Equal Boolean results, even an established equivalence over the entire observation domain, do not alone establish
 Definition Meaning Equality. Two declarations may impose the same restriction yet differ in their declared
@@ -806,16 +825,18 @@ exact Contract Version
 
 The condition methods, helpers and observation requirements do not own independent Contract Versions. The
 resolved pre-authority Candidate and Established Definition remain distinct under ADR-0063 and ADR-0071.
-Selection by another Fact or another Interface does not change the Definition identity. The Invariant-specific
-Candidate reference domains and HIR Protocol are defined in Sections 19.5–19.6. The established semantic protocol
-remains open (Section 22).
+Selection in another Interface for the same required Fact Definition does not change Definition identity. Selection for
+a different Fact Definition is not legal. The Invariant-specific Candidate reference domains and HIR Protocol are
+addressed in Sections 19.5–19.6 and the Established Protocol in Section 19.11.
 
-A Contract-visible change to either determinant follows the Version law when the Authority continues. Adding an
-explicitly required observation is such a change even if the Boolean judgment is unchanged. Source-only and
-realization-only changes do not require a new Version when canonical Contract meaning remains identical under
-ADR-0053. Changes to analysis evidence or strategy do not themselves change that meaning. Equal Definition meaning
-does not merge distinct Authorities or Versions; conflicting meaning at the same Authority and Version is governed
-by ADR-0053 and ADR-0063. Renames and continuity follow the same owning Version law.
+A Contract-visible change to either determinant follows the Version law when the Authority continues. Changing the
+required Fact Authority or Version requires a new Invariant Version, even if the calculation and its observed
+coordinates remain unchanged. Adding an explicitly required observation is likewise a change even when the Boolean
+judgment is unchanged. Merely adding a new Fact Version does not change an Invariant that continues to require the
+original Definition. Source-only and realization-only changes do not require a new Version when canonical Contract
+meaning remains identical under ADR-0053. Changes to analysis evidence or strategy do not themselves change that
+meaning. Equal Definition meaning does not merge distinct Authorities or Versions; conflicting meaning at the same
+Authority and Version is governed by ADR-0053 and ADR-0063. Renames and continuity follow the same owning Version law.
 
 ### 19.3. Fact-Scoped Application and Joint Satisfiability
 
@@ -825,20 +846,27 @@ of the selected Fact (Section 5.2). CRI neither selects the law nor owns the jud
 integrity. Kontrakt derives stable Fact-kind and coordinate dependency indexes from the resolved selections and
 requirements without giving these indexes Contract authority.
 
-The joint law concerns the complete selection of Invariants for one exact Fact. It is satisfiable if at least one
-complete factual value permitted by that Fact Definition lawfully supplies every selected Invariant's declared
-observations and satisfies every selected integrity judgment. The domain is the Fact's permitted factual meaning,
-not merely the observation domain of an individual Definition. The independently applicable laws must observe the
-same value, including its constituent and coordinate relations. Neither Lowering's formation range nor the values
-reachable through an Operation determine this domain.
+The joint law concerns the complete integrity scope of one exact Fact selection. Its domain is the same complete
+Fact value domain used for Definition-local Satisfiability (Section 5.4.1). Joint Satisfiability requires at least one
+value in that domain that lawfully supplies every required observation and satisfies all applicable laws.
 
-Joint satisfiability must be established before the application of that complete selection can be established.
+For a Composite, those laws include its directly selected Invariants and the unary Invariants selected for each
+exact Atomic constituent Definition in the applicable vocabulary (ADR-0068 Section 16). Each direct law observes
+the same complete Composite value; each constituent law observes the complete Atomic material at its actual position
+in that value. All of these obligations must be satisfied together. Pairwise satisfiability, independent witnesses or
+arbitrary recombination of constituent values cannot establish the joint law.
+
+A permitted empty collection may supply a witness without constituent applications. It does not remove the Composite's
+own laws, the required constituent Definition relations or the legality and completeness of constituent selections.
+This distinction applies even when the Composite has no directly selected Invariant.
+
+Joint satisfiability must be established before authoritative application of that complete integrity scope.
 Individual Definition satisfiability is not sufficient. If the combined obligations are established to be
 unsatisfiable, the application is inadmissible and must produce a compilation error, even when every selected
 Definition is independently lawful. For example, selecting one law requiring `amount > 0L` and another requiring
 `amount < 0L` for the same `amount` coordinate of one Fact makes their joint application impossible. This does not
-make either independent Definition inadmissible in isolation. Even one selected Invariant may be unsatisfiable
-within the narrower domain offered by the selected Fact despite being satisfiable independently.
+make either independent Definition inadmissible in isolation. Definition-local and joint analysis remain distinct
+because they judge different obligations over the same domain for the exact subject.
 
 The conclusions and diagnostic obligations of Section 5.4 apply to the combined obligations. Established
 contradictions require errors; established redundancy or subsumption must be explained without silently removing
@@ -848,8 +876,9 @@ incomplete observation requirement.
 
 The analysis is distinct from judging whether an actual candidate Fact satisfies the selected laws (Section 16).
 Its evidence is a compiler product, not Fact authority or an independently established Invariant Definition.
-Current reuse must account for the complete selection, the relevant factual meaning and the selected Definition
-meanings under the applicable validity laws. Equality of an observed coordinate or reuse of an individual
+Current reuse must account for the complete direct and constituent selection scope, the relevant factual meaning and
+the selected Definition meanings under the applicable validity laws. Equality of an observed coordinate or reuse of an
+individual
 Definition's witness does not establish joint satisfiability of a changed selection. A narrower observation may
 avoid recomputing an unaffected analysis when its exact determinants are preserved; it cannot replace the
 complete applicability requirements. Section 19.9 defines the Composition judgment, its Required Basis and the
@@ -896,12 +925,17 @@ unavailable selection is not Explicit Absence. This relation introduces no third
 
 **Observation Requirement Selector**
 
-A requirement addresses a nominal factual coordinate within one exact Invariant Definition Candidate. The Definition
-reference and coordinate name suffice to select the complete group of declared requirements for that coordinate.
-Invariant introduces neither a separate Requirement Reference Domain nor independent condition or helper reference
-domains. It owns the requirements, not the Fact coordinates that may satisfy them. Source locations, method names
-and physical ordinals do not establish the selector's identity. The selector must not designate a requirement in
-another Definition. Internal dense handles or other access paths remain replaceable implementations under ADR-0071.
+The nominal requirement selector consists of the exact `InvariantDefinitionCandidateRef` and the exact
+`FactDefinitionCandidateRef` designated by the requirement. Fact owns the latter reference under ADR-0068 Section 19.3.
+The pair selects the complete requirement meaning for that Fact within the given Invariant Candidate, including all
+contributing declarations. It cannot select a different Fact or a requirement of another Invariant. A direct member
+observation may use the Fact-owned `ResolvedFactCoordinateRef` under the applicable value laws.
+
+A complete but unlawful Candidate may expose more than one required Fact. The selector preserves those distinctions
+without granting legality. Invariant introduces no separate Requirement Reference Domain or independent condition or
+helper reference domains. It owns the requirements, not Fact coordinates. Source locations, parameter or method
+names and physical ordinals do not establish selector
+identity. Internal handles remain replaceable under ADR-0071.
 
 ### 19.6. Resolved Invariant HIR Candidate Protocol
 
@@ -951,29 +985,28 @@ selections are not merged because they have equal target meanings.
 
 **Invariant Factual Observation Requirement Surface Projection**
 
-Exposes the complete nominal coordinate range required by one exact `InvariantDefinitionCandidateRef`. Each name is
-observed once at this surface: the number of conditions requiring the same coordinate does not change which factual
-coordinate must be provided. This projection supplies the coverage observation without exposing every requirement's
-value meaning or the judgment body.
+Exposes the complete set of exact `FactDefinitionCandidateRef` targets required by one
+`InvariantDefinitionCandidateRef`. A lawful Definition has one such target; a completely resolved unlawful declaration
+may have several. The observation must preserve the actual required surface rather than normalize it to a legal
+shape. Equality preserves the exact subject correspondence and the complete target set, not source-only order or
+names. Repeated declarations of the same requirement do not enlarge this set; their multiplicity and condition
+relations remain observable in the Selected Meaning Projection and complete Definition.
 
-Equality compares the nominal coordinate set, not source order, value meaning or the number of declarations requiring
-a coordinate. Adding a requirement for an existing name may leave this observation unchanged while changing the
-Selected Requirement Meaning. A complete empty surface is distinguishable from incomplete or unavailable material;
-it does not itself establish Definition legality.
+A complete unlawful surface is distinct from incomplete or unavailable material. This projection does not establish
+Definition legality.
 
 **Invariant Selected Factual Observation Requirement Meaning Projection**
 
-Exposes the complete group of declared requirements selected by one exact Definition Candidate and nominal coordinate
-under Section 19.5. It retains each resolved required value meaning, multiplicity and the relation to the declaring
-condition. Distinct requirements for the same name are not replaced by an inferred common type. Nested constituent,
-presence and collection requirements follow Section 5.2 and the applicable common value laws. Calculation relations
-between supplied values belong to the Integrity Judgment Law unless they determine the required observation meaning
-itself.
+The required observation must preserve the declared Fact requirement meanings, their multiplicity and their relations
+to independent conditions under Section 5.2. It must not replace different requirements with an inferred common type.
+Nested constituent, presence and collection observations follow the applicable common value laws. Calculation relations
+belong to the Integrity Judgment Law unless they determine the requirement meaning itself.
 
-Equality preserves the selected coordinate and its complete group of requirement meanings and condition relations,
-independently of source-only ordering or naming. A change in the judgment body alone need not change this observation
-when its requirements and relevant relations are preserved. Observation of one group does not establish the completeness
-of the entire requirement surface or the absence of another group.
+The selector of Section 19.5 identifies the required Fact within the exact Definition. Equality preserves that
+correspondence, the complete declared requirement meaning and every contributing declaration relation. Source-only
+naming or ordering does not determine equality. A change in the judgment body alone need not change the required
+meaning when the requirements and relevant relations are preserved. A narrow observation cannot establish
+completeness of the entire requirement.
 
 **Invariant Selection Projection**
 
@@ -985,10 +1018,11 @@ selection is neither absence nor a complete smaller selection. A separate interf
 projection is not required to observe the entire vocabulary: consumers may obtain the Fact vocabulary and each
 required Fact-scoped selection under their owning protocols.
 
-The following example uses the `Balance` selection in Section 4. Assume completed source interpretation of an
-Invariant requiring `amountMinor` as a signed 64-bit integer and judging it non-negative. The labels designate exact
-references; `V1` is an illustrative resolved Version candidate coordinate. The example describes logical observations,
-not an IR instruction vocabulary or storage layout.
+The following example uses the `Balance` selection in Section 4. Assume a resolved requirement for the exact Versioned
+Balance Definition and a judgment on its signed 64-bit `amountMinor` coordinate. The labels designate exact references;
+`V1` and `FV1` illustrate Invariant and Fact Version coordinates. The example describes the logical observations, not an
+IR vocabulary or storage layout. `F_D` designates the exact
+`FactDefinitionCandidateRef` for Balance.
 
 ```text
 Invariant Definition Candidate Projection
@@ -996,18 +1030,20 @@ Invariant Definition Candidate Projection
     Authority NonNegativeBalance
     resolved Version candidate coordinate V1
     Integrity Judgment Law
-        amountMinor >= 0L
+        Balance.amountMinor >= 0L
     Factual Observation Requirement Law
-        amountMinor -> complete signed 64-bit integer meaning
+        F_D (Balance at FV1)
+        complete required Fact meaning
+        relation to the declaring condition
 
 Invariant Factual Observation Requirement Surface Projection
     Definition D
-    amountMinor
+    required Fact F_D
 
 Invariant Selected Factual Observation Requirement Meaning Projection
     Definition D
-    coordinate amountMinor
-    complete signed 64-bit integer meaning
+    required Fact F_D
+    complete declared Balance requirement
     relation to the declaring condition
 
 Invariant IDL Binding Candidate Projection
@@ -1036,10 +1072,10 @@ Cross-generation
 comparison requires exact subject correspondence and current reference validity. An equal projection is not sufficient
 by itself for current reuse.
 
-A consumer judging complete requirement coverage observes the whole Requirement Surface and every needed Selected
-Requirement Meaning, together with the required offered meaning from Fact. Observing only previously known coordinates
-cannot establish that no new requirement has been added. The same rule applies to complete Fact-scoped Selection:
-validity of the previously observed Binding references alone cannot establish that the current selection is unchanged.
+A consumer judging complete requirement coverage must obtain the whole required meaning and every needed declaration
+relation, together with the offered Fact meaning. Observing only previously known material cannot establish that the
+complete requirement is unchanged. The same rule applies to complete Fact-scoped Selection: validity of previously
+observed Binding references alone cannot establish that the current selection is unchanged.
 
 A narrower observation may prevent unnecessary recomputation when a different part of the Definition changes. Such reuse
 must preserve the exact Version, selection and validity obligations of the current consumer. Bulk access, shared
@@ -1077,8 +1113,9 @@ Satisfiability. These are three logical completeness scopes, not additional Cand
 stages. Recovery material, failed publication and mixed generations follow the common HIR laws; an older generation
 cannot silently stand in for the current complete result.
 
-Definition Establishment requires legal HIR observations and the authoritative Version prerequisite under ADR-0063
-and ADR-0053. The complete Definition Candidate Projection, or producer-defined fine-grained observations with the
+Definition Establishment requires legal HIR observations, the authoritative Version prerequisite under ADR-0063
+and ADR-0053, and Complete Basis under Section 19.8. Seal does not establish that Basis. The complete Definition
+Candidate Projection, or producer-defined fine-grained observations with the
 required evidence, supplies every observation necessary for entry and judgment. Missing interpretation cannot be
 recovered by Establishment through source, Type Subsystem, host behavior or layout. A failed prerequisite retains
 its owning result; if the Seal judgment does not enter, no additional Seal rejection is invented. An actual failed
@@ -1093,8 +1130,9 @@ cannot acquire visibility by representation alone.
 ### 19.8. Invariant Definition Establishment Judgment and Result
 
 The Invariant Definition Judgment applies its own Definition laws to one complete resolved Candidate. It does not
-require an IDL Binding Candidate, a selected Fact, a complete Interface selection or an actual Fact Candidate.
-This independence does not authorize acquisition of unselected source or grant authority to a runtime value.
+require an IDL Binding Candidate, a complete Interface selection or an actual Fact Candidate. It requires the exact
+Established Fact Definition specified below. Independence from IDL selection does not authorize acquisition of
+unselected source or grant authority to a runtime value.
 
 Each contributing judgment remains the responsibility of its owner. Declaration resolution, Type interpretation,
 SDK and Source Qualification, HIR Seal and Version Establishment supply their legally consumable results under
@@ -1114,10 +1152,12 @@ The two Invariant-owned Definition results are:
 
 ```text
 complete resolved Candidate
++ Complete Basis
 + satisfaction of the Invariant Definition law
     -> Established Invariant Definition
 
 complete resolved Candidate
++ Complete Basis
 + established violation of the Invariant Definition law
     -> Invariant Definition Refusal
 ```
@@ -1139,15 +1179,40 @@ rollback mechanism.
 
 **Definition-Time Required Basis and Applicability**
 
-The following categories of ADR-0063 are `NOT-APPLICABLE` to Invariant Definition Establishment:
+An Invariant Definition requires the exact Established Fact Definition designated by its nominal requirement.
+The Required Basis is instantiated once for the dependent Definition judgment, not once per independent condition.
+Its logical requirement follows ADR-0063 Section 8:
 
-- Required Basis Law, Basis Resolution, Basis Binding, Applicable Basis and Complete Basis.
-- Separate Definition Applicability and arbitration.
+```text
+requirement coordinate
+    requiredFactDefinition
 
-The Definition requires no Established Fact, Fact Definition or other Invariant as Contract Required Basis. Compiler
-interpretation and analysis dependencies alone do not create such a requirement. The Version prerequisite follows
-ADR-0053 and ADR-0063; it is not an additional Invariant-owned Basis Requirement. The separate application judgment
-in Section 19.9 has its own requirements.
+required meaning
+    the exact Established Fact Definition designated by the nominal Fact requirement
+    with its exact Authority, Version and complete resolved meaning
+
+cardinality
+    exactly one
+
+permitted absence
+    no
+```
+
+Basis Resolution obtains that exact `EstablishedFactDefinitionRef` under the Fact-owned protocol. Basis Binding
+establishes the required relation to the dependent judgment. Neither a Candidate Reference nor an alternative Fact
+Kind or Version can satisfy it. Applicable Basis requires legal consumption of the bound Definition for this exact
+use under ADR-0063 Sections 7–8, without additional Applicable Context. Complete Basis requires that one Applicable
+Basis. Separate Definition Applicability and arbitration remain `NOT-APPLICABLE`.
+
+An unestablished, unavailable or inapplicable required Definition prevents entry into the dependent Definition
+judgment. The failed prerequisite retains its owning result. A completed unlawful nominal declaration must not be
+repaired by arbitrarily choosing a Fact to satisfy this requirement; its violation remains with the responsible
+qualification or owning judgment under the common entry laws. No missing Basis is recast as an Invariant Refusal.
+
+Compiler interpretation and analysis dependencies alone do not create Contract Required Basis. The Version prerequisite
+follows ADR-0053 and ADR-0063; it is not an additional Invariant-owned Basis Requirement. Fact Definition establishment
+does not depend on Invariant selection or actual Invariant results, so this dependency introduces no Definition
+establishment cycle. The separate application judgment in Section 19.9 has its own requirements.
 
 ### 19.9. Fact-Scoped Composition, Required Basis and Applicability
 
@@ -1157,24 +1222,28 @@ Interface-scoped Composition owns the authoritative application relation. Fact o
 Invariant owns its Observation Requirement and Integrity Judgment laws. Neither Definition Authority absorbs the
 other, and CRI prepares exact legal observations rather than owning the selection or judgment (ADR-0077).
 
-The minimum complete scope for the standing-law Composition is the whole Invariant selection of one exact Fact
-Binding, not a single Invariant or all Facts of the interface. Individual or pairwise satisfiability cannot establish
-Joint Satisfiability of that scope (Section 19.3). Interface-wide Composition and World publication retain their
-separate obligations.
+The minimum complete scope for the standing-law Composition is the whole integrity scope of one exact Fact Binding,
+not a single Invariant or all Facts of the interface. For a Composite, this includes the complete direct selection
+and the applicable constituent selections under Section 19.3. Those selections remain owned by their respective
+Fact Bindings; inclusion does not copy them to the Composite's direct selection. Individual or pairwise
+satisfiability cannot establish Joint Satisfiability of the whole scope. Interface-wide Composition and World
+publication retain their separate obligations.
 
 Selection legality consumes the complete HIR relation of Sections 19.5–19.7. Repetition of the same exact Versioned
 Invariant Definition for that Fact is a selection violation regardless of spelling or physical reference encoding.
 The check may establish that violation before the selected Definitions have been established. It does not remove the
-repeated occurrences from HIR. Equal meanings of independently identified Definitions are not duplicates. Redundancy
-among distinct selected laws follows Section 5.4. Successful selection legality alone establishes neither an
-authoritative application nor a new Definition.
+repeated occurrences from HIR. Equal meanings of independently identified Definitions are not duplicates. Selection
+must preserve the exact required Fact Definition under Section 4; structural compatibility cannot authorize another
+Kind or Version. Redundancy among distinct selected laws follows Section 5.4. Successful selection legality alone
+establishes neither an authoritative application nor a new Definition.
 
 #### 19.9.2. Higher-Scope Required Basis and Entry
 
-For a nonempty, complete selection, the Fact-scoped Composition judgment requires one exact Established Fact Definition
-and the exact Established Invariant Definition targeted by each selection. These requirements belong to the dependent
-Composition under ADR-0063 Section 8, not to either independent Definition. The exact HIR selection is the relation
-being judged; it is not duplicated as another Required Basis.
+When a complete integrity scope contains directly selected laws or applicable constituent laws, the Fact-scoped
+Composition judgment requires one exact Established Fact Definition and the exact Established Invariant Definitions
+for the scope. These requirements belong to the dependent Composition under ADR-0063 Section 8, independently of
+the Definition-time Basis in Section 19.8. The exact HIR selections are the relations being judged; they are not
+duplicated as another Required Basis.
 
 ```text
 requirement coordinate
@@ -1190,7 +1259,8 @@ permitted absence
     no
 ```
 
-For each exact Invariant selection in that scope:
+For each exact Invariant selection in that scope, whether direct or a constituent selection required through the
+Composite's established constituent relations:
 
 ```text
 requirement coordinate
@@ -1208,9 +1278,15 @@ permitted absence
 
 A requirement is identified within the exact dependent Composition by its coordinate and, where applicable, its
 selection relation. Two Compositions may consume the same Definition without making their required relations identical.
-These logical coordinates require no independent global identifier or record family. If no Invariant is selected,
-there is no Invariant application or Invariant-specific Composition Basis to resolve. The Fact vocabulary and its
-other Composition obligations still apply.
+These logical coordinates require no independent global identifier or record family. For a Composite, its exact
+Established Atomic Definition relations supply constituent meaning under ADR-0068 Section 19.8. The Composition
+consumes those relations and the complete constituent selections without instantiating a new Basis per possible or
+actual constituent position. A selection shared by several constituent positions retains its one exact selection
+relation; the actual applications remain distinct.
+
+Only when neither the direct selection nor any applicable constituent selection contains an Invariant is there no
+Invariant-specific Composition Basis to resolve. Absence must be established for the complete scope. The Fact
+vocabulary and its other Composition obligations still apply.
 
 **Basis Resolution and Binding**
 
@@ -1230,30 +1306,39 @@ their owners remain binding; current generation and reuse validity follow common
 not judge whether the Fact provides compatible factual observations. That is an owning Composition obligation.
 
 Entry to authoritative Composition requires a complete legal selection and a Complete Basis: an Applicable Basis
-for the exact Fact Definition and one for every required Invariant selection. A missing, unavailable, unestablished
-or inapplicable required source prevents entry. Incomplete selection cannot establish this condition. A legal
-selection check may independently establish its own result before these prerequisites are available. Complete Basis
+for the exact Fact Definition and one for every required Invariant selection. The complete direct and constituent
+selection scopes and the required established constituent relations must be legally available. A missing, unavailable,
+unestablished or inapplicable required source prevents entry. Incomplete selection cannot establish this condition.
+An unlawful constituent selection cannot be treated as a legal one merely because a possible Composite value contains
+no instance of that constituent; its owning failure retains its attribution. A legal selection check may independently
+establish its own result before these prerequisites are available. Complete Basis
 is a semantic condition, not a mandatory materialization of another record.
 
 #### 19.9.3. Observation Compatibility and Joint Satisfiability
 
-Composition consumes the complete factual observation requirements of each selected Invariant and the corresponding
-Fact-owned offered meanings under their established semantic protocols. Every required name must correspond to an
-exact direct factual coordinate, and that coordinate must lawfully supply all declared requirements for the name
-(Section 5.2). Compatibility follows the applicable Type, Value and Composition laws. The owning producers' results
-are consumed without reinterpreting the values or transferring their authority. A lawful observation must preserve
-factual information; an implicit conversion or a guard supplied by another independent condition cannot repair a
-missing or incompatible requirement.
+Composition consumes the complete nominal observation requirements of each selected Invariant and the corresponding
+Fact-owned offered meanings under their established semantic protocols. Each selected law must require the exact
+Definition of its subject (Section 5.2), including the exact Atomic
+Definition for a constituent law.
+Compatibility follows the applicable Type, Value and Composition laws. Exact Definition correspondence and the
+qualified observation and computation results of the responsible producers supply the justification where sufficient.
+Composition does not repeat their judgments or require another solver run when those results establish compatibility.
+The owning producers' results are consumed without reinterpreting values or transferring their authority. A lawful
+observation must preserve factual information; an implicit conversion or a guard supplied by another condition cannot
+repair a missing or incompatible requirement.
 
 Compatibility must hold for every complete value permitted by the selected Fact Definition, before the standing
 integrity law restricts which candidates may be established. Joint Satisfiability, by contrast, requires the existence
 of at least one such complete value satisfying the entire selection under Section 19.3. A satisfying witness cannot
-replace universal compatibility or silently narrow the offered factual domain. For example, a nullable factual
-coordinate cannot supply a non-null requirement merely because a non-null witness satisfies the integrity law.
+replace universal compatibility or silently narrow the offered factual domain. Totality and definedness remain
+separate computation obligations under Section 14; neither a satisfying witness nor exact nominal correspondence
+alone establishes them. For example, a non-null witness
+cannot justify unguarded use of a nullable factual coordinate throughout the domain.
 
 Both compatibility and established Joint Satisfiability are obligations of successful Composition. Analysis may
 occur earlier when legal meaning is available, but only conclusions valid for the exact current Established Definitions
-and complete selection can support authority. Failure of compatibility or an established joint contradiction belongs
+and complete direct and constituent selection scope can support authority. Failure of compatibility or an established
+joint contradiction belongs
 to the Composition judgment, not Basis Applicability or the independent Definition judgments.
 
 #### 19.9.4. Application Establishment and Result Boundary
@@ -1261,8 +1346,10 @@ to the Composition judgment, not Basis Applicability or the independent Definiti
 The complete Fact-scoped Composition must succeed before its selected laws acquire authoritative standing application
 to that Fact. Individual selection legality, compatibility or partial verification may be established or reused
 without granting that authority. Success preserves each exact Fact–Invariant application relation and the independent
-identity of every selected Definition. It does not introduce a Composite Invariant Definition, separate Contract
-Version or new Contract Authority.
+identity of every selected Definition. For a Composite it also preserves the established constituent relations and
+the complete constituent selection scope required for application, without merging the direct and constituent
+selections. It does not introduce a Composite Invariant Definition, separate Contract Version or new Contract
+Authority.
 
 An established violation of selection law belongs to the selection judgment. Failed Basis prerequisites retain their
 own attribution and prevent the dependent Composition judgment's entry. A lawfully entered Composition establishes
@@ -1274,20 +1361,22 @@ Established Invariant Definition and application observations follow Sections 19
 reference and protocol form of the Interface-owned application relation remains with its owning Composition law (Section
 22).
 
-An actual integrity judgment uses the complete canonical candidate Fact and the applicable standing meaning
-established by that Composition (Section 16). The candidate is its judgment input, not an Established Fact required
-as a prior Basis. No independent runtime Occurrence Basis Requirement Law, formation-path-specific Lowering or
-Operation Basis, or additional runtime Applicable Context is introduced. The applicable World and exact relations
-must still be valid for the judgment. This distinction requires neither a new runtime Basis resolution nor a repeated
-Composition check for each candidate. The actual judgment and the boundary-local result consumption follow Section 21;
-no independent Established Invariant Occurrence family is introduced for this Fact-local law (Section 19.10).
+An actual integrity judgment uses the complete canonical material of its required Fact and the applicable standing
+meaning established by that Composition (Section 16). That material may be a standalone candidate or an actual
+Atomic constituent under ADR-0068 Section 16. It is judgment input, not an Established Fact required as a prior
+Basis. No independent runtime Occurrence Basis Requirement Law, formation-path-specific Lowering or Operation Basis,
+or additional runtime Applicable Context is introduced by the nominal requirement. The applicable World and exact
+relations must still be valid for judgment. The distinction requires neither a new runtime Basis resolution nor a
+repeated Composition check for each candidate. Result consumption follows Section 21 and the Occurrence boundary
+in Section 19.10, including for constituent applications.
 
 #### 19.9.5. Analysis Preservation and Reuse
 
 Selection legality, requirement correspondence, compatibility and joint analysis have distinct observation scopes.
 An unchanged requirement may permit reuse of compatibility computation even when the complete Integrity Judgment Law
-changes. Joint analysis must account for the complete selection and exact factual domain, including any unobserved
-coordinates or value relations needed to establish the existence of a complete lawful witness. Equality of only the
+changes. Joint analysis must account for the complete direct and constituent selection scope and exact factual domain,
+including any unobserved coordinates or value relations needed to establish the existence of a complete lawful witness.
+Equality of only the
 coordinates used by a condition cannot establish that domain's continued satisfiability.
 
 For an unchanged domain and retained laws, removal of a condition may preserve an existing SAT witness; addition
@@ -1314,8 +1403,9 @@ Version Binding.
 
 Preserves the complete Integrity Judgment Law and Factual Observation Requirement Law of Section 19.1, including
 the direct established semantic relations needed to observe that meaning. Separately owned meanings remain with
-their producers and may be observed through exact references. Establishment does not introduce another constraint,
-a Fact association or an actual integrity judgment into the Definition.
+their producers and may be observed through exact references. Establishment introduces no additional constraint,
+IDL association or actual integrity judgment into the Definition. The required Versioned Fact Definition is already
+part of its declared meaning under Section 19.1.
 
 Invariant owns one Established reference domain:
 
@@ -1328,9 +1418,11 @@ Coordinate is required. The Owning Authority Binding is directly recoverable wit
 interface, source declaration or physical containment. Identity conflicts and Version history follow ADR-0063
 Section 6 and ADR-0053.
 
-A nominal requirement coordinate selects the complete group of declared requirements within one exact
-`EstablishedInvariantDefinitionRef`. As in Section 19.5, this is a Definition-local semantic selection rather than
-another Reference Domain or independent authority. Conditions and helpers likewise have no independent Established
+The Established Definition preserves its complete nominal Fact requirement and the direct relation to the exact
+`EstablishedFactDefinitionRef` supplied by the Required Basis of Section 19.8. The required Fact's meaning remains
+with Fact. This relation introduces no additional determinant, Reference Domain or independent authority. The
+Established requirement selector uses the exact `EstablishedInvariantDefinitionRef` together with that exact
+`EstablishedFactDefinitionRef` (Section 19.11). Conditions and helpers likewise have no independent Established
 Reference Domain. Their meaning and relevant declaration relations remain observable through the complete law.
 
 The Established Reference becomes observable only after the complete Definition and its required identity relations
@@ -1341,7 +1433,7 @@ Shared immutable backing, relocation and reclamation remain permitted under the 
 sharing representation transfers no authority.
 
 Interface-scoped Composition owns the standing application relations established under Section 19.9.4. The Definition
-need not contain its consumers or a reverse relation to every selected Fact. Neither a separate Composite Invariant
+need not contain its consumers or reverse relations to selecting Interfaces. Neither a separate Composite Invariant
 Definition nor an Invariant-owned Established Binding family is introduced.
 
 **Occurrence Boundary**
@@ -1357,7 +1449,9 @@ application, its authoritative judgment and its attribution are not.
 This boundary does not permit the result to disappear before its legal consumption. The meaning required by Fact
 Establishment, Failure and other authorized consumers must remain available for their applicable processing lifetime
 (Section 21). It prescribes neither an occurrence object nor a particular storage, transfer or retention mechanism.
-An extension beyond Fact-local judgment would require its own assessment of this boundary (Section 22).
+The same boundary applies to every actual constituent judgment, including repeated equal material under Section 21.
+The enclosing candidate and its semantic constituent relation supply the necessary attribution without establishing
+an independent Occurrence Material or Reference.
 
 ### 19.11. Established Invariant Semantic Protocol
 
@@ -1382,36 +1476,40 @@ and executable realizations remain products of their respective owners, not addi
 
 **Established Invariant Factual Observation Requirement Surface Projection**
 
-Exposes the complete nominal coordinate set required by one exact Established Definition. Each name appears once
-at this surface, as in Section 19.6. The observation is complete for requirement coverage without exposing every
-requirement's value meaning. An empty complete surface establishes that no nominal observations are required;
-it is distinct from unavailable or incomplete meaning. Equality preserves the exposed Definition and nominal set
-independently of source order. Multiplicity and the meaning of individual declarations belong to the selected
-requirement observation.
+Exposes the exact `EstablishedFactDefinitionRef` required by one `EstablishedInvariantDefinitionRef`. The complete
+surface of an Established Definition contains exactly one required Fact. Equality preserves the exact subject
+correspondence and required target. Completeness and unavailable meaning remain distinct; an unlawful empty or
+multiple-Fact declaration cannot acquire Established authority. Declaration multiplicity and condition relations
+remain observable in the Selected Meaning Projection and complete Definition.
 
 **Established Invariant Selected Factual Observation Requirement Meaning Projection**
 
-Exposes the complete group of declared requirements selected by an exact Established Definition and nominal coordinate.
-It preserves each resolved required meaning, declaration multiplicity and relation to the declaring condition.
-Sections 5.2 and 19.6 govern the distinction between complete declared requirements and narrower computation
-observations. Different requirements for a name cannot be replaced by a common inferred type. Equality preserves
-the exposed identity and the entire selected meaning; one such observation cannot establish the absence of others.
+The observation must preserve the complete declared Fact requirement meanings, their multiplicity and relations to
+the declaring conditions. Sections 5.2 and 19.6 distinguish declared requirements from narrower computation
+observations. Different requirements cannot be replaced by an inferred common type. The selector is the exact
+`EstablishedInvariantDefinitionRef` together with its required `EstablishedFactDefinitionRef`. Equality preserves
+that correspondence, the complete requirement meaning, declaration multiplicity and condition relations under
+Section 19.1. A narrow observation cannot establish the absence of unobserved requirements.
 
 **Direct Established Relation Projection**
 
 The common ADR-0063 Section 11.4 projection observes the source, relation and target of a direct relation already
-established as part of the Definition. It creates no inferred relation, reverse ownership or transitive graph.
+established as part of the Definition, including the relation to the exact required Established Fact Definition.
+It creates no inferred relation, reverse ownership or transitive graph.
 Fact-scoped applications retain their Interface and Composition owners. The HIR-only Binding Candidate and Selection
 Projections of Section 19.6 are not Established Invariant Projections.
 
-The following example observes `NonNegativeBalance` after lawful Definition Establishment under Section 19.8.
-`V1` identifies its authoritative Version Binding and `E` denotes an exact Established Reference. The notation
-shows logical observations, not the encoding of the Definition or an executable instruction vocabulary.
+The following example illustrates the approved nominal meaning of `NonNegativeBalance` after lawful Definition
+Establishment under Section 19.8. `V1` identifies its authoritative Version Binding, `FV1` the required Fact Version
+and `E` an exact Established Invariant Reference. `F_E` designates the exact Established Fact Definition for
+Balance. The example illustrates semantic observations, not an encoding or executable instruction vocabulary.
 
 ```text
 Invariant Definition Establishment
     complete sealed NonNegativeBalance Candidate D
     authoritative Version Binding V1
+    Complete Basis
+        requiredFactDefinition -> F_E (Balance at FV1)
     legal Invariant Definition meaning
         -> Established Invariant Definition
 
@@ -1420,18 +1518,25 @@ Established Invariant Definition Projection
     Owning Invariant Authority Binding NonNegativeBalance
     Version Binding V1
     Integrity Judgment Law
-        amountMinor >= 0L
+        Balance.amountMinor >= 0L
     Factual Observation Requirement Law
-        amountMinor -> complete signed 64-bit integer meaning
+        F_E (Balance at FV1)
+        complete required Fact meaning
+        relation to the declaring condition
+
+Direct Established Relation Projection
+    source E
+    relation required Fact Definition
+    target F_E
 
 Established Invariant Factual Observation Requirement Surface Projection
     Definition E
-    amountMinor
+    required Fact F_E
 
 Established Invariant Selected Factual Observation Requirement Meaning Projection
     Definition E
-    coordinate amountMinor
-    complete signed 64-bit integer meaning
+    required Fact F_E
+    complete declared Balance requirement
     relation to the declaring condition
 ```
 
@@ -1441,11 +1546,11 @@ under the common protocol even when their detail is not illustrated.
 
 **Observation Equality and Reuse**
 
-Equality of a complete projection preserves all exposed identity and meaning. Equality of the nominal set or
-required value meaning is a narrower comparison: two different Versioned Definitions can have equal requirement
-meaning without their complete projections or authoritative references being equal. Calculations depending on the
-narrower meaning may be reused under current-validity law. Rebinding the result to a current application requires
-its own legal correspondence; the narrower comparison does not establish that correspondence.
+Equality of a complete projection preserves all exposed identity and meaning. Equality of required nominal or narrower
+computation meaning is a different comparison: two Versioned Definitions can have equal requirements without their
+complete projections or authoritative references being equal. Calculations depending on narrower meaning may be reused
+under current-validity law. Rebinding the result to a current application requires its own legal correspondence; the
+narrower comparison does not establish that correspondence.
 
 Consumers judging complete coverage must obtain the whole requirement surface and all required meanings. Validity
 of previously observed requirements alone cannot establish that the current surface is unchanged. Coherence,
@@ -1459,13 +1564,16 @@ supply the same observations.
 A consumer requiring standing application obtains the relation established by the Interface-scoped Composition under
 Section 19.9.4. The owning protocol must provide the exact authoritative selecting context, the exact selected Fact
 and its Established Definition, and the complete applicable Invariant relations to their Established Definitions.
-This is a requirement on the meaning supplied by that owner, not a new Invariant-owned Projection or reference type.
+For a Composite, this observation must also cover its exact established constituent relations and the complete
+applicable constituent selections, distinguishing direct from constituent scope. This is a requirement on the meaning
+supplied by that owner, not a new Invariant-owned Projection or reference type.
 
 An individual relation does not establish the completeness of the application scope. Execution Formation and any
 consumer claiming complete integrity coverage require the current complete scope for that Fact. A newly selected
 Invariant cannot be omitted merely because all previously observed relations remain valid. A completed application
-scope with no selected Invariants is distinguishable from partial, failed or unavailable Composition; an empty lookup
-cannot establish it. No artificial always-true Invariant or Established Material for an absent selection is created.
+scope with neither direct nor constituent laws is distinguishable from partial, failed or unavailable Composition;
+an empty direct selection or lookup cannot establish it. No artificial always-true Invariant or Established Material for
+an absent selection is created.
 The exact common form of the owning protocol remains outside this ADR (Section 22).
 
 ### 19.12. Canonical Contract World Placement
@@ -1523,12 +1631,17 @@ the judgments.
 
 Definition-local and Joint Satisfiability establish existence, not that every actual candidate satisfies the law.
 Static discharge requires a sound justification for the judgment of the exact application over its applicable
-candidate domain. The compiler may use qualified formation or realization knowledge for that justification without
+candidate domain. Proof of a Composite law does not by itself discharge a constituent law, or conversely; a sound
+implication over the exact applicable domain may justify such discharge. The compiler may use qualified formation
+or realization knowledge for that justification without
 making the Invariant Definition depend on a particular Lowering or Operation. The resulting realization preserves
 the applicable obligation and its exact result even when no separate runtime comparison is needed.
 
 Fusion, batching, vectorization and compaction must preserve the legal evaluation domain and the correspondence
-between each actual application and its result. A masked or inactive lane must not introduce an inadmissible
+between each actual application and its result, including complete direct and constituent coverage and exact semantic
+multiplicity. Computation sharing, equality-based rewriting and aggregate realization must preserve authored numeric
+meaning, guards and the completion obligations of each independent judgment. A masked or inactive lane must not
+introduce an inadmissible
 operation or an additional judgment. Masking only a result is insufficient when the earlier operation is not legal
 in that lane. Physical ordering and lane placement cannot determine Failure membership or attribution. The applicable
 platform qualification and backend laws determine the legality of the chosen realization.
@@ -1538,7 +1651,9 @@ platform qualification and backend laws determine the legality of the chosen rea
 The reusable computations of Sections 5.4, 19.6, 19.9 and 19.11 have distinct determining observations. Definition
 analysis, requirement compatibility, joint analysis and executable specialization may share eligible calculations
 without sharing authority or actual application identity. A consumer of complete coverage must retain current
-closure of the required surface or application scope, not merely the validity of known members. Reuse of a proof,
+closure of the required surface or application scope, including direct and constituent selections, not merely the
+validity of known members. Addition or removal of a constituent law may invalidate Composite joint analysis and
+execution coverage even if every previously observed Definition and calculation remains valid. Reuse of a proof,
 witness or discharge requires its current justification, including the assumptions that make an omitted change
 irrelevant. The compiler's common Result and preservation laws govern these decisions.
 
@@ -1555,8 +1670,12 @@ Physical representation and reuse must preserve trust-boundary isolation; equal 
 share across scopes. Internal keys, timing, addresses and cache observations acquire no automatic outward or
 diagnostic authority. Disclosure remains subject to the owning Publication and diagnostic laws.
 
-Resource safety is distinct from exact semantic comparison. Analysis and verification work must respect their
-compiler-owned resource governance. Runtime Budget and Capacity retain their own accounting and result laws.
+Resource safety is distinct from exact semantic comparison. Compiler-owned counts, ranges, sizes, allocations and
+offsets must be computed and represented without silent overflow or truncation, including when counting constituent
+applications or compressed Failure multiplicities. The resolved wrapping semantics of user arithmetic do not govern
+these internal quantities. When the required quantity cannot be represented or processed lawfully, the applicable
+resource failure retains its owning attribution. Analysis and verification work must respect their compiler-owned
+resource governance. Runtime Budget and Capacity retain their own accounting and result laws.
 Optimization may change physical resource use but must not change the authority or meaning of those obligations.
 A resource failure, incomplete analysis or interrupted realization must not manufacture an Invariant refusal or
 success. The common security and platform laws govern the protection and qualified execution of these products;
@@ -1571,12 +1690,12 @@ check preservation at the following seams:
   of Sections 5 and 13–15.
 - Resolved HIR and its protocol: complete determinants, declaration relations, Selection multiplicity, reference
   validity, Seal and visibility under Sections 19.1–19.7.
-- Definition Establishment and Composition: exact Version, owned results, required Basis, universal compatibility
-  and qualified satisfiability evidence under Sections 19.8–19.9.
+- Definition Establishment and Composition: exact Version, owned results, exact Fact Definition Basis, universal
+  compatibility, complete direct and constituent scope and qualified satisfiability evidence under Sections 19.8–19.9.
 - Established material, protocol and World: complete observations, identity, authority and application closure under
   Sections 19.10–19.12.
 - Execution Formation, optimization and backend: every applicable reachable judgment, actual application attribution,
-  Failure membership and judgment–use correspondence under Sections 16 and 20–21.
+  Failure membership, constituent multiplicity and judgment–use correspondence under Sections 16 and 20–21.
 
 Verification must support both comparison with the deterministic clean path and independent checking against the
 Invariant Contract (ADR-0071 and ADR-0075). Agreement between two defective implementations cannot establish
@@ -1598,6 +1717,14 @@ loss during packed or parallel evaluation. Collision handling, resource failure 
 clean and optimized paths alike. Compiler and runtime failure, absence, non-entry and Contract refusal retain their
 own meanings and owners.
 
+Verification must cover the revised Fact-local scope, including exact Versioned Fact requirements, lawful empty
+collections, constituent-only integrity scopes, equal material in distinct positions, and unordered multiplicity where
+admitted. It must distinguish complete success from an empty partial result, preserve independent judgments despite
+other refusals, and detect count or range overflow. Clean and incremental reuse, static discharge, scalar and batched
+or vectorized computation, and fused or compressed representations must preserve the same observable judgment and
+attribution whenever those realizations are used. Property-based tests and generated fixtures may exercise these
+cases; they do not replace the proof obligations for unrestricted conclusions.
+
 Semantic correctness, security conformity and performance are distinct verification concerns. A correct result does
 not prove resource safety, isolation or efficiency. Compiler Design owns the verification strategy, implementation
 choices and performance measurements. V1 and V2 may use different representations and algorithms while preserving
@@ -1607,10 +1734,13 @@ Contract meaning, current validity and applicable security obligations.
 
 ## 21. Result and Attribution
 
-Each application of a selected Invariant produces one standing-law judgment for one proposed Fact. Its outcome is
-visible to the machine and attributable to the exact named Invariant and its application to that Fact. Independent
-condition methods and helpers do not acquire separate Contract judgment authority, nor do the declaration class,
-source methods, receiver object or generated JVM mechanics receive runtime Contract authority.
+Each application of a selected Invariant produces one standing-law judgment for one complete subject Fact material.
+The outcome is visible to the machine and attributable to the exact named Invariant and its application, including
+the constituent relation where ADR-0068 Section 16 requires a unary judgment. Each directly selected law has one
+application to the complete candidate; each applicable unary law has one logical application per actual Atomic
+constituent occurrence. Independent condition methods and helpers do not acquire separate Contract judgment authority.
+Neither the declaration class, source methods, receiver object nor generated JVM mechanics receive runtime Contract
+authority.
 
 ### 21.1. Integrity Judgment Results
 
@@ -1640,9 +1770,24 @@ schema is introduced. The result belongs to that application even when its calcu
 discharged. Independent actual applications are not collapsed by equal information; repeated physical execution of
 one judgment does not create another application.
 
+For constituent judgments, the enclosing candidate and exact semantic constituent relation distinguish the application.
+Attribution follows the resolved value structure: direct coordinates, ordered positions, exact members, association
+keys and key/value roles, or the applicable nested product or alternative relations. Physical order, storage slots
+and discovery order add no semantic position. Where an admitted unordered collection represents indistinguishable
+repetitions by multiplicity, the result preserves the exact member meaning and the corresponding number of logical
+applications. It neither invents an order nor reduces those repetitions to one application. An absent constituent
+contributes no application.
+
+Shared computation for repetitions requires exact relevant factual meaning or a sound justification of equivalent
+judgment. Collection membership equality alone does not establish that justification. Physical compression may
+preserve the repeated result and its exact multiplicity without allocating a record for each repetition; this does
+not change the number of semantic Failures required by Section 21.3.
+
 A packed or sparse result representation may avoid materializing successful results separately. An empty refusal
 representation denotes complete success only when every required judgment in its exact scope is established as
-successful. Non-entry, unperformed work and interrupted or uncertain execution cannot be treated as success.
+successful. Complete coverage accounts for every required application as Preserved or Refused, with exact multiplicity
+and attribution; matching aggregate counts alone cannot establish that coverage. Non-entry, unperformed work and
+interrupted or uncertain execution cannot be treated as success.
 Failure membership and result attribution must remain independent of discovery or worker completion order, subject
 to the existing canonical processing and accounting laws.
 
@@ -1650,8 +1795,11 @@ to the existing canonical processing and accounting laws.
 
 Each exact `Refused` judgment establishes one semantic Failure under ADR-0057 Section 4.3.2. Several false conditions
 within one Invariant do not create several Failures; separate independent refused applications retain their distinct
-Failures. Non-entry does not establish a Failure attributed to Invariant. Realization failures and interruptions
-retain the attribution assigned by their own laws; Invariant does not reconstruct them as a false judgment.
+Failures. A refused constituent prevents the enclosing candidate's establishment without generating a second
+Fact-owned refusal or an automatic Composition wrapper Failure for the same judgment. A separate violation actually
+judged by another owner retains its own result. Non-entry does not establish a Failure attributed to Invariant.
+Realization failures and interruptions retain the attribution assigned by their own laws; Invariant does not
+reconstruct them as a false judgment.
 
 Results must remain legally available for the applicable establishment and Failure processing and for any other
 consumer authorized to observe them. A successful result is not reclassified when another judgment prevents the
@@ -1679,48 +1827,43 @@ refusal, Operation realization failure, Publication decision, and Output realiza
 ## 22. Open in This Section
 
 The final Java and Kotlin token spelling and detailed authoring qualification of admitted Invariant expressions may
-evolve. The authoring boundary is fixed: one flat Contract with one complete integrity judgment, expressed through
-required factual observations and closed computation. Every application is selected by the IDL and judged from one
-complete canonical candidate Fact.
+evolve. The authoring boundary is fixed: one flat Contract, one complete integrity judgment and one exact Versioned
+Fact Definition required by all independent conditions. Each application observes one complete Fact, including its
+own constituents where applicable. IDL selection and the constituent integrity law of ADR-0068 Section 16 govern
+application; the source declaration grants no runtime calling authority.
 
-Sections 5 and 19 define the factual requirements, Definition meaning and identity, satisfiability, IDL selection,
-Resolved HIR, Establishment and Fact-scoped Composition for the current Fact-local law. Sections 19.10–19.12 define
-its Established Definition, reference and protocol, application observation and World placement. Sections 16 and
-20–21 govern actual judgment, result consumption, attribution, preservation and compiler conformance. Independent
-Established Occurrence Material is not required for that scope. The exact common Interface-owned Established
-Application reference and protocol form, the shared Composition's further common realization details and the
-applicable common Result and diagnostic specifications remain with their respective owners. No additional Material
-family or Version API decision is introduced.
+Sections 5 and 19–21 define the Fact-local nominal requirement, satisfiability, HIR and Established Protocols,
+Required Basis, application and result laws. The exact common Interface-owned Established Application reference and
+protocol form, further common Composition realization details and Result and diagnostic specifications remain with
+their respective owners. Concrete SDK qualification, analysis algorithms, proof formats, physical representations,
+backend realization and implementation-level QA remain subject to their owning laws and designs. No additional
+Material family or Version API is decided here.
 
-No future syntax may silently add another Fact, a population or history of separately established Facts, proposal,
-Operation-specific material, hidden lookup, Fact mutation, escaping callback or backend evaluation state without a
-new Contract decision.
-
-The complete authoring surface for cross-Fact or operation-specific obligations remains outside the current law.
-A separate design review is required for an explicit many-to-many association of Facts and Invariants in the
-`facts : invariants` IDL block and for an authoring API that can refer to more than one exact Fact. That review must
-determine the meaning of the association, how participating Facts and their observations are selected, and the
-resulting judgment, applicability, establishment and occurrence boundaries. No syntax, Fact-reference semantics,
-relation authority or cross-Fact execution is established by this open item. Sections 4, 10–11 and 19–21 continue
-to describe the current Fact-local law until a new Contract decision changes its scope. Operation-specific
-obligations remain outside that law.
+No future syntax may silently add another independent Fact, a population or history of separately established Facts,
+proposal, Operation-specific material, hidden lookup, Fact mutation, escaping callback or backend evaluation state
+without a new Contract decision.
+The former many-to-many Invariant extension is withdrawn. Explicit relations and aggregates between independent Facts
+are deferred to the Operation domain (Sections 9 and 11); their authoring and compiler analysis do not extend Invariant
+Authority. The corresponding subject-set wording in ADR-0068 Sections 8 and 19 and cross-Fact application wording
+in Section 16 require separate reconciliation. This does not reopen the approved constituent integrity law.
 
 ---
 
 ## 23. Consequences
 
-Invariant provides a narrow standing Fact integrity authority rather than a general validator framework. The same law
-may be selected for different Fact Kinds, and it applies automatically to every proposed establishment for which the
-law is selected under the applicable Core binding.
+Invariant provides a narrow standing Fact integrity authority rather than a general validator framework. A Definition
+requires one exact Versioned Fact Definition. Its selected law applies under the applicable Core Binding to each
+required standalone or constituent application of that Fact.
 
 Users write ordinary supported Java or Kotlin judgment code while the compiler owns semantic refinement and runtime
-realization. The one-Fact rule prevents Invariant from becoming an implicit query engine over the Core: cross-Fact
-aggregation, history, population, repository lookup and graph traversal remain outside its authority, even behind a
-Boolean return type. Fact-local aggregate and structured-value computations remain within the closed judgment
-boundary. State and Transition retain their independent movement authorities.
+realization. The one-Fact rule prevents Invariant from becoming an implicit query engine over the Core: aggregation,
+history, population, repository lookup and graph traversal across independent Facts remain outside its authority.
+Fact-local aggregate and structured-value computations remain within the closed judgment boundary. State and
+Transition retain their independent movement authorities.
 
 The closed Invariant surface gives the compiler opportunities for static discharge, primitive specialization,
-generated tests and direct diagnostic attribution.
+generated tests and direct diagnostic attribution. Composite integrity also permits grouped computation and incremental
+reuse without changing the complete application scope, exact constituent multiplicity or Failure attribution.
 
 ---
 
