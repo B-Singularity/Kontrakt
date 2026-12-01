@@ -41,12 +41,14 @@ material needed to complete it. Kontrakt resolves and establishes that meaning, 
 the compiler/backend needs to form actual values. The user supplies no Lowering implementation, including through a
 generated interface or callback.
 
-Operation remains the ordinary user-supplied realization boundary. The backend forms complete candidates for
-the Core-owned Fact kinds fixed by Lowering; the selected Operation has its own IDL Binding and applicable
-Core judgments for Fact parameter participation. An Operation parameter is not a Lowering target.
+Operation remains the ordinary user-supplied realization boundary. Lowering forms complete Fact candidates for the
+information required by the selected Operation. Each target names a parameter and fixes its Fact meaning; the IDL
+Binding
+qualifies that requirement against the actual Operation. Fact establishment and lawful participation remain separate
+judgments.
 
-Internal helpers remain permissible under Section 12. The amendment leaves the existing semantic laws in Sections 5–10
-and the judgment and establishment boundaries in Sections 14–15 unchanged.
+Internal helpers remain permissible under Section 12. The parameter-qualified target law is defined in Sections 5–11;
+Sections 14–15 preserve the distinction between candidate formation and authoritative establishment.
 
 ---
 
@@ -57,9 +59,9 @@ Canonicalization operate over the Contract-visible external presentation. Admiss
 and Canonicalization may establish a stable same-shape representative. Neither ends external-presentation
 authority.
 
-Lowering declares how selected boundary coordinates may form candidates for one or more explicitly fixed
-Core-owned Fact kinds. This complete permitted relation is independent of the selecting Operation's
-parameter surface. It is Contract expression, not a request for user-written representation-formation code.
+Lowering prepares the factual information required by an Operation pipeline. It declares how selected boundary
+coordinates form complete Fact candidates for named parameter requirements, with their Fact meaning fixed by the
+Definition. This is Contract expression, not a request for user-written representation-formation code.
 
 Kontrakt resolves the Definition under Section 11 and qualifies its operation-local IDL Binding separately. From the
 lawfully established meaning, the compiler derives realization obligations (Sections 12–13); the backend performs value
@@ -95,7 +97,7 @@ The design rests on three constraints:
 - **Contract scope.** Lowering contains only immutable Contract material. Its authority stops at representation
   formation (Section 10).
 - **Explicit relation.** Each mapping has one source and one target. V1 permits reuse through distinct mappings. The
-  relation must be explicit, and each fixed Fact kind defines its own factual surface (Sections 6–9).
+  relation must be explicit, and each target uses the factual surface of its declared Fact kind (Sections 6–9).
 - **Realization freedom.** The compiler may derive an implementation from the established relation (Sections 12–13). The
   backend may choose any strategy that preserves the relation and its representation law. Implementation convenience
   cannot supply missing Contract meaning.
@@ -108,14 +110,15 @@ The Lowering authority path is:
 
 ```text
 external presentation authority
--> explicit source-to-Core-Fact-coordinate mappings (one-to-one per mapping)
+-> explicit source-to-parameter-qualified Fact-coordinate mappings (one-to-one per mapping)
 -> established Lowering Definition and operation-local IDL Binding
 -> compiler-derived Lowering realization knowledge
 -> backend candidate formation over the actual source values
--> complete candidate set for every explicitly targeted Fact kind
+-> one complete candidate for every declared parameter-qualified Fact target
 -> separately owned applicable Fact, standing Invariant, and movement judgments
 -> lawful Fact establishment / Core entry
--> separate Operation Fact participation and ordinary user Operation invocation, when applicable
+-> lawful Fact participation and parameter supply through the qualified Binding
+-> ordinary user Operation invocation, when applicable
 ```
 
 Lowering forms candidates only by realizing the declared relation over actual source values. For Core entry,
@@ -129,8 +132,9 @@ Backend value formation owns neither Fact meaning nor establishment. The user Op
 
 ## 5. Boundary Source and Target
 
-The Lowering Contract owns the explicit formation relation between selected boundary coordinates and its fixed
-Core-owned Fact targets. Operation Fact participation is not a Lowering mapping.
+The Lowering Contract owns the formation relation between selected boundary coordinates and the factual coordinates
+required for the selected Operation's parameters. It fixes each target's Fact meaning independently of the selection.
+Actual Fact participation remains subject to its owning law.
 
 ```text
 interface scope:
@@ -143,20 +147,20 @@ boundary side:
     optional same-shape canonical representative
 
 Lowering Contract:
-    immutable explicit mappings to one or more fixed Core-owned Fact kinds
+    immutable explicit mappings to parameter-qualified Core-owned Fact coordinates
 
 compiler/backend realization:
     compiler-derived LoweringPlan
     exact source reads and target writes
     permitted representation refinement
-    complete candidate-set formation for all target Fact kinds
+    complete candidate-set formation for all declared parameter-qualified targets
     completion and declared failure paths
 
 judgment and core-entry side:
     applicable interface-level Invariant judgment
     applicable movement judgment
     Fact establishment under its owning law
-    separately bound user Operation Fact parameter values, when required
+    lawful supply to the corresponding Operation parameters through the qualified Binding
 ```
 
 The selected Input schema remains the source schema: Canonicalization does not change Contract-visible
@@ -170,26 +174,25 @@ Lowering introduces none of the following separate surfaces:
 - `LoweringTarget`
 - A user-visible candidate schema
 
-Each Lowering Definition explicitly fixes one or more exact Core-owned Fact kinds and the factual
-coordinates it forms for each. Their Definition meaning is determined independently in the Core. None of the boundary
-contracts below produces it through compilation:
+Each Lowering Definition declares its targets through the mappings in Section 7. A target combines a nominal
+parameter requirement with an exact Core-owned Fact kind. The Fact defines its factual coordinates and meaning
+independently in the Core. None of the boundary contracts below produces that meaning through compilation:
 
 - Input
 - Lowering
 - Output
 - Publication
 
-A successful occurrence forms exactly one
-complete candidate of each fixed kind.
+A successful occurrence forms exactly one complete candidate for each declared parameter requirement (Section 8).
+The same Fact kind may serve several such requirements.
 
-Two separate relations qualify use of the Definition:
+Two separate relations qualify use of the Definition. The enclosing interface's Fact vocabulary (`facts : invariants`)
+neither creates nor reselects its targets. The IDL Binding must match each declared target to the corresponding
+parameter
+of the selected Operation under Section 11. It cannot change the Fact meaning fixed by the Definition.
 
-- The enclosing interface's Fact vocabulary (`facts : invariants`) neither creates nor reselects its targets.
-- The selected Operation supplies the IDL Binding context and declares its Fact parameters independently. Neither its
-  parameter list nor its current signature determines or silently changes those targets.
-
-Targets are Fact-owned addresses, not Operation parameters. The Operation manifest neither repeats the Fact
-vocabulary nor gains a `fact` or `invariant` slot merely for Lowering.
+The parameter requirement identifies which information the formation serves; the Fact owns its factual coordinates.
+The Operation manifest neither repeats the Fact vocabulary nor gains a `fact` or `invariant` slot merely for Lowering.
 
 ---
 
@@ -232,8 +235,9 @@ The Lowering Contract contains no user implementation callback and no business a
 The enclosing interface declares its standing Core bindings through `facts : invariants` (ADR-0046 Section 12).
 
 The Operation manifest selects a Lowering Definition by name from the definitions declared in the Lowering DSL. Each
-relation in that definition uses `source -> target : method`. The selected Operation identifies the pipeline Binding,
-not the owned address or identity of a target Fact.
+relation in that definition uses `source -> target : method`. The selected Operation identifies the pipeline Binding.
+The target includes the parameter requirement and its declared Fact meaning, without repeating the Operation
+declaration.
 
 ```text
 interface DepositContract {
@@ -260,27 +264,28 @@ interface DepositContract {
 ```
 
 The selected Lowering Definition is written separately in the Lowering DSL. A mapping method uses an explicit callable
-application. In the following illustrative target notation, `DepositCommand` denotes a fixed Fact kind from the Core
-Fact vocabulary, not the Operation parameter named `command`; the final Fact-qualified target spelling is still open.
-For example, Java static methods can be referenced through an import:
+application. The target uses `parameter:FactKind.coordinate`. The name before the colon identifies the nominal
+parameter requirement, `FactKind` fixes the exact Fact meaning and Version, and `coordinate` names a factual coordinate
+owned by that Fact. The IDL Binding qualifies the requirement against the selected Operation. For example, Java static
+methods can be referenced through an import:
 
 ```text
 import java.lang.Long
 
 lowering DepositLowering {
-    accountIdText -> DepositCommand.accountId   : Long.parseLong(accountIdText)
-    amountText    -> DepositCommand.amountMinor : Long.parseLong(amountText, 10)
+    accountIdText -> command:DepositCommand.accountId   : Long.parseLong(accountIdText)
+    amountText    -> command:DepositCommand.amountMinor : Long.parseLong(amountText, 10)
 }
 ```
 
-A Kotlin extension function uses its source coordinate as the receiver. Here `QuantityFact` denotes the exact target
-Fact kind, not an Operation parameter:
+A Kotlin extension function uses its source coordinate as the receiver. Here `quantity` is the parameter requirement and
+`QuantityFact` fixes its Fact meaning:
 
 ```text
 import kotlin.text.toInt
 
 lowering QuantityLowering {
-    quantityText -> QuantityFact.quantity : quantityText.toInt(10)
+    quantityText -> quantity:QuantityFact.quantity : quantityText.toInt(10)
 }
 ```
 
@@ -306,12 +311,12 @@ Lowering:
 The relation body contains only Lowering-owned Contract material. It does not repeat any of the following:
 
 - Input carriers
-- Operation parameters
+- Operation declarations
 - Fact declarations
 - Invariant declarations
 
-Joint formation of several distinct Fact
-kinds establishes no relation between those Facts.
+Joint formation of several targets, including targets of the same Fact kind, establishes no relation between those
+Facts.
 
 Every mapping is explicit, whether the source and target spellings are equal or different. If qualified
 callable meaning and the applicable Contract meaning do not determine the required formation, the
@@ -325,17 +330,33 @@ The Contract-visible V1 relation is one explicit mapping at a time:
 
 ```text
 one selected Input coordinate
--> one coordinate of one explicitly fixed Core Fact kind
+-> one factual coordinate of one declared parameter-qualified Fact target
 ```
 
 The V1 law applies to each explicit mapping and to the complete candidate set:
 
-| Subject                | Law                                                                                                                                                                                                                                       |
-|------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| One mapping            | Exactly one selected Input coordinate forms exactly one factual coordinate. Neither fan-out nor multi-source formation is permitted.                                                                                                      |
-| Source coordinate      | May be unused or reused in distinct explicit mappings, including mappings to different Fact kinds. Such reuse does not authorize cross-coordinate computation within one mapping.                                                         |
-| Target coordinate      | Must be formed exactly once within the occurrence. Duplicate formation of the same Fact-kind coordinate is prohibited.                                                                                                                    |
-| Fixed target Fact kind | A Definition may fix several distinct kinds, each requiring one complete candidate factual surface, independently of the number and coverage of Operation parameters. Joint formation establishes no implicit relation between the Facts. |
+| Subject               | Law                                                                                                                                                                                                     |
+|-----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| One mapping           | Exactly one selected Input coordinate forms exactly one factual coordinate. Neither fan-out nor multi-source formation is permitted.                                                                    |
+| Source coordinate     | May be unused or reused in distinct explicit mappings, including mappings to different targets of the same Fact kind. Such reuse does not authorize cross-coordinate computation within one mapping.    |
+| Target coordinate     | Must be formed exactly once within the occurrence. Duplicate formation of the same coordinate for the same parameter requirement is prohibited.                                                         |
+| Parameter requirement | All mappings for a given parameter name must specify the same exact Versioned Fact Definition. Each requirement needs one complete candidate of that kind. Distinct requirements may use the same kind. |
+
+Every declared target must correspond to a parameter of the selected Operation under Section 11. The Definition need
+not cover parameters supplied through other lawful relations. Joint formation establishes no implicit relation between
+Facts.
+
+For example, if `Account` has the single factual coordinate `id`, the following forms two complete candidates for the
+parameters of `operation compare(left: Account, right: Account): ComparisonResult`:
+
+```text
+import java.lang.Long
+
+lowering CompareLowering {
+    leftIdText  -> left:Account.id  : Long.parseLong(leftIdText)
+    rightIdText -> right:Account.id : Long.parseLong(rightIdText)
+}
+```
 
 These cardinalities constrain Contract meaning, not the physical storage of the values (Section 10).
 
@@ -383,7 +404,9 @@ Lowering realization must not perform:
 - State movement
 - Publication.
 
-A selecting Operation parameter supplies neither target authority nor an implicit conversion rule.
+The selecting Operation parameter must satisfy the declared target requirement. It supplies neither Fact authority nor
+an
+implicit conversion rule.
 
 ---
 
@@ -409,7 +432,7 @@ approved bounded opaque leaf presentation
     -> one immutable Fact coordinate under the same declared leaf meaning
 
 direct selected Input coordinate
-    -> one explicitly addressed Core-owned Fact coordinate
+    -> one explicitly addressed parameter-qualified Fact coordinate
 
 declared external identifier or reference presentation
     -> one Fact representation of that same declared identifier or reference meaning
@@ -465,7 +488,7 @@ The distinction is:
 
 ```text
 Lowering Contract:
-    each explicit mapping: one boundary coordinate -> one fixed Core Fact coordinate of the same declared meaning
+    each explicit mapping: one boundary coordinate -> one parameter-qualified Fact coordinate of the same declared meaning
 
 Lowering realization:
     compiler/backend formation of the actual target value under the established Lowering Contract
@@ -504,7 +527,7 @@ formation. This applies to resolution against:
 ## 11. Definition-Time Completeness and Identity
 
 A Lowering Definition Candidate owns the complete resolved meaning of its explicit one-to-one-per-mapping formation
-relations for every fixed target Fact kind.
+relations for every declared parameter-qualified Fact target.
 Its Definition determinants are:
 
 **Source Requirement**
@@ -513,13 +536,15 @@ Defines each declared nominal source coordinate and the Input-visible presentati
 
 **Target Requirement**
 
-Identifies each explicitly fixed Core-owned Fact Kind at its exact Version. This requirement includes the complete
-factual coordinate surface, applicable Fact meaning and required representation meaning.
+Identifies each nominal parameter requirement and fixes the Core-owned Fact kind at its exact Version. Each requirement
+includes the complete factual coordinate surface, applicable Fact meaning and required representation meaning. The
+selected Operation's actual parameter reference belongs to the IDL Binding, not the Definition.
 
 **Mapping Relation**
 
-Defines the complete relation from declared source coordinates to the factual coordinates of every fixed target Fact
-Kind. It preserves every mapping occurrence under the cardinality law of Section 8, including its declared multiplicity
+Defines the complete relation from declared source coordinates to the factual coordinates of each parameter-qualified
+target. It preserves every mapping occurrence under the cardinality law of Section 8, including its declared
+multiplicity
 before judgment.
 
 **Formation Meaning**
@@ -558,11 +583,11 @@ Neither identity nor equality depends on:
 Explicit order remains governed by its owning law, whether it belongs to a Fact coordinate or a callable argument
 application. The same holds for order under any other separately owned law.
 
-A nominal Source Requirement does not incorporate the currently selected Input Definition. The Target
-Requirement, by contrast, fixes every exact Core Fact kind and its required factual coordinates
-independently of the current Operation Parameter Reference. Those Fact meanings and their applicable
-versions remain Definition dependencies. Current Input and Operation selections must satisfy their own Binding and
-application requirements. They cannot introduce an unrecorded alternative to any of the following:
+A nominal Source Requirement does not incorporate the currently selected Input Definition. A Target Requirement names
+a parameter and fixes its Fact meaning and required factual coordinates independently of the current Operation Parameter
+Reference. The parameter name contributes to Definition Meaning, and the Fact meanings and their Versions remain
+Definition dependencies. Current Input and Operation selections must satisfy their own Binding and application
+requirements. They cannot introduce an unrecorded alternative to any of the following:
 
 - Target
 - Callable
@@ -583,13 +608,13 @@ separately owned judgments, must close at least:
 - the flow-selected Input schema
 - the selected Canonicalization law, when present
 - the enclosing interface's Fact vocabulary and standing Invariants
-- the selected Operation signature for its own IDL Binding and application obligations, not as a Mapping Target
+- the selected Operation signature and the exact correspondence of every declared target to its parameter
 
 **Relation and target coverage**
 
-- every explicitly fixed target Core Fact kind and its complete factual surface
-- every explicit Input-coordinate to fixed Fact-kind-coordinate mapping
-- one source coordinate and one Fact-owned target address for every mapping
+- every declared parameter-qualified target and its complete factual surface
+- every explicit mapping from an Input coordinate to a parameter-qualified Fact coordinate
+- one source coordinate and one such target coordinate for every mapping
 - explicit mapping even when source and target names or host types are equal
 
 **Formation meaning**
@@ -603,7 +628,7 @@ separately owned judgments, must close at least:
 
 **Completion and limits**
 
-- complete factual coverage and unique formation for every fixed target Fact candidate
+- complete factual coverage and unique formation for every declared parameter-qualified target
 - explicit source-coordinate reuse only through distinct, independently lawful mappings
 - finite bounds on:
     - depth
@@ -616,8 +641,9 @@ separately owned judgments, must close at least:
 - applicable Governance material
 - Lowering-owned refusal meaning and separately owned cross-contract stop attribution
 
-Every factual coordinate of every fixed target Fact candidate must be formed exactly once under the complete flat
-Lowering Definition. Each target Fact kind must have one complete candidate; no target may be left partial.
+Every factual coordinate required by a declared target must be formed exactly once under the complete flat Lowering
+Definition. Each parameter requirement must have one complete candidate of its declared Fact kind; no target may be left
+partial.
 
 An Input coordinate may appear in several distinct, explicit mappings. An Input coordinate may also remain unused.
 Neither case implicitly creates a relation or requires an Operation parameter Fact surface to reproduce external
@@ -642,7 +668,8 @@ Nor may any of the following supply the relation:
 
 A Lowering Definition cannot be established as lawful if it contains any of the following:
 
-- missing or duplicate formation of a target Fact coordinate;
+- conflicting Fact meanings for the same parameter requirement;
+- missing or duplicate formation of a parameter-qualified Fact coordinate;
 - multiple targets in one mapping or a target requiring combined runtime source coordinates;
 - hidden absence;
 - recursive host-object traversal;
@@ -669,8 +696,10 @@ The owning compiler subsystems remain responsible for:
 Lowering consumes the completed
 meaning without rejudging it.
 
-A fixed Fact kind absent from the enclosing interface's current vocabulary is a Binding/Composition
-compatibility defect, not a missing or alternate Definition target. Section 11.5 distinguishes HIR Seal from
+A Fact kind absent from the enclosing interface's current vocabulary is a Binding/Composition compatibility defect, not
+a missing or alternate Definition target. A missing or mismatched Operation parameter is likewise a Binding defect, not
+a
+Lowering Definition-law violation. Section 11.5 distinguishes HIR Seal from
 Definition Refusal: fully resolved target multiplicity and coverage defects are Definition-law violations
 rather than missing HIR meaning.
 
@@ -695,8 +724,14 @@ Operation References. Before use, that Binding must resolve:
 - The Operation signature
 - The applicable flow-world basis
 
-Fact-parameter participation remains separate from the
-Definition's fixed targets and target coverage.
+The Binding must establish exact correspondence between every declared Target Requirement and a unique parameter of the
+selected Operation. Both the nominal parameter coordinate and the exact Versioned Fact Definition must match. Name,
+host-type or structural equality alone is insufficient. A missing parameter or a different Fact Authority or Version
+makes the Binding unlawful; it does not change the Definition. This correspondence follows from the declared mappings
+and IDL selection, without a second user-authored supply relation.
+
+Fact establishment and actual participation remain independently governed. Other Operation parameters may be supplied by
+other lawful relations; the Binding does not infer such supply.
 
 Contextual resolutions do not become Definition determinants merely through selection. If an exact basis
 determines the Definition's own meaning, however, ADR-0063 requires that dependency to remain with the
@@ -712,13 +747,14 @@ Contract meaning is independent of physical implementation and host object ident
 From ratified material, the compiler derives one immutable semantic `LoweringPlan` or equivalent realization
 knowledge. It closes:
 
-- the exact source read set and target Fact-coordinate write set;
-- required representation operations and completion checks for each fixed candidate and the entire set;
+- the exact source read set and parameter-qualified Fact-coordinate write set;
+- required representation operations and completion checks for each target candidate and the entire set;
 - declared refusal branches;
 - lawful Invariant and movement handoff and establishment requirements;
 - cache dependencies and backend layout requirements legitimately implied by the Contract.
 
-This derived material is not another authored Lowering Contract.
+Realization for a selected Operation also preserves the correspondence qualified by its Binding. This derived material
+is not another authored Lowering Contract.
 
 ### 11.1. Resolved Lowering HIR Candidate References and Core Fact Dependency
 
@@ -752,7 +788,8 @@ reference laws govern observation of:
 - Any independently required Binding qualifier
 
 Distinct Operation selections may target the same Definition Candidate without merging their Binding
-Candidates or changing its Fact targets. Section 11.4 governs the exact owning-role distinction between
+Candidates or changing its parameter-qualified Fact targets. Section 11.4 governs the exact owning-role distinction
+between
 selection and Explicit Absence under ADR-0071.
 
 The nominal Source Requirement belongs to the Lowering Definition Candidate, not the selected Input
@@ -772,8 +809,9 @@ Semantic selection and identity do not depend on:
 Section 11.3 defines target-qualified selection without prescribing a
 physical selector.
 
-A fixed Target Requirement consumes the exact pre-authority meaning of a separately Core-compiled Fact Kind
-and its Fact-owned factual coordinates. The Fact HIR Protocol owns the reference. Lowering neither mints nor
+A Target Requirement preserves its nominal parameter coordinate and consumes the exact pre-authority meaning of a
+separately Core-compiled Fact Kind and its Fact-owned factual coordinates. The Fact HIR Protocol owns the reference.
+Lowering neither mints nor
 reinterprets it. Fact owns its representation. The reference name and encoding remain Fact decisions. For example, Fact
 may identify a
 Kind directly or by an exact Fact Definition Candidate with a Fact-owned nominal Kind coordinate.
@@ -797,7 +835,9 @@ Definition or
 grant its Required Basis; ADR-0063 and the later Lowering Establishment judgment govern that Basis.
 
 The current Input Coordinate is observed through Input-owned `ResolvedInputCoordinateRef` where needed by a lawful
-Binding or Composition judgment; it is not the Lowering Definition's nominal Source Requirement. Qualified callable and
+Binding or Composition judgment; it is not the Lowering Definition's nominal Source Requirement. Likewise, the exact
+selected `OperationParameterRef` is observed for Binding qualification rather than used as the Definition's nominal
+parameter requirement. Qualified callable and
 library meaning remains observable through the responsible producers (Sections 7, 9 and 11). Lowering does not redefine
 their reference forms, interpretation authority or resolution algorithms.
 
@@ -832,11 +872,12 @@ reconstruction:
 Source Requirement
     all nominal source requirements and each required Input-visible presentation meaning
 Target Requirement
-    every explicitly fixed Core Fact Kind, its exact Fact-owned factual coordinates,
-    complete target-surface dependency, meaning/version, and required representation meaning
+    every nominal parameter requirement with its declared Fact Kind meanings, exact Fact-owned factual
+    coordinates, complete target-surface dependencies, meanings/versions, and required representation meaning;
+    conflicting declarations remain observable before judgment
 Mapping Relation
-    every declared source-to-Fact-coordinate mapping occurrence, source reuse,
-    target-formation multiplicity, and the complete declared relation for every target kind
+    every declared source-to-parameter-qualified Fact-coordinate mapping occurrence, source reuse,
+    target-formation multiplicity, and the complete declared relation for every target
 Formation Meaning
     the completed, exact qualified callable application and meaning-determining arguments,
     conversion applicability and Lowering-owned partiality/refusal meaning
@@ -859,21 +900,21 @@ Lowering Definition Candidate Projection
     Version: exact resolved Version candidate
     Source Requirement: accountIdText -> exact Input-visible presentation meaning
     Source Requirement: amountText -> exact Input-visible presentation meaning
-    Target Requirement: DepositCommand -> exact Fact-owned HIR Candidate meaning
-    Complete Target Surface: DepositCommand.accountId, DepositCommand.amountMinor
-    Mapping: accountIdText -> DepositCommand.accountId
-    Mapping: amountText -> DepositCommand.amountMinor
-    Formation: accountId <- qualified Long.parseLong(accountIdText)
-    Formation: amountMinor <- qualified Long.parseLong(amountText, 10)
+    Target Requirement: command:DepositCommand -> exact Fact-owned HIR Candidate meaning
+    Complete Target Surface: command:DepositCommand.accountId, command:DepositCommand.amountMinor
+    Mapping: accountIdText -> command:DepositCommand.accountId
+    Mapping: amountText -> command:DepositCommand.amountMinor
+    Formation: command:DepositCommand.accountId <- qualified Long.parseLong(accountIdText)
+    Formation: command:DepositCommand.amountMinor <- qualified Long.parseLong(amountText, 10)
     Semantic Dependencies: exact meaning-determining producer references
     Occurrence Basis Requirement Law as defined in Section 14.1
 
 Lowering Mapping Surface Projection
-    DepositCommand.accountId -> accountIdText (1 occurrence)
-    DepositCommand.amountMinor -> amountText (1 occurrence)
+    command:DepositCommand.accountId -> accountIdText (1 occurrence)
+    command:DepositCommand.amountMinor -> amountText (1 occurrence)
 
 Lowering Selected Mapping Meaning Projection
-    Target: DepositCommand.amountMinor
+    Target: command:DepositCommand.amountMinor
     Source: amountText
     Callable: exact java.lang.Long.parseLong(String, int)
     Receiver: none (static method)
@@ -884,8 +925,8 @@ Lowering Selected Mapping Meaning Projection
     Semantic Dependencies: exact meaning-determining producer references
 ```
 
-The named Source Requirements arise from the declared mappings; no separate `source` declaration is
-introduced. The Projection does not confer Establishment authority or promote any Fact Candidate Reference.
+The nominal Source and Target Requirements arise from the declared mappings; neither requires a separate declaration.
+The Projection does not confer Establishment authority or promote any Fact Candidate Reference.
 
 A Projection expresses Lowering-owned meaning and exact direct references to separately owned subjects. Producer-owned
 projections expose external meaning completely without redundant copies or recursive expansion.
@@ -955,11 +996,11 @@ The **Lowering Mapping Surface Projection** exposes the complete declared Source
 of that Definition. It preserves every declared Mapping occurrence, including:
 
 - Source reuse
-- Distinct Fact Kind ownership
+- Distinct parameter requirements and Fact Kind ownership
 - Repeated Source/Target pairs and their exact multiplicity
 
-Each Target is qualified by the exact fixed
-Fact Kind and its Fact-owned factual coordinate. The Surface may expose occurrence counts or equivalent complete
+Each Target is qualified by its nominal parameter requirement, exact Fact Kind and Fact-owned factual coordinate. The
+Surface may expose occurrence counts or equivalent complete
 multiplicity-preserving meaning; it does not silently reduce a multiset to unique pairs. It observes the Mapping
 relation, not a second copy of the complete Fact-owned factual surface or every selected Formation Meaning.
 
@@ -967,15 +1008,17 @@ The **Lowering Selected Mapping Meaning Projection** uses one exact Target selec
 
 ```text
 exact LoweringDefinitionCandidateRef
-+ exact fixed Core Fact Kind candidate meaning
++ exact nominal parameter requirement
++ exact Core Fact Kind candidate meaning
 + exact Fact-owned target coordinate
     -> complete multiset of declared Mapping meanings for that target
 ```
 
 Section 11.1 governs identification of the exact Fact Kind and coordinate through Fact-owned HIR references
-and legal observation. None of the following identifies the Target:
+and legal observation. The nominal parameter requirement belongs to this Definition. None of the following can replace
+this target qualification:
 
-- Operation parameters
+- The current Operation parameter reference
 - Host types
 - Vocabulary indices
 - Generated addresses
@@ -1002,8 +1045,9 @@ complete Mapping observation is available in the coherent HIR snapshot. None of 
 - Failed reference resolution
 
 The complete Fact-owned target-coordinate surface remains independently necessary to prove that every
-required coordinate has exactly one Mapping. Under Section 8, two or more declarations for the same exact
-Fact-kind coordinate violate the V1 law, whether their Sources or Formation Meanings differ or coincide.
+required coordinate has exactly one Mapping for each parameter requirement. Under Section 8, two or more declarations
+for the same parameter-qualified Fact coordinate violate the V1 law, whether their Sources or Formation Meanings differ
+or coincide.
 Identical declarations still count separately; independent mappings from one Source Requirement to different
 Targets remain lawful.
 
@@ -1070,11 +1114,11 @@ Several Operations may select the same Definition. Each has a distinct Binding C
 nor change nor merge any of the Definition’s following material:
 
 - Source Requirements
-- Fixed Fact targets
+- Parameter-qualified Fact targets
 - Mapping relations
 - Formation Meanings
 
-Multiple fixed Fact kinds within one Definition do not themselves create separate Binding Candidates.
+Multiple parameter requirements within one Definition do not themselves create separate Binding Candidates.
 
 The **Lowering Role Selection observation** is read from the selection-owning IDL/HIR Operation subject at its
 exact Lowering role coordinate. In valid Visible HIR the complete observation for that role is exactly one of:
@@ -1114,11 +1158,14 @@ judgments concerning:
 - Input
 - Canonicalization
 - Fact vocabulary
+- Exact target-to-parameter correspondence under Section 11
 - Operation participation
 - Version
 - Governance
 - Contract World
 
+The Binding Candidate identifies the selection; the target-to-parameter correspondence is qualified by the applicable
+Binding judgment under Section 11. A complete selection need not be compatible with the declared target requirements.
 Only exact qualifiers independently owned by this IDL selection belong to Binding Candidate meaning. A later
 legality judgment may need the following without making them part of the Binding Projection:
 
@@ -1167,7 +1214,7 @@ For a Lowering Definition Candidate, Seal requires:
 
 - the exact owning Authority and Version candidate coordinate;
 - complete nominal Source Requirements;
-- all exact fixed Fact Kind candidate references and Fact-owned coordinate references;
+- complete nominal parameter requirements with all exact Fact Kind candidate and Fact-owned coordinate references;
 - the complete declared Mapping relation, preserving multiplicity;
 - completed qualified Formation Meaning and exact semantic dependencies;
 - coherent legal observations of every required Projection.
@@ -1194,15 +1241,16 @@ The selection-owning
 subject must support a complete `Selected` or `Explicit Absence` observation. Missing or conflicting
 selections cannot be normalized into successful Visible HIR selection.
 
-Fact vocabulary membership and the current Operation's Input/Canonicalization compatibility remain separate
-lawful-use judgments; Seal neither infers nor establishes them.
+Fact vocabulary membership, target-to-parameter correspondence and the current Operation's Input/Canonicalization
+compatibility remain separate lawful-use judgments; Seal neither infers nor establishes them.
 
 **Completeness is not legality.** A sealable pre-authority Candidate may contain a completely resolved declaration that
 violates Lowering Definition law. Examples of violations include:
 
+- Conflicting Fact meanings assigned to one parameter requirement
 - Distinct Formation Meanings assigned to one Target
 - Identical Mapping declarations for that Target
-- Omission of formation for a required Fact coordinate in an otherwise complete declaration
+- Omission of formation for a required coordinate of a parameter-qualified target in an otherwise complete declaration
 
 Those violations must survive HIR construction and remain observable through Projection and Seal. None may:
 
@@ -1279,9 +1327,9 @@ Physical realization of Seal remains open (Section 18).
 
 ### 11.6. Definition-Time Required Basis and Established Definition Direct Relations
 
-For each distinct fixed Core Fact Kind, the Definition requires its exact Established Fact Definition
-Meaning. The Kind and applicable Version determine one mandatory Definition-time Required Basis coordinate,
-regardless of how many mappings target it.
+For each distinct declared Core Fact Kind, the Definition requires its exact Established Fact Definition Meaning. The
+Kind and applicable Version determine one mandatory Definition-time Required Basis coordinate, regardless of how many
+parameter requirements or mappings use it.
 
 Exactly one Applicable Established Fact Definition must satisfy that requirement, with no permitted absence.
 No other Kind or Version may satisfy it, even with an equal factual surface. An HIR Candidate Reference does
@@ -1297,9 +1345,9 @@ alone does not make them Contract Required Basis. Lowering's own Version Binding
 introducing another universal Basis.
 
 A successfully Established Lowering Definition preserves a direct Established relation to the exact
-Established Fact Definition of each fixed target Kind. Mapping targets retain their Fact-owned coordinate
-meanings. When a separately Established Contract Law determines Lowering Definition meaning, it is directly
-referenced as well.
+Established Fact Definition of each declared target Kind. Each parameter requirement retains its correspondence to that
+Definition, and mapping targets retain their Fact-owned coordinate meanings. When a separately Established Contract Law
+determines Lowering Definition meaning, it is directly referenced as well.
 
 These relations retain the source Authorities without copying or re-establishing their Definitions. They
 neither duplicate Basis Binding or its internal representation nor create independent Mapping Authorities.
@@ -1315,8 +1363,8 @@ Occurrence Basis Requirement Law in Section 14.1. This observation
 does not require the source declaration or Resolved HIR Candidate.
 
 The **Established Mapping Surface Projection** exposes the complete established Mapping relation. The **Established
-Selected Mapping Meaning Projection** exposes the complete Formation Meaning for one exact
-fixed Fact Kind and its factual coordinate. Their observation scopes follow Sections 11.2-11.3, applied
+Selected Mapping Meaning Projection** exposes the complete Formation Meaning for one exact parameter-qualified Fact
+coordinate. Their observation scopes follow Sections 11.2-11.3, applied
 only to lawfully Established Definition meaning. Fact-owned meaning remains accessible through its direct
 Established relation rather than a copy owned by Lowering.
 
@@ -1332,21 +1380,21 @@ Established Lowering Definition Reference
 Established Lowering Definition Projection
     Source Requirement: accountIdText -> exact required presentation meaning
     Source Requirement: amountText -> exact required presentation meaning
-    Fixed Target: DepositCommand at Fact Version F3
-    Mapping: accountIdText -> DepositCommand.accountId
-    Mapping: amountText -> DepositCommand.amountMinor
-    Formation: accountId <- qualified Long.parseLong(accountIdText)
-    Formation: amountMinor <- qualified Long.parseLong(amountText, 10)
+    Target Requirement: command:DepositCommand at Fact Version F3
+    Mapping: accountIdText -> command:DepositCommand.accountId
+    Mapping: amountText -> command:DepositCommand.amountMinor
+    Formation: command:DepositCommand.accountId <- qualified Long.parseLong(accountIdText)
+    Formation: command:DepositCommand.amountMinor <- qualified Long.parseLong(amountText, 10)
     Semantic Dependencies: exact established meaning-determining relations
     Occurrence Basis Requirement Law as defined in Section 14.1
     Direct Established Relation: exact DepositCommand F3 Fact Definition
 
 Established Mapping Surface Projection
-    DepositCommand.accountId -> accountIdText (1 occurrence)
-    DepositCommand.amountMinor -> amountText (1 occurrence)
+    command:DepositCommand.accountId -> accountIdText (1 occurrence)
+    command:DepositCommand.amountMinor -> amountText (1 occurrence)
 
 Established Selected Mapping Meaning Projection
-    Target: DepositCommand.amountMinor
+    Target: command:DepositCommand.amountMinor
     Source: amountText
     Callable: exact java.lang.Long.parseLong(String, int)
     Receiver: none (static method)
@@ -1368,9 +1416,9 @@ or particular physical Protocol representation.
 ## 12. Compiler and Backend Realization Boundary
 
 A selected Lowering declaration creates no user implementation interface. The backend directly realizes the
-obligations Kontrakt derives from the selected Contract to form the complete candidate set for its fixed
-Core Fact targets. Operation parameters are supplied separately under their applicable Fact participation
-and realization obligations.
+obligations Kontrakt derives from the selected Contract to form the complete candidate set for its parameter-qualified
+targets. The qualified Binding determines the corresponding Operation parameters; supply remains subject to lawful Fact
+establishment and participation (Section 17).
 
 Internal realization is replaceable. It creates no retained user-facing Contract surface, selects no Lowering meaning
 and owns no Fact authority. Selecting a Lowering implementation requires no runtime discovery or lookup.
@@ -1392,9 +1440,10 @@ supplied by the frontend, the compiler may derive:
 - **Formation**
     - Semantic `LoweringPlan`
     - Source-read closure
-    - Target Fact-coordinate write closure
+    - Parameter-qualified Fact-coordinate write closure
     - Representation-refinement operations
-    - A complete candidate-set formation plan for each fixed Fact kind
+    - Complete candidate formation for each declared target
+    - Exact bound Operation parameter correspondence
 - **Judgment and verification**
     - Judgment and establishment handoff
     - Verification obligations
@@ -1413,14 +1462,15 @@ Contract.
 
 ## 14. Judgment and Establishment Boundary
 
-One Lowering Occurrence applies the Established Lowering Definition to the lawful source Presentation of one
-exact inbound application. Equal source values from distinct Input Occurrences do not merge those applications,
+One Lowering Occurrence applies the Established Lowering Definition through the qualified Binding of the selected
+Operation pipeline to the lawful source Presentation of one exact inbound application. Equal source values from distinct
+Input Occurrences do not merge those applications,
 and physical re-evaluation of the same application does not create a new Occurrence.
 
 The generated machine verifies:
 
 - Declared Mapping coverage
-- Every exact target Fact surface
+- Every exact parameter-qualified target Fact surface
 - Completion of the entire candidate set
 
 Formation is all-or-nothing: any required mapping or target formation failure
@@ -1442,9 +1492,9 @@ The generated pipeline must preserve at least these obligations:
 
 **Formation and completeness**
 
-- Every coordinate of every fixed target Fact kind is formed exactly once by one explicit mapping from one Input
-  coordinate.
-- Every candidate conforms to its fixed Fact kind and entire declared factual surface.
+- Every factual coordinate of each declared parameter-qualified target is formed exactly once by one explicit mapping
+  from one Input coordinate.
+- Every candidate conforms to its declared Fact kind and entire factual surface.
 - Source reuse occurs only through separately declared lawful mappings.
 - All target candidates form one complete occurrence result, or the occurrence is refused.
 - Every required representation refinement follows the established Lowering law.
@@ -1470,9 +1520,9 @@ The generated pipeline must preserve at least these obligations:
 - Every applicable interface-level Invariant holds for the candidate Fact kind.
 - Every applicable movement judgment succeeds.
 
-Only after those obligations succeed may the machine establish the corresponding Fact authority and, if the selected
-Operation requires them, provide lawfully participating established Fact values through its separately declared
-Operation realization parameters. Lowering targets need not coincide with every Operation Fact parameter.
+Only after those obligations succeed may the machine establish the corresponding Fact authority and supply the lawfully
+participating established Fact values to the Operation parameters identified by the qualified Binding. Other Operation
+parameters need not be targets of Lowering.
 
 Physical value formation alone creates no Fact authority. The backend may use temporary mutable material or other
 implementation machinery if it preserves the established Lowering law. Such implementation objects must never be exposed
@@ -1522,6 +1572,9 @@ Composition. The Canonicalization Occurrence must have applied to the same Input
 `presentedInput`. Equal values from another Input origin do not satisfy that relation. Section 5 determines which
 Presentation values Lowering consumes.
 
+The exact qualified Operation Binding is an application prerequisite under Section 11. Lowering does not require a
+completed Operation Occurrence as Basis: it prepares information for lawful Operation entry.
+
 Admission continuation remains an obligation of inbound Composition under ADR-0048. Lowering does not instantiate
 an Admission Required Basis or rejudge Admission's result. If the selected Admission has not established the
 required continuation, Lowering cannot enter.
@@ -1549,11 +1602,11 @@ The successful Occurrence has the following complete semantic material:
 ```text
 Established Lowering Occurrence
     exact EstablishedLoweringOccurrenceRef
-    exact legal Lowering application
+    exact legal Lowering application, including its qualified operation-local Binding
     exact applied EstablishedLoweringDefinitionRef
     complete Applicable Basis attribution
     whole outcome Lowered
-    complete Fact Candidate set
+    complete Fact Candidate set with target-to-candidate correspondence
 ```
 
 The Basis attribution preserves the exact Binding and Established Input Occurrence for `presentedInput`.
@@ -1561,9 +1614,13 @@ When `selectedCanonicalization` is instantiated, it also preserves the exact Bin
 Canonicalization Occurrence. The same-Input-origin relation in Section 14.1 remains observable. These references
 retain the upstream Authorities without copying their Material.
 
-The complete Fact Candidate set contains exactly one complete candidate for every fixed target Fact kind.
-It establishes no Fact authority. For `Refused`, the whole outcome is established without a complete Fact Candidate
-set. Section 15 governs refusal attribution; its detailed Established refusal Material and Failure integration
+The complete Fact Candidate set contains exactly one complete candidate for each declared parameter requirement and
+preserves
+the correspondence to that target under the exact application Binding. Equal candidate material for distinct targets
+must not erase either correspondence. This distinction creates no Fact identity; Fact Sameness remains governed by
+ADR-0068. The set establishes no Fact authority. For `Refused`, the whole outcome is established without a complete
+Fact Candidate set. Section 15 governs refusal attribution; its detailed Established refusal Material and Failure
+integration
 remain for the Failure design.
 
 The exact application and its established relations remain immutable. Reusing equal candidate formation does not
@@ -1591,8 +1648,8 @@ Its direct relations are observable through the Direct Established Relation Proj
 Occurrence Outcome Projection** exposes only the whole `Lowered` or `Refused` result.
 
 The **Complete Fact Candidate Set Projection** is available only when the whole Occurrence is `Lowered`.
-It exposes the entire formed set, not a selected subset. For `Refused`, the projection is unavailable rather
-than an empty successful result.
+It exposes the entire formed set and its target-to-candidate correspondence, not a selected subset. For `Refused`, the
+projection is unavailable rather than an empty successful result.
 
 For example, the `DepositLowering` declaration in Section 7 forms its complete candidate from the lawful
 source values `"12"` and `"100"`:
@@ -1602,7 +1659,7 @@ Lowering Occurrence Outcome Projection
     Lowered
 
 Complete Fact Candidate Set Projection
-    DepositCommand(accountId = 12, amountMinor = 100)
+    command -> DepositCommand(accountId = 12, amountMinor = 100)
 ```
 
 For a refused occurrence:
@@ -1612,8 +1669,17 @@ Lowering Occurrence Outcome Projection
     Refused
 ```
 
-The complete candidate set is not available in the second example. Neither example represents a host carrier
-or a physical Protocol layout. Subsequent authorities consume the candidate set under Section 17 without acquiring
+For the two targets in `CompareLowering` (Section 8), both correspondences remain observable even when the candidate
+material is equal:
+
+```text
+Complete Fact Candidate Set Projection
+    left  -> Account(id = 12)
+    right -> Account(id = 12)
+```
+
+The complete candidate set is not available in the refused example. These examples represent neither host carriers
+nor physical Protocol layouts. Subsequent authorities consume the candidate set under Section 17 without acquiring
 Lowering's judgment authority.
 
 ADR-0063 Section 11 governs each of the following aspects of Projection:
@@ -1631,8 +1697,8 @@ or Candidate-specific Lowering Authority is introduced. Detailed refusal observa
 
 ## 15. Refusal Boundary
 
-Lowering refuses when the established Lowering law cannot form the complete candidate set for every explicitly
-fixed target Fact kind from the actual admitted source values. This is distinct from whether the selecting Operation
+Lowering refuses when the established Lowering law cannot form the complete candidate set for every declared
+parameter-qualified target from the actual admitted source values. This is distinct from whether the selecting Operation
 has separately satisfied all of its Fact parameter requirements.
 
 Runtime refusal differs from incomplete Definition meaning. An incomplete Contract is rejected before
@@ -1645,8 +1711,9 @@ complete their required judgments, regardless of discovery or execution order. I
 candidate formation refuses, the declared complete candidate set does not exist and the whole Lowering occurrence is
 refused. No successfully formed subset is published or established as a partial Lowering success.
 
-The refusal preserves the exact attribution of each failed mapping. These attributions do not automatically establish
-separate Failures. ADR-0057 governs Failure cardinality according to the exact authoritative unsuccessful judgments;
+The refusal preserves the exact attribution of each failed mapping, including its parameter-qualified Fact coordinate.
+These attributions do not automatically establish separate Failures. ADR-0057 governs Failure cardinality according to
+the exact authoritative unsuccessful judgments;
 no first-failure priority or aggregate Failure identity is introduced here.
 
 A backend or library exception is not itself a Lowering refusal. Only a failure defined by the qualified mapping-method
@@ -1704,20 +1771,22 @@ Successful Lowering candidate formation and lawful Operation handoff are distinc
 ```text
 Lowering occurrence completion:
     every declared mapping realized over the actual source values
-    + one complete candidate per fixed target Fact kind
+    + one complete candidate per declared parameter-qualified target
     + entire candidate set complete (all-or-nothing)
 
 Subsequent Core entry and Operation handoff, when applicable:
     required separately owned Fact, standing Invariant, and movement judgments succeeded
     + lawful establishment of the complete applicable candidate set
     + external-presentation authority ended
-    + separately satisfied Operation Fact participation and parameter requirements
+    + lawful Fact participation and supply through the qualified target-to-parameter correspondence
+    + all other Operation parameter requirements lawfully satisfied
     = legal Operation handoff
 ```
 
-The compiler/backend forms the actual target Fact candidate representations and, separately, the ordinary host
-values required by the Operation parameters from lawfully participating established Facts. An Operation Fact parameter
-need not have been a target of the selected Lowering Definition.
+The compiler/backend forms the actual candidate representations and preserves their correspondence to the lawfully
+established Facts of this application. Through the qualified Binding, each target supplies its corresponding Operation
+parameter as an ordinary host value. This does not grant participation before the applicable judgments succeed. An
+Operation Fact parameter need not have been a target of the selected Lowering Definition.
 
 For an object-shaped generated Fact carrier, this means the backend supplies an actual value of that generated type. The
 user does not construct that input value merely to perform Lowering.
@@ -1758,16 +1827,16 @@ The following design decisions remain open or belong to separate work:
 
 | Area                 | Open scope                                                                                                                                                                                                                 |
 |----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Authoring            | Exact Fact-qualified target spelling; supported mapping-method inventory; additional authoring, if needed, for nontrivial one-to-one representation refinement.                                                            |
+| Authoring            | Supported mapping-method inventory; additional authoring, if needed, for nontrivial one-to-one representation refinement.                                                                                                  |
 | Compiler realization | Internal Lowering representation and physical Mapping selector encoding; frontend execution architecture (including validator placement and scheduling); query architecture, cache granularity and incremental algorithms. |
 | Backend realization  | Helper decomposition, JVM ABI, carrier materialization, allocation strategy, and encoding of declared Lowering refusal.                                                                                                    |
 | Other authority      | Binding Establishment and detailed refusal Material and Failure observations.                                                                                                                                              |
 
 The Fact-owned HIR Protocol is defined in ADR-0068 Sections 19.3–19.6; Lowering consumes it under Section 11.
 
-The DSL remains `source -> target : method`, with explicit callable references and arguments under Section 7. No open
-decision may weaken the established law, including its prohibitions on runtime implementation discovery, user-supplied
-implementations and implicit conversion authority.
+The DSL remains `source -> target : method`, with the `parameter:FactKind.coordinate` target and explicit callable
+references and arguments under Section 7. No open decision may weaken the established law, including its prohibitions
+on runtime implementation discovery, user-supplied implementations and implicit conversion authority.
 
 The defined semantic scope is:
 
@@ -1806,16 +1875,16 @@ complete authoring surface for the following also remains outside its scope:
 ## 19. Consequences
 
 Lowering becomes an explicit representation-boundary Contract rather than a mapper callback. External and
-core vocabularies can remain independent because every Contract-visible relation is authored directly. Fixed
-Core Fact targets belong to the Definition, rather than being derived from Operation parameters, while the
-selected Operation remains the center of the IDL pipeline Binding.
+core vocabularies can remain independent because every Contract-visible relation is authored directly. The Definition
+fixes the Fact meaning for each parameter requirement, and the IDL Binding qualifies it against the selected Operation.
+No separate user-authored relation is needed to connect these formed values to their parameters.
 
 The closed relation gives the compiler a basis for realization under Sections 12–13 without retaining a user
 implementation port. The user implements the Operation business algorithm, not Lowering.
 
 This shifts cost into Contract expressiveness and compiler/backend responsibility. Kontrakt must reject incomplete
 meaning. On the selected backend, it must support the declared representation law without losing the refusal or
-establishment boundaries. The V1 mapping law (Section 8) preserves explicitness without restricting a Definition to one
-target Fact kind.
+establishment boundaries. The V1 mapping law (Section 8) preserves explicitness while allowing distinct parameters to
+require candidates of the same Fact kind.
 
 ---
