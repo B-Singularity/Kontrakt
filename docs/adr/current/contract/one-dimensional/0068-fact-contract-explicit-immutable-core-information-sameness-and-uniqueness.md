@@ -34,9 +34,10 @@ ADR-0049: Flow Contract Processing — Fact, Invariant, Publication, and Output 
 ## 1. Context
 
 Fact expresses the machine's own information. `What Contract Is`, Section 12.1, distinguishes this
-information from the work performed by Operations. Only lawfully established immutable Facts belong
-to the Contract Core as factual Contract material (Sections 4–5). Transient realization values may
-exist without acquiring that authority.
+information from the work performed by Operations. Only lawfully established immutable Facts hold Fact
+authority in the Contract Core (Sections 4–5). Operation parameters and results may also express information
+directly through eligible resolved types (ADR-0088 Sections 5–7). Such values and transient realization
+values acquire no Fact authority merely by being used in the Core.
 
 A Fact may express a claim or observation rather than a final domain value. It establishes no truth
 beyond its declared meaning. That factual meaning belongs to the machine independently of external
@@ -114,10 +115,11 @@ information does not compose Contract authorities or recursively compose their o
 
 ## 5. Core Authority
 
-Admission and Canonicalization do not turn boundary material into Fact. Lowering establishes a
-complete Fact Candidate set under ADR-0067, not Fact authority. Result-side formation may also supply
-proposed material under the applicable Operation and Change laws. Neither path introduces hidden
-factual distinctions (Section 11).
+Admission and Canonicalization do not turn boundary material into Fact. Lowering establishes a complete
+parameter candidate set under ADR-0067, not Fact authority. Where a declared Fact is formed, its complete
+candidate is subject to this Contract. Whole-value formation under an eligible resolved type does not
+introduce a synthetic Fact Definition. Result-side formation may also supply proposed material under the
+applicable Operation and Change laws. Neither path introduces hidden factual distinctions (Section 11).
 
 Completed Definition meaning, complete candidate information and Established Fact are distinct. A
 candidate must express the information required by its exact Definition before judgment; completeness
@@ -220,9 +222,10 @@ information.
 
 ### 6.1. Resolved Value Meaning
 
-Fact consumes completed source interpretation under ADR-0079. The Type Subsystem resolves value meaning;
-Fact judges its eligibility as the machine's information. Interpretation alone establishes no Fact
-authority.
+Fact consumes completed source interpretation under ADR-0079. The Type Subsystem resolves value meaning
+using the applicable language and library contracts (ADR-0073). Fact judges its eligibility under the
+declared Fact Definition. Interpretation alone establishes no Fact authority; the same resolved value
+meaning may also be consumed by other Contract authorities without creating a Fact.
 
 Before Visible HIR, each coordinate must have complete value meaning, including its constituent
 relations and all semantic bases that determine that meaning. Versioned or external bases must be

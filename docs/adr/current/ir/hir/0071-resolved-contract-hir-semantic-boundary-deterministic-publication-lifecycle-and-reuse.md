@@ -220,10 +220,11 @@ for the owning legality judgment; a conflicting name does not resolve to a uniqu
 The sole declared result position is observed through its owning candidate and fixed role, including Explicit Absence.
 No independent result reference is required. Parameter and result meanings remain governed by their applicable laws.
 
-Lowering declares nominal parameter requirements qualified by exact Fact meanings, independently of the selected
-Operation. The Lowering IDL Binding identifies the selection; its applicable judgment qualifies each requirement
-against the actual parameter name and Versioned Fact Definition (ADR-0067 Section 11). This correspondence creates
-neither an Operation coordinate nor a Fact identity.
+Lowering declares nominal parameter requirements with exact resolved type meanings, independently of the selected
+Operation. Each target denotes either a whole parameter value or a Fact-owned coordinate. The Lowering IDL Binding
+identifies the selection; its applicable judgment requires the actual parameter name and resolved type meaning to
+match, including the exact Fact Definition and Version where applicable (ADR-0067 Section 11). This correspondence
+creates neither an Operation coordinate nor a Fact identity.
 
 ---
 
@@ -452,8 +453,9 @@ Contract Interface, Interaction, and Operation are semantic subjects, not genera
 are established through their own semantic laws, not source containment or physical arrangement.
 
 Operation formation resolves the declared action and its coordinates under ADR-0088. Lowering Definition formation
-resolves its nominal source and parameter requirements, exact Fact meanings and formation relations without depending
-on the selected Input or Operation coordinates. Its IDL Binding Candidate requires the exact selecting Operation and
+resolves its nominal source and parameter requirements, exact target meanings and formation relations without depending
+on the selected Input or Operation coordinates. Formation without a method is a complete declared meaning, not an
+unresolved callable. Its IDL Binding Candidate requires the exact selecting Operation and
 selected Lowering Definition. Target-to-parameter correspondence is qualified by the applicable Binding judgment,
 not by HIR formation (ADR-0067 Sections 11.1 and 11.4–11.5).
 
@@ -1610,7 +1612,7 @@ Lowering relation columns
 Lowering-edge columns
     loweringSourceRequirement[]
     loweringTargetParameterRequirement[]
-    loweringTargetFactCoordinateRef[]
+    loweringTargetMeaning[]
     loweringFormationMeaning[]
 
 Current-reference indexes
@@ -1633,9 +1635,9 @@ represents an exact Binding Candidate targeting an exact Definition Candidate. T
 generation.
 
 The current-reference index remains separate from hot dense-handle lookup (§8.7). Operation Definition Candidate and
-parameter references retain their exact scopes (§4.5). Lowering's nominal requirements belong to its Definition;
-the Fact coordinate reference preserves the exact Fact meaning. Other candidate-reference coordinates remain governed
-by their owning laws.
+parameter references retain their exact scopes (§4.5). Lowering's nominal requirements belong to its Definition.
+The target meaning preserves the resolved type and the selected whole-value or Fact-coordinate form, including exact
+Fact-owned references where applicable. Other candidate-reference coordinates remain governed by their owning laws.
 
 Physical encoding remains open. No universal reference tuple or fixed-width key is required. HID and fingerprints may
 accelerate lookup without defining reference meaning.
@@ -1786,8 +1788,9 @@ identity law distinguishes. Definition-determining context instead produces the 
 by that law (§4.14).
 
 This realization stores Lowering edges as one contiguous relation range. The nominal requirements are local to the
-Definition; exact Fact coordinate handles denote the resolved Fact-owned meanings. The formation entries represent
-resolved callable applications rather than source expressions:
+Definition. Each target entry denotes its resolved type and whole-value or Fact-coordinate meaning. The formation
+entries denote either a resolved callable application or formation without conversion, rather than source expressions.
+The following example uses Fact-coordinate targets:
 
 ```text
 lower = loweringDefinitionHandle(DepositLowering)
@@ -1795,16 +1798,20 @@ base  = loweringEdgeBase[lower]
 
 loweringSourceRequirement[base + 0]          = nominalCoordinate(accountIdText)
 loweringTargetParameterRequirement[base + 0] = nominalCoordinate(command)
-loweringTargetFactCoordinateRef[base + 0]      = factCoordinateHandle(DepositCommand.accountId)
+loweringTargetMeaning[base + 0]              = factCoordinateHandle(DepositCommand.accountId)
 loweringFormationMeaning[base + 0]           = resolvedFormation(Long.parseLong(accountIdText))
 
 loweringSourceRequirement[base + 1]          = nominalCoordinate(amountText)
 loweringTargetParameterRequirement[base + 1] = nominalCoordinate(command)
-loweringTargetFactCoordinateRef[base + 1]      = factCoordinateHandle(DepositCommand.amountMinor)
+loweringTargetMeaning[base + 1]              = factCoordinateHandle(DepositCommand.amountMinor)
 loweringFormationMeaning[base + 1]           = resolvedFormation(Long.parseLong(amountText, 10))
 
 loweringEdgeCount[lower] = 2
 ```
+
+For a mapping such as `multiplier -> multiplier:Long`, the target entry would denote the whole value under the
+resolved `Long` meaning. Its formation entry would denote formation without conversion. No synthetic Fact coordinate
+or identity callable is required.
 
 The selecting Operation and its Lowering Binding Candidate are distinct from this range. The applicable Binding
 judgment observes the selected Input coordinates and actual Operation parameter against the Definition requirements.

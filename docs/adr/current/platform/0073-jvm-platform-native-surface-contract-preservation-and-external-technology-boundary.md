@@ -30,15 +30,20 @@ Accepted
 
 # 1. Context
 
-*What Contract Is* treats external contract infiltration as a direct threat to Contract authority.
+Kontrakt deliberately uses the existing contracts of Java and Kotlin types, operations and libraries. Contract
+Infiltration
+in this sense is a design principle: the machine relies on qualified platform meaning instead of defining that meaning
+again.
+It is not a separate value category, pipeline stage or Contract authority.
 
-Kontrakt nevertheless runs on the JVM, so ordinary Java and Kotlin value surfaces must remain usable without forcing
-every value through a Kontrakt-specific wrapper. That host-platform convenience cannot become a second source of
-authority.
+*What Contract Is*, Section 9, distinguishes a deliberately accepted dependency from foreign Contract authority silently
+determining Core meaning. The latter is unauthorized external contract infiltration and contaminates the machine's
+Contract.
+Ordinary Java and Kotlin values must remain usable without Kontrakt-specific wrappers, but platform availability alone
+cannot authorize their use inside the Core.
 
-This is a host-platform constraint. It is not general permission for external contracts to enter the governed machine.
-
-ADR-0073 defines the narrow JVM-native exception and the boundary that separates it from Adapter-only technology.
+ADR-0073 defines the JVM-native ratification boundary that separates lawful use of platform contracts from Adapter-only
+technology.
 
 ---
 
@@ -117,8 +122,11 @@ surface is Adapter-required or unsupported by default. Native treatment requires
 
 ## 4.2. Contract-Relevant Interpretation
 
-Kontrakt does not re-model the whole JVM contract of every ratified surface. It records only the platform knowledge
-needed to decide a Kontrakt boundary or to preserve behavior that Kontrakt itself changes.
+Kontrakt does not re-model the whole JVM contract of every ratified surface. Its subsystems consume the relevant
+existing
+platform contracts, including numeric, text, collection and type meaning. It records only the platform knowledge needed
+to decide a Kontrakt boundary or to preserve behavior that Kontrakt itself changes. This applies equally to meanings
+used within declared Facts and to those consumed directly by other Contract authorities (ADR-0088 Section 5.4).
 
 Sections 5.8 through 5.12 own Legal Platform Observation. Section 4.4 separately owns the distinction between platform
 semantic ownership and Core admissibility.

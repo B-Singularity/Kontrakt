@@ -121,7 +121,7 @@ Using one generated host interface for both sides collapses those boundaries:
 
 ```text
 selected external Input Presentation
-    != Operation parameter Fact material
+    != lawfully supplied Operation parameter material
 
 Operation return candidate
     != selected outward Output Presentation
@@ -353,10 +353,11 @@ The Operation's named parameter coordinates and declared result are independent 
 host representation. The generated Operation interface mirrors the resolved signature for ordinary host-language
 implementation.
 
-A selected Lowering Definition declares its own parameter requirements qualified by exact Fact meanings. The IDL
-Binding identifies the selected Definition and Operation; the applicable judgment qualifies each requirement against
-the actual parameter name and exact Versioned Fact Definition (ADR-0067 Section 11). Lowering does not derive its
-Definition from the Operation signature or change that signature.
+A selected Lowering Definition declares its own parameter requirements with exact resolved type meanings. It may form a
+whole parameter value or the factual coordinates of a declared Fact. The IDL Binding identifies the selected Definition
+and Operation; the applicable judgment requires the actual parameter name and resolved type meaning to match, including
+the exact Fact Definition and Version where applicable (ADR-0067 Section 11). Lowering neither derives its Definition
+from the Operation signature nor changes that signature.
 
 For example, the conceptual distinction is:
 
@@ -541,7 +542,8 @@ for the interface's closed operation set, and their declarations may express mac
 operation allocations or run-grant profiles.
 
 The source grammar of each one-dimensional Contract is owned by its specific ADR. For example, Lowering owns the
-explicit mapping to parameter-qualified Fact coordinates, while Publication owns outward exposure selection and Output
+explicit mapping to whole parameter values or parameter-qualified Fact coordinates, while Publication owns outward
+exposure selection and Output
 owns the closed outward result shape. This ADR only owns how those declarations are selected and connected to the
 interface surface.
 
@@ -564,8 +566,9 @@ declared Interaction and Operation surfaces
 This minimum is an authoring boundary, not permission to bypass obligations required by the Operation signature,
 outward result, or another applicable law.
 
-If an Operation parameter must be formed from external Input, the selected inbound Contracts must lawfully establish
-that parameter before user code runs. Absent Input does not satisfy that requirement or supply another source. When a
+Every Operation parameter supplied from external Input requires an explicit Lowering mapping, even when no conversion
+is needed (ADR-0067 Sections 7–9). The applicable inbound judgments and parameter supply must succeed before user code
+runs. Absent Input does not satisfy that requirement or supply another source. When a
 selected Output presents Core result material, the applicable Publication and Output laws must establish outward
 meaning before external reliance. Complete role selection is not Complete Basis or proof of a legal executable path.
 
@@ -692,8 +695,8 @@ Canonicalization Contract:
     representation cannot be produced
 
 Lowering Contract:
-    declares the explicit lawful relation by which selected inbound presentation coordinates may form Operation
-    parameter Fact coordinates
+    declares the explicit lawful relation by which selected inbound presentation coordinates may form whole
+    Operation parameter values or parameter-qualified Fact coordinates
 
 Fact Contract:
     declares what immutable factual material may exist with Fact authority inside the Core
@@ -943,7 +946,8 @@ under their own semantics. Physical realization remains replaceable because back
 Contract authority into user code.
 
 The separation also makes the inbound and outward authority boundaries explicit. Selected Input Presentation material
-must undergo the applicable judgments before it can supply established Operation parameters. Absent Input does not waive
+must undergo explicit Lowering and the applicable judgments before it can supply Operation parameters. Absent Input does
+not waive
 required Basis. An Operation return remains candidate material until the applicable authorities establish what may
 continue and what may leave. Absent Output neither establishes outward Presentation nor removes internal judgments.
 

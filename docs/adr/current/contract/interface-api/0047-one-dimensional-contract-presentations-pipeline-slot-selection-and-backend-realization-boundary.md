@@ -483,8 +483,9 @@ neither an identity law nor a Canonicalization Occurrence.
 
 ### 12.4. Lowering Contract
 
-Lowering declares the explicit lawful relation by which selected boundary-presentation coordinates may form declared
-Operation-parameter Fact coordinates.
+Lowering declares the explicit lawful relation by which selected boundary-presentation coordinates may form whole
+Operation parameter values or parameter-qualified Fact coordinates. External Input supply requires this relation even
+when no conversion is needed (ADR-0067 Sections 7–9).
 
 The declaration is Contract expression. It is not a user mapper. Kontrakt resolves the relation and the backend realizes
 the actual value formation required by the established Lowering law.

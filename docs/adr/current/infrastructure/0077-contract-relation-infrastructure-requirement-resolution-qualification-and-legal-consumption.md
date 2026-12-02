@@ -672,14 +672,16 @@ Required Basis may entail further source candidates under §7.2.
 
 ## 14.3. Lowering and Operation Coordinates
 
-Lowering declares mappings from nominal Input source requirements to parameter-qualified Fact coordinates (ADR-0067
-Sections 7–11). For the exact IDL use, CRI can prepare the source correspondence from the
-applicable Input/Presentation observations and the target correspondence from the selected Operation's
-parameter observations (ADR-0088 Sections 6.3 and 8.5). A lawful target correspondence requires both the
-parameter name and the exact Versioned Fact Definition to match. CRI must preserve the V1 one-source-to-one-coordinate
-mapping law, the declared mapping multiplicity and the target coverage needed by the requested judgment, including
-distinct targets of the same Fact kind. Similar host fields or compatible representations cannot substitute for these
-observations.
+Lowering declares mappings from nominal Input source requirements to whole parameter values or parameter-qualified
+Fact coordinates (ADR-0067 Sections 7–11). For the exact IDL use, CRI can prepare the source correspondence from the
+applicable Input/Presentation observations and the target correspondence from the selected Operation's parameter
+observations (ADR-0088 Sections 6.3 and 8.5). A lawful target correspondence requires the parameter name and exact
+resolved type meaning to match, including the Fact Definition and Version where applicable. CRI must preserve the V1
+mapping law: one source coordinate forms one whole parameter value or one Fact-owned coordinate. It also preserves
+declared mapping multiplicity and the target coverage needed by the requested judgment, including distinct targets of
+the same type or Fact kind. Formation without a method retains its
+explicit correspondence and does not authorize implicit conversion. Similar host fields or compatible representations
+cannot substitute for these observations.
 
 The applicable Binding or Composition judgment determines whether the prepared correspondence is lawful.
 Preparation neither changes the Lowering Definition nor establishes actual parameter supply. The owning

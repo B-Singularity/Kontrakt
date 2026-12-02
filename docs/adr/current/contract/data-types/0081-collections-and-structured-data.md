@@ -1563,11 +1563,15 @@ requires that judgment to receive an already-formed complete immutable presentat
 illegal carrier lawful by copying, snapshotting, normalizing or freezing it during judgment. The formed presentation
 must correspond to one lawful observation and preserve all declared constituent distinctions (ADR-0073 §5.2).
 
-After successful Input and the subsequent legally selected judgments, Lowering forms candidate Operation-parameter
-material. The required standing and movement judgments must succeed before immutable Fact authority is established
-(ADR-0067 §§4, 6 and 17; ADR-0068). The original Input object does not have to be retained as the Fact's representation.
-A different representation may replace it as soon as all still-required observations remain preserved; physical disposal
-of the carrier does not itself terminate Input authority or establish Fact authority (ADR-0073 §5.11).
+After successful Input and the subsequent legally selected judgments, explicit Lowering forms candidate
+Operation-parameter
+material, including complete collection values where eligible. Where a declared Fact is formed, the required standing
+and movement judgments must succeed before immutable Fact authority is established (ADR-0067 §§4, 6 and 17; ADR-0068).
+A whole collection value does not by itself establish its elements as independent Facts; independent Fact participation
+requires the applicable supply relation (ADR-0088 §6). The original Input object does not have to be retained as the
+Core representation. A different representation may replace it as soon as all still-required observations remain
+preserved; physical disposal of the carrier does not itself terminate Input authority or establish Fact authority
+(ADR-0073 §5.11).
 
 Read-only interfaces, unmodifiable wrappers, snapshot iterators and thread-safe collections are evidence only for what
 their exact source laws guarantee. None alone establishes coherent, immutable Contract meaning; mutable constituent
@@ -1765,9 +1769,11 @@ does not rerun Java/Kotlin source resolution or SDK qualification. The Canonical
 established Contract authority, not a mutable host object graph (ADR-0071; ADR-0063).
 
 At runtime, an Interaction enters through Kontrakt-controlled Ingress. An already-formed presentation is judged by its
-selected Input Definition; the succeeding 1D judgments and explicit Lowering relation form and establish the appropriate
-Fact material before user Operation invocation. Runtime Input and Fact occurrences are not compile-time Definition
-material, and the source Input carrier is not itself a Fact (ADR-0064; ADR-0067; ADR-0068).
+selected Input Definition; the succeeding applicable judgments and explicit Lowering relation form the required
+parameter
+candidates, even where no conversion is needed. The applicable supply and establishment laws govern Operation entry,
+including Fact establishment where a declared Fact is formed. Runtime Input and Fact occurrences are not compile-time
+Definition material, and the source Input carrier is not itself a Fact (ADR-0064; ADR-0067; ADR-0068; ADR-0088 §6).
 
 A shared collection calculation may support several 1D definitions or runtime judgments. It does not combine their
 authority, select an additional stage or change their legal consumption order. Whole Machine composition relates
