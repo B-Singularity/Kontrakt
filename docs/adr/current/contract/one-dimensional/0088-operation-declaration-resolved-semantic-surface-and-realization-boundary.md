@@ -116,7 +116,8 @@ authority. Operation is a Contract in its own right, not a one-dimensional role 
 
 Interface and Operation have distinct obligations. The Interface defines the interaction surface, and each Operation
 defines an action within that scope. Enclosing scope identifies where an action is declared; it does not absorb the
-Operation's authority.
+Operation's authority. Within the Interface, each Operation is the unit around which its Contract pipeline is composed
+(ADR-0055). An external invocation requests that flow; it does not itself establish entry to the Operation Realization.
 
 An Interaction and its selected Operation retain their independent semantic identities under ADR-0046 Sections 5–6. The
 declared external surface is the participant's contractual route to the action. Access to an implementation outside this
@@ -144,10 +145,12 @@ ADR-0046 remains a requirement, with Publication explicitly declared even when i
 (Section 7.5). The compiler must not invent a selection or a supply relation to make an otherwise incomplete machine
 executable.
 
-Lowering forms Fact candidates under its own law (ADR-0067 Section 17). Fact establishment and Invariant judgment
-precede the lawful use of those Facts where required. The Operation's parameter requirements are separate from that
-formation. Fact vocabulary membership, or observation of a Composite constituent, does not grant independent
-participation or change authority (ADR-0068 Section 15).
+Lowering serves the selected Operation's pipeline by forming candidates for its declared Fact parameters. The Lowering
+Definition fixes the Fact meaning of each target; its IDL Binding qualifies the correspondence to the actual Operation
+(ADR-0067 Sections 7–11). Fact establishment and Invariant judgment precede the lawful use of those Facts where
+required.
+The Operation owns its parameter requirements, not their formation. Fact vocabulary membership, or observation of a
+Composite constituent, does not grant independent participation or change authority (ADR-0068 Section 15).
 
 ### 4.4. Declaration and Realization Boundary
 
@@ -162,6 +165,12 @@ Sections 5–7 and 14). Its own representation and establishment are distinct fr
 Operation Realization executes within the Contract Core. The Realization axis also applies outside the Core; the axis
 identifies a responsibility, not an information or authority boundary. Within the Core, implementation may use temporary
 mutable data, helpers and eligible library operations. Their use must preserve the declared information and obligations.
+
+The Realization may construct local information and combine it with its supplied values. Constructing an instance of a
+Fact carrier for internal computation does not itself establish a Fact or require independent Fact establishment merely
+for that use. The declared result remains the sole surface for factual information produced for contractual use (Section
+7).
+
 The Realization must not acquire information from live external sources or perform effects on external resources. Such
 activity belongs outside the Core. Neither a dependency supplied by an external container nor an ordinary helper call
 grants external authority (ADR-0073 Sections 5 and 9.8–9.9).
@@ -341,7 +350,9 @@ relation that addresses that coordinate must remain valid under the changed decl
 
 The parameter declaration specifies the required meaning rather than the actual material supplied in an application.
 Type interpretation and lawful supply are distinct. The ordinary host value provided to the Realization represents the
-supplied meaning; it does not carry authority by virtue of its host type (Section 6).
+supplied meaning; it does not carry authority by virtue of its host type (Section 6). A Lowering target addresses a
+parameter by its nominal coordinate and requires its exact Versioned Fact Definition to match under the Binding law
+of ADR-0067. A shared name or host representation is insufficient.
 
 ### 5.3. Operation Result Position
 
@@ -492,8 +503,10 @@ A single source may supply more than one coordinate where the declared relation 
 establish a relation or require that sources be distinct. A parameter's value domain is not a search domain granting
 access to every matching Fact.
 
-The explicit supply relation belongs to Interaction–Operation Composition. It identifies the exact source of each
-parameter; the Operation declares the required meaning, not its source. A source may be:
+Interaction–Operation Composition owns the lawful supply of material to the Operation. The Operation declares the
+required meaning, not its source. For Lowering, the explicit formation mappings and the qualified IDL Binding already
+determine the target-to-parameter correspondence (Section 6.3). No second user-authored supply relation is required for
+those targets. Other supply paths require their own explicit relations. A source may be:
 
 - Eligible inbound information directly supplied without formation or conversion under Section 6.6.
 - A Fact established through the current Interaction.
@@ -505,20 +518,34 @@ supply cannot be repaired by inventing material, selecting an unrelated Fact or 
 
 CRI prepares relation information under ADR-0077 where required. It does not establish Fact, participation or
 composition authority. A lawfully established relation may be realized by direct value supply; no Operation-specific
-relation broker or dynamic lookup is required. The exact source-to-parameter authoring and the binding of Lowering
-results to parameter coordinates remain open.
+relation broker or dynamic lookup is required. The authoring and binding laws for supply other than the qualified
+Lowering path remain open, as does the complete Composition law.
 
 ### 6.3. Lowering Formation and Operation Parameter Independence
 
-Lowering owns the complete formation of its declared target Fact candidates. The Operation owns its participation and
-parameter requirements. Neither the number of Lowering targets nor their names determine the Operation's parameter
-coordinates. Lowering must fulfill its own formation obligations even when the Operation does not consume every target.
-An Operation parameter need not be a target of the selected Lowering.
+Lowering owns the formation of complete Fact candidates for the selected Operation's parameters. Its target syntax is
+`parameter:FactKind.coordinate` (ADR-0067 Section 7). The Definition declares the nominal parameter requirement and
+fixes its Fact meaning without repeating the Operation signature. The IDL Binding must match every declared target to
+one parameter of the selected Operation by both name and exact Versioned Fact Definition. The Operation alone owns
+its parameter surface; the Lowering declaration cannot add or redefine a parameter. Each target must be complete before
+Core entry. Lowering cannot leave a factual coordinate for the Realization to fill.
+
+For example, `left:Account.id` and `right:Account.id` address different formation targets for the parameters of
+`operation compare(left: Account, right: Account): ComparisonResult`. Both candidates must be complete under the same
+Fact Definition. If both candidates establish equal factual material under that Definition, they denote the same Fact
+without losing either parameter correspondence (ADR-0068). A missing parameter or a different Fact Authority or Version
+makes the Binding unlawful rather than changing the Lowering Definition (ADR-0067 Sections 8 and 11).
 
 The handoff follows ADR-0067 Section 17: candidate formation, applicable judgments, lawful Fact establishment and
-parameter supply are distinct obligations. The end of external-presentation authority is preserved. The Realization
-receives the required ordinary values, not the erased Input or Lowering presentation, authority wrappers or
-implementation context. No implicit source-to-parameter relation is introduced by the declaration.
+parameter supply are distinct obligations. Every declared Lowering target must be formed and lawfully supplied through
+the qualified Binding, even if the Realization does not read that parameter. An Operation parameter need not be a target
+of the selected Lowering, but any other supply must satisfy Section 6.2. The entire parameter surface must be supplied
+without conflicting sources before lawful entry.
+
+The correspondence must preserve the material established from each target of the exact Lowering application (ADR-0067
+Sections 14.2–14.3). It is not a lookup by type, name or equal value. The end of external-presentation
+authority is preserved. The Realization receives ordinary values at the corresponding parameters, not the erased
+Input or Lowering presentation, authority wrappers or implementation context.
 
 ### 6.4. Composite Fact and Constituent Observation
 
@@ -545,7 +572,8 @@ Declaring an Operation makes an action available; a request to perform it does n
 applicable composition law determines whether the required independently owned judgments and the Operation's
 participation and supply obligations have been satisfied. In the Fact-based path, the required Fact, Invariant and
 movement judgments and lawful establishment must precede the use of that information as specified by ADR-0067
-Section 17.
+Section 17. Successful Lowering alone does not establish entry; the qualified Binding and the applicable supply
+obligations of Sections 6.2–6.3 must also be satisfied.
 
 The Operation declares the information and relationships needed by the action. It does not perform the entry judgment,
 repeat standing laws as private preconditions or own the execution boundary that realizes those laws. The applicable
@@ -570,7 +598,8 @@ Fact requires the applicable formation and judgment laws. Direct Supply is not a
 
 No inferred Fact Definition, automatic Lowering, implicit selection or new Input alternative Contract is introduced.
 A complete declaration and an executable Interaction remain distinguishable. Sections 7.1–7.5 govern the result and
-outward boundaries. The exact inbound supply and Lowering-to-Operation binding relations remain open.
+outward boundaries. The exact Direct Supply authoring and binding laws remain open. The selected Lowering's
+parameter correspondence follows Section 6.3.
 
 ## 7. Result Declaration and Outward Handoff
 
@@ -813,8 +842,12 @@ or Definition determinant is introduced.
 Role selections retain the existing IDL Binding Candidate law of ADR-0071 Section 4.13. A selection at an
 Operation-local
 role remains distinct from the Operation's own Definition and from the selected Definition. Changing a selection does
-not by itself change Operation Definition Meaning. The actual source-to-parameter relation belongs to Composition
-(Section 6.2); the exact selection and supply laws, including their Lowering handoff, remain subject to that design.
+not by itself change Operation Definition Meaning. For a selected Lowering, the Binding Candidate identifies
+the selection under ADR-0067 Section 11.4. The selected Lowering's target requirements are resolved within its
+Definition;
+the actual Operation parameter correspondence is qualified by the applicable Binding judgment. The Operation Candidate
+need not carry the Lowering mappings. Other source-to-parameter relations and the full Composition law remain subject
+to their respective designs (Section 6.2).
 
 ### 8.5. Resolved Operation HIR Semantic Protocol
 
@@ -837,16 +870,18 @@ every value meaning; comparison preserves nominal composition and order.
 **Operation Selected Parameter Meaning Projection**
 
 Exposes the complete resolved meaning of the exact selected parameter. It supports a candidate relation's resolution
-against that requirement without reading unrelated parameter or result meanings.
+against that requirement without reading unrelated parameter or result meanings. For example, a Lowering Binding
+consumer needs the exact nominal coordinate and Versioned Fact meaning to qualify the target under Section 6.3.
 
 **Operation Declared Result Projection**
 
 Exposes the exact candidate's declared result meaning or Explicit Absence. No independent result reference is needed.
 
 For example, a proposed surface observation may expose the ordered coordinates `source`, `destination` and `amount`.
-A candidate supply relation naming only `source` and `amount` lacks coverage. That observation does not itself establish
-the supply judgment or actual material. A separate selected-parameter observation can expose the complete `Long`
-meaning of `amount`.
+A supply relation claiming to cover the whole surface lacks coverage if it names only `source` and `amount`. A selected
+Lowering need not cover the whole surface; its targets must match their parameters under Section 6.3. These observations
+do not themselves establish the Binding or actual supply. A separate selected-parameter observation can expose the
+complete `Long` meaning of `amount`.
 
 Each fine-grained projection is complete for its declared observation, not for the entire Definition. Equality of
 content alone does not establish equality of an observation that includes an exact reference. Neither establishes
@@ -872,10 +907,11 @@ own required meaning is complete, even if another declaration has an unresolved 
 complete Interface membership. Independent formation or parallel scheduling must preserve the same coherent generation
 and exact membership law; completion order determines no Contract identity or semantic order.
 
-Declaration legality, actual supply and generated host representability remain separate judgments. An unsuccessful
-resolution or Seal retains its owning failure attribution; it is not a Declaration refusal for a judgment that never
-entered. Early verification and reuse follow the common preservation and validity rules without changing legal entry
-or the owning judgment.
+Declaration legality, Lowering Binding legality, actual supply and generated host representability remain separate
+judgments. A complete but incompatible Lowering selection is subject to the applicable Binding judgment, not a repair
+of the Operation or Lowering Candidate. An unsuccessful resolution or Seal retains its owning failure attribution; it is
+not a Declaration refusal for a judgment that never entered. Early verification and reuse follow the common preservation
+and validity rules without changing legal entry or the owning judgment.
 
 ## 9. Declaration Establishment and Composition Boundary
 
@@ -984,9 +1020,11 @@ headings are reserved for subsequent design.
 
 - Exact IDL grammar, Version authoring, qualification and invocation correspondence for the full Operation designation,
   including confirmation of parameter name and order consistency (Section 5).
-- The exact Lowering-to-Operation handoff and source-to-parameter authoring and composition relations, including Direct
-  Supply and independent collection participation, coverage, ordering and multiplicity (Section 6). The approved
-  supply ownership and eligible sources do not settle these exact relations.
+- The complete Lowering Binding Establishment and its established observations under ADR-0067, and the remaining
+  source-to-parameter authoring and composition laws for Direct Supply, other Fact supply and independent collection
+  participation, including coverage, ordering and multiplicity (Section 6). The parameter-qualified Lowering target
+  and correspondence laws are defined in Section 6.3 and ADR-0067; their detailed establishment and consumption
+  protocols remain subject to the owning designs.
 - Exact result attribution basis, occurrence reference coordinates, the need for independent Established Occurrence
   Material, and the detailed completion observation protocol (Section 7).
 - Exact Publication `all` and scalar Output binding laws, including applicability when no result position exists
@@ -1003,10 +1041,10 @@ headings are reserved for subsequent design.
 
 **Cross-ADR reconciliation.** ADR-0071 Section 4.5 describes Operation identity using the nominal handle alone; its
 reference law and consumers must be reconciled with Sections 5.1 and 8.2. ADR-0053 Sections 3.2 and 3.4 require the
-Operation ownership and revision law of Section 5.6. Earlier descriptions of Lowering targeting Operation parameters
-in ADR-0046 Section 6, ADR-0071 Section 4.5 and ADR-0077 must be reconciled with ADR-0067 Section 17 and the exact
-supply design. The use of business computation terminology in ADR-0046 must not restrict the scope of the contractual
-action defined here.
+Operation ownership and revision law of Section 5.6. The Lowering target descriptions in ADR-0046 Section 6,
+ADR-0071 Section 4.5 and ADR-0077 must distinguish the Definition's parameter-qualified Fact requirement from the
+actual Operation parameter qualified by the IDL Binding under ADR-0067 Sections 7–11 and 17. The use of business
+computation terminology in ADR-0046 must not restrict the scope of the contractual action defined here.
 
 ADR-0068 Sections 4 and 6.1 distinguish Fact authority under an exact Versioned Fact Definition from type
 interpretation.

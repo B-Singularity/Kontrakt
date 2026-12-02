@@ -206,15 +206,24 @@ or Composition law.
 
 ### Operation References and Coordinates
 
-An `OperationRef` identifies one nominal Operation handle within an exact Contract Interface semantic scope,
-independently of source containment or physical representation.
+An `OperationDefinitionCandidateRef` identifies one exact current resolved Operation Definition Candidate at its
+resolved Version candidate coordinate (ADR-0088 Sections 5.1 and 8.2). Operation Identity depends on the Interface
+semantic scope, Operation name, ordered resolved parameter types and resolved declared result meaning. Parameter names
+belong to Definition Meaning but do not distinguish overloads. Neither source containment nor a host signature
+determines this identity.
 
-An `OperationParameterRef` identifies one exact, nominal Operation-local coordinate. Renaming a parameter changes that
-coordinate. Declaration order or JVM parameter index does not determine its identity unless the owning Contract law
-explicitly makes order semantic. Lowering may target the coordinate but cannot create it.
+An `OperationParameterRef` identifies a nominal coordinate by its exact owning Operation Definition Candidate reference
+and parameter name. Renaming a parameter changes its coordinate. Declaration order determines the correspondence to the
+ordered callable surface, not the identity of a named coordinate. Complete declarations retain duplicate coordinates
+for the owning legality judgment; a conflicting name does not resolve to a unique parameter reference.
 
-The Operation result position is also resolved independently of generated host signatures or JVM descriptors. Parameter
-and result payload and type relations remain governed by their applicable frontend and Contract laws.
+The sole declared result position is observed through its owning candidate and fixed role, including Explicit Absence.
+No independent result reference is required. Parameter and result meanings remain governed by their applicable laws.
+
+Lowering declares nominal parameter requirements qualified by exact Fact meanings, independently of the selected
+Operation. The Lowering IDL Binding identifies the selection; its applicable judgment qualifies each requirement
+against the actual parameter name and Versioned Fact Definition (ADR-0067 Section 11). This correspondence creates
+neither an Operation coordinate nor a Fact identity.
 
 ---
 
@@ -367,7 +376,9 @@ A shared IDL authoring position does not merge role selections. In `facts : inva
 resolution preserves the distinct selections and their declared subject association under the owning laws. The
 Invariant selection does not become a qualifier of the Fact Binding Candidate (ADR-0068 Section 19.4).
 
-Definition Candidate meaning remains complete independently of consumer-specific projections.
+Definition Candidate meaning remains complete independently of consumer-specific projections. For an Operation, the
+directly declared Operation subject itself expresses its resolved Definition Meaning under ADR-0088 Section 8.1.
+No 1D role selection or separate Definition Candidate subject is required to form that meaning.
 
 A semantic coordinate belongs to both Definition Candidate and Binding Candidate meaning only when it independently
 determines each. Physical duplication does not establish semantic membership.
@@ -440,8 +451,11 @@ Visible Resolved Contract HIR
 Contract Interface, Interaction, and Operation are semantic subjects, not generated host API artifacts. Their identities
 are established through their own semantic laws, not source containment or physical arrangement.
 
-Operation formation establishes its independent nominal callable and parameter coordinates before Lowering. Lowering may
-reference these coordinates but cannot create their identities.
+Operation formation resolves the declared action and its coordinates under ADR-0088. Lowering Definition formation
+resolves its nominal source and parameter requirements, exact Fact meanings and formation relations without depending
+on the selected Input or Operation coordinates. Its IDL Binding Candidate requires the exact selecting Operation and
+selected Lowering Definition. Target-to-parameter correspondence is qualified by the applicable Binding judgment,
+not by HIR formation (ADR-0067 Sections 11.1 and 11.4–11.5).
 
 Explicit IDL role selection precedes 1D interpretation. Carrier shape cannot assign a role. Definition determinants are
 then projected according to the owning 1D law, while selection-only context remains outside Definition Candidate
@@ -531,8 +545,9 @@ It observes Visible HIR through the **Resolved HIR Candidate Protocol**, realize
 (§8.9). This Protocol defines legal observation, not a separate IR, compiler stage, Contract authority, or mandatory
 physical material layer.
 
-The Definition Candidate provides the resolved 1D meaning. The Binding Candidate identifies the exact current IDL
-selection. They remain distinct semantic products.
+For a selected 1D, the Definition Candidate provides the resolved meaning and the Binding Candidate identifies the
+exact current IDL selection. They remain distinct semantic products. A directly declared Operation provides its
+Definition Meaning through the Operation subject (§4.13).
 
 ```text id="y5e7f9"
 Resolved Definition Candidate
@@ -604,9 +619,10 @@ Its primary material comprises:
 
 Contract subjects are not generated host APIs or realization artifacts.
 
-Operation owns independent nominal coordinates. Its exact Operation reference, parameter coordinates, and result
-position are Primary HIR meaning. Lowering and generated APIs consume these coordinates but cannot establish their
-identity. Host signatures and physical addressing do not determine that identity.
+Operation owns its complete resolved Definition Meaning, including the ordered parameter meaning and declared result
+meaning. Its exact Definition Candidate reference and nominal parameter coordinates are Primary HIR meaning under
+ADR-0088 Section 8. The applicable Lowering Binding judgment and generated API consumers observe these coordinates
+without establishing their identity. Host signatures and physical addressing do not determine that identity.
 
 The Primary Surface is not a universal record schema. Each 1D owns its candidate vocabulary, and semantic role may be
 represented structurally without redundant tags.
@@ -763,8 +779,10 @@ The four Protocol components have distinct responsibilities:
 
 ### Definition Candidate Projection
 
-The owning 1D law determines the candidate's semantic components and required context. The Projection must expose its
-complete meaning, including exact direct references to separately owned subjects when required.
+The owning 1D law determines the candidate's semantic components and required context. For a directly declared
+Operation, ADR-0088 Section 8 determines the corresponding observations from the Operation subject. In either case,
+the Projection must expose complete Definition Meaning, including exact direct references to separately owned subjects
+when required.
 
 A consumer cannot weaken the complete Definition Candidate Projection for convenience. It must use a legal Fine-Grained
 Semantic Projection when less information is needed.
@@ -1543,28 +1561,29 @@ One possible implementation uses typed columnar families and generation-local de
 HIR Generation G
 
 Contract Interface Subject columns
-    interfaceOperationRefBase[]
-    interfaceOperationRefCount[]
+    interfaceOperationDefinitionRefBase[]
+    interfaceOperationDefinitionRefCount[]
 
 Contract Interface -> Operation relation columns
-    interfaceOperationRef[]
+    interfaceOperationDefinitionRef[]
 
 Interaction Subject columns
-    interactionOperationRef[]
+    interactionOperationDefinitionRef[]
     interactionInputBindingRef[]
     interactionAdmissionBindingRef[]
     interactionCanonicalizationBindingRef[]
-    interactionLoweringBindingRef[]
 
 Operation Subject columns
     operationParameterRefBase[]
     operationParameterRefCount[]
-    operationResultRef[]
+    operationDeclaredResultMeaning[]
+    operationLoweringBindingRef[]
     operation-owned resolved semantic material
 
 Operation Parameter Coordinate columns
     operationParameterRef[]
     operationParameterNominalCoordinate[]
+    operationParameterMeaning[]
 
 Input Binding Candidate columns
     inputBindingTargetRef[]
@@ -1589,9 +1608,10 @@ Lowering relation columns
     loweringEdgeCount[]
 
 Lowering-edge columns
-    loweringSourceCoordinateRef[]
-    loweringTargetParameterRef[]
+    loweringSourceRequirement[]
+    loweringTargetParameterRequirement[]
     loweringTargetFactCoordinateRef[]
+    loweringFormationMeaning[]
 
 Current-reference indexes
     authority-specific candidate-reference material
@@ -1612,8 +1632,10 @@ For example, `admissionBindingTargetRef[bindingHandle]` may store a dense Admiss
 represents an exact Binding Candidate targeting an exact Definition Candidate. The handle is valid only within its
 generation.
 
-The current-reference index remains separate from hot dense-handle lookup (§8.7). Operation and parameter references
-retain their nominal scopes (§4.5). Other candidate-reference coordinates remain governed by their owning 1D laws.
+The current-reference index remains separate from hot dense-handle lookup (§8.7). Operation Definition Candidate and
+parameter references retain their exact scopes (§4.5). Lowering's nominal requirements belong to its Definition;
+the Fact coordinate reference preserves the exact Fact meaning. Other candidate-reference coordinates remain governed
+by their owning laws.
 
 Physical encoding remains open. No universal reference tuple or fixed-width key is required. HID and fingerprints may
 accelerate lookup without defining reference meaning.
@@ -1672,17 +1694,21 @@ interface DepositContract {
                 lowering          DepositLowering
         }
 
-        lowering DepositLowering {
-            accountIdText -> command.accountId
-            amountText    -> command.amountMinor
-        }
     }
+}
+
+import java.lang.Long
+
+lowering DepositLowering {
+    accountIdText -> command:DepositCommand.accountId   : Long.parseLong(accountIdText)
+    amountText    -> command:DepositCommand.amountMinor : Long.parseLong(amountText, 10)
 }
 ```
 
 `DepositAdmission` remains authored material until the explicit `admission` slot grants it the Admission role. Resolved
 HIR contains the resulting Definition Candidate and the distinct Binding Candidate for this Interaction. The Operation
-is its selectable realization handle, not the owner of the 1D Contract pipeline (§§4.12–4.14).
+is the declared action around which the pipeline is composed. It does not own the selected 1D Definitions (ADR-0088
+Section 4).
 
 ## 25.1. Source Acquisition and Frontend Working Storage
 
@@ -1759,27 +1785,35 @@ non-determining, while retaining distinct Binding Candidates. Equal payload cann
 identity law distinguishes. Definition-determining context instead produces the distinct Definition Candidate required
 by that law (§4.14).
 
-This realization stores Lowering edges as one contiguous relation range:
+This realization stores Lowering edges as one contiguous relation range. The nominal requirements are local to the
+Definition; exact Fact coordinate handles denote the resolved Fact-owned meanings. The formation entries represent
+resolved callable applications rather than source expressions:
 
 ```text
 lower = loweringDefinitionHandle(DepositLowering)
 base  = loweringEdgeBase[lower]
 
-loweringSourceCoordinateRef[base + 0]      = coordinateHandle(DepositInput.accountIdText)
-loweringTargetParameterRef[base + 0]        = operationParameterHandle(deposit.command)
-loweringTargetFactCoordinateRef[base + 0]   = factCoordinateHandle(DepositCommand.accountId)
+loweringSourceRequirement[base + 0]          = nominalCoordinate(accountIdText)
+loweringTargetParameterRequirement[base + 0] = nominalCoordinate(command)
+loweringTargetFactCoordinateRef[base + 0]      = factCoordinateHandle(DepositCommand.accountId)
+loweringFormationMeaning[base + 0]           = resolvedFormation(Long.parseLong(accountIdText))
 
-loweringSourceCoordinateRef[base + 1]      = coordinateHandle(DepositInput.amountText)
-loweringTargetParameterRef[base + 1]        = operationParameterHandle(deposit.command)
-loweringTargetFactCoordinateRef[base + 1]   = factCoordinateHandle(DepositCommand.amountMinor)
+loweringSourceRequirement[base + 1]          = nominalCoordinate(amountText)
+loweringTargetParameterRequirement[base + 1] = nominalCoordinate(command)
+loweringTargetFactCoordinateRef[base + 1]      = factCoordinateHandle(DepositCommand.amountMinor)
+loweringFormationMeaning[base + 1]           = resolvedFormation(Long.parseLong(amountText, 10))
 
 loweringEdgeCount[lower] = 2
 ```
 
-These handles are generation-local access coordinates for exact semantic references. Ordinary semantic consumers do not
-need the source spellings; provenance retains their source locations and spellings.
+The selecting Operation and its Lowering Binding Candidate are distinct from this range. The applicable Binding
+judgment observes the selected Input coordinates and actual Operation parameter against the Definition requirements.
+For `command`, the correspondence requires the nominal name and exact Versioned `DepositCommand` meaning. A complete
+selection can fail this judgment; it does not require rewriting the Definition or withholding otherwise complete HIR.
 
-Direct formation does not perform Contract Establishment.
+Handles are generation-local access coordinates. Semantic coordinate names remain observable where they determine
+meaning; provenance retains the original source locations and spellings. Direct formation does not perform Contract
+Establishment.
 
 ## 25.3. HIR Seal Verification Boundary
 

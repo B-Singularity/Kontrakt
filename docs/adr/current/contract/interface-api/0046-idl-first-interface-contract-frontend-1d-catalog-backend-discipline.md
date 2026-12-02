@@ -65,7 +65,7 @@ The key correction is this:
 ```text
 IDL interface
     = closed external Interaction surface
-    + closed Operation handles and signatures
+    + closed Operation declarations and signatures
     + explicit role selection at each applicable owning scope
     + selected bindings or Explicit Absence for each applicable 1D role
 
@@ -74,13 +74,13 @@ selected one-dimensional Contract
     != user implementation SPI
 
 Operation
-    = the user-supplied business realization boundary
+    = the declared action and its Core realization boundary
 ```
 
-A method name alone is only an operation handle. The IDL declares Interaction and Operation surfaces independently of
-Input or Output selection. Resolution forms their exact semantic subjects and preserves role selection at each owning
-scope. An absent boundary role neither erases an Interaction nor supplies a substitute Contract. The Operation signature
-separately declares the host values received by user business code and its candidate result.
+A method name alone does not identify an Operation (ADR-0088 Section 5.1). The IDL declares Interaction and Operation
+surfaces independently of Input or Output selection. Resolution forms their exact semantic subjects and preserves role
+selection at each owning scope. An absent boundary role neither erases an Interaction nor supplies a substitute
+Contract. The Operation signature declares the required parameter meanings and the declared result meaning.
 
 When selected, shared `Policy`, `Governance`, `Budget`, and `Capacity` contracts are bound once at the enclosing
 interface scope. The `facts : invariants` block declares the standing Core bindings (Section 12). Operation-local
@@ -140,7 +140,8 @@ make explicit. A blank programming surface asks the author to invent the system 
 An all-or-nothing contract language merely moves that burden into a larger form.
 
 The frontend therefore needs one authored contract interface, one generated external host surface that preserves the IDL
-interface name, one generated Operation realization surface for user business code, and compiler-owned realization of
+interface name, one generated Operation realization surface for user implementation code, and compiler-owned realization
+of
 selected one-dimensional Contracts. It must expose the available Contract positions as questions, preserve explicit
 absence, and let the author strengthen the machine by answering additional questions when they matter.
 
@@ -158,7 +159,8 @@ Operation parameter material and Operation result candidates belong to the user 
 The generated external interface must preserve the IDL interface name. External application code should depend on that
 interface rather than on a second generated `Interaction` type.
 
-The generated Operation surface must remain ordinary JVM/Kotlin code so user business logic can implement it with normal
+The generated Operation surface must remain ordinary JVM/Kotlin code so the user can implement the declared action with
+normal
 host-language tooling. The generated surface is realization ABI, not Contract authority.
 
 A selected one-dimensional Contract must not require a user implementation merely because runtime work is necessary. The
@@ -183,9 +185,9 @@ V1 must stay narrow. The interface IDL owns interface shape, Operation signature
 bindings. Each one-dimensional ADR owns the authoring grammar and semantic closure of its own Contract. This ADR does
 not duplicate those grammars.
 
-Machine sympathy belongs to the backend. The user-facing surface declares meaning and business computation. Kontrakt
-owns the physical Contract-machine form and may lower declared material into compiler-grade realization paths without
-requiring source-level machine classes.
+Machine sympathy belongs to the backend. The user-facing surface declares Contract meaning and provides Operation
+realization. Kontrakt owns the physical Contract-machine form and may lower declared material into compiler-grade
+realization paths without requiring source-level machine classes.
 
 ---
 
@@ -271,7 +273,7 @@ that absence through a host parameter or return type. Selected Presentations and
 to their owning laws.
 
 The second is the Operation realization interface. It mirrors the resolved IDL Operation signature. The user implements
-this surface to provide business computation over the material lawfully handed into the Core.
+this surface to realize the declared action over material lawfully handed into the Core, subject to ADR-0088.
 
 The two artifacts serve different directions:
 
@@ -283,8 +285,8 @@ external application
     -> user Operation implementation
 ```
 
-The user does not implement the external interface as the business realization. Kontrakt backend realization implements
-that external surface or provides an equivalent executable product behind it.
+The user does not implement the external interface as the Operation realization. Kontrakt backend realization
+implements that external surface or provides an equivalent executable product behind it.
 
 The user also does not implement selected one-dimensional Contracts. `Input`, `Admission`, `Canonicalization`,
 `Lowering`, `Invariant`, `State`, `Transition`, `Failure`, `Publication`, `Output`, `Policy`, `Budget`, `Capacity`,
@@ -294,9 +296,10 @@ ADRs. Kontrakt resolves, establishes, verifies, and realizes them through compil
 Within the generated Kontrakt Contract surface, the user-supplied implementation extension point is Operation
 realization. External adapters and ordinary application composition remain outside this statement.
 
-The Operation implementation receives only the host values that the declared inbound Contract path has lawfully formed
-for that Operation occurrence. Returning a host value does not establish Fact, State, Publication, Failure, or Output
-authority. The returned material is candidate result material until the applicable Contract authorities judge it.
+The Operation implementation receives only the host values lawfully supplied for that Operation occurrence under the
+applicable entry and supply laws (ADR-0088 Section 6). Returning a host value does not establish Fact, State,
+Publication, Failure, or Output authority. The returned material is candidate result material until the applicable
+Contract authorities judge it.
 
 The IDL declares a closed set of interface operations and their Interaction surfaces. Each applicable 1D role,
 including Input and Output, has a complete selection state at its owning scope, governed by its own selection law.
@@ -344,10 +347,16 @@ The authored interface contract lives in `.kontrakt` source.
 The IDL interface name is also the name of the generated external host interface. The generated type is an artifact of
 that contract source; it is not a second authored interface and does not create separate Contract identity.
 
-The IDL Operation declaration describes the business realization boundary inside the Contract machine. Resolution
-forms its independent nominal Operation, parameter, and result coordinates before Lowering targets them. Their identity
-does not derive from Input or Output selection, host parameter order, or a JVM descriptor. The generated Operation
-interface mirrors the resolved signature for ordinary host-language implementation.
+The IDL Operation declaration defines an action within the Interface. Its resolved identity follows the Interface
+semantic scope, Operation name, ordered resolved parameter types and declared result meaning (ADR-0088 Section 5.1).
+The Operation's named parameter coordinates and declared result are independent of Input or Output selection and
+host representation. The generated Operation interface mirrors the resolved signature for ordinary host-language
+implementation.
+
+A selected Lowering Definition declares its own parameter requirements qualified by exact Fact meanings. The IDL
+Binding identifies the selected Definition and Operation; the applicable judgment qualifies each requirement against
+the actual parameter name and exact Versioned Fact Definition (ADR-0067 Section 11). Lowering does not derive its
+Definition from the Operation signature or change that signature.
 
 For example, the conceptual distinction is:
 
@@ -433,11 +442,12 @@ public final class CalculateService implements CalculateOperation {
 }
 ```
 
-The user does not construct `CalculateCommand` merely to call the business implementation. This example selects Input
-and Lowering. Kontrakt receives the actual `CalculateInput`, applies the applicable inbound judgments, and forms the
-Operation parameter material through the declared Lowering relation. Required material must be established before the
-user Operation runs. When Input is explicitly absent, Kontrakt neither invents an Input Presentation nor infers a
-replacement Lowering source. Any required Basis remains subject to its owning law.
+External application code does not construct `CalculateCommand` merely to invoke the declared action. This example
+selects Input and Lowering. Kontrakt receives the actual `CalculateInput` and applies the applicable inbound judgments.
+Lowering forms a complete candidate for `command:CalculateCommand`. That material must be lawfully established and
+supplied through the qualified parameter correspondence before the user Operation runs. When Input is explicitly
+absent, Kontrakt neither invents an Input Presentation nor infers a replacement Lowering source. Any required Basis
+remains subject to its owning law.
 
 Conceptually:
 
@@ -479,10 +489,10 @@ meaning. The exact machine-assembly, DI capture, and realization-admission proto
 
 An interface is the software-visible contract presentation for interaction.
 
-A method name is only an operation handle. The IDL declares separate Interaction and Operation surfaces; resolution
-forms their semantic subjects independently of optional role bindings. Each applicable role is selected or explicitly
-absent at its owning scope. Selected Contract and movement declarations supply obligations governed by their owning
-laws.
+A method name alone does not identify an Operation (Section 6). The IDL declares separate Interaction and Operation
+surfaces; resolution forms their semantic subjects independently of optional role bindings. Each applicable role is
+selected or explicitly absent at its owning scope. Selected Contract and movement declarations supply obligations
+governed by their owning laws.
 
 The frontend shape is:
 
@@ -530,10 +540,10 @@ from the established Contract material and the applicable backend capabilities.
 for the interface's closed operation set, and their declarations may express machine-wide limits together with explicit
 operation allocations or run-grant profiles.
 
-The source grammar of each one-dimensional Contract is owned by its specific ADR. For example, current Lowering owns an
-explicit source-to-Operation coordinate relation, while Publication owns outward exposure selection and Output owns the
-closed outward result shape. This ADR only owns how those declarations are selected and connected to the interface
-surface.
+The source grammar of each one-dimensional Contract is owned by its specific ADR. For example, Lowering owns the
+explicit mapping to parameter-qualified Fact coordinates, while Publication owns outward exposure selection and Output
+owns the closed outward result shape. This ADR only owns how those declarations are selected and connected to the
+interface surface.
 
 The manifest regions exist for visibility. They have no Contract meaning of their own. They do not create parent
 Contracts, nested structure, processing order, or shared authority. Kontrakt resolves each bound presentation under its
@@ -590,9 +600,10 @@ meaning, and it does not make user-written implementations substitutes for missi
 
 ## 10. Three Pipeline Axes
 
-Every interaction has an ordinary external callable boundary and the selected Contract material that governs that
-boundary. The user Operation is reached only after the applicable inbound authority has established the material that
-may participate in the Core.
+Every Interaction has an ordinary external callable boundary and the selected Contract material that governs that
+boundary. Within the Interface, each Operation is the unit around which the Contract pipeline is composed (ADR-0055;
+ADR-0088 Section 4.2). External invocation does not itself establish entry to the user Operation; the
+applicable inbound laws must first authorize the required material for Core participation.
 
 An operation may populate three axes to different depths.
 
@@ -741,7 +752,7 @@ one-dimensional contracts bound at the scope defined by their own current laws.
 
 ## 12. Illustrative Interface Shape
 
-A small `.kontrakt` interface may begin by declaring the external boundary and the business Operation signature:
+A small `.kontrakt` interface may begin by declaring the external boundary and the Operation signature:
 
 ```text
 interface CalculateContract {
@@ -818,9 +829,10 @@ Invariant selections and the declared subject association under their owning law
 exact Fact kind selected on its row. Its standing applicability follows ADR-0069; an Operation cannot bypass a
 selected law by omitting a slot. Neither role is selected through an operation manifest.
 
-The Lowering relation declares permitted source-to-Operation-coordinate formation under the Lowering Contract. It does
-not ask the user for a `CalculateLowering` implementation. Kontrakt resolves the relation and the backend realizes the
-actual value formation. Physical construction, allocation, copying, parsing, specialization, or elimination remains
+The Lowering relation declares mappings to the factual coordinates of `command:CalculateCommand` under ADR-0067.
+Its Definition fixes the Fact meaning, and the IDL Binding qualifies the target against the selected Operation
+parameter. The user does not implement `CalculateLowering`; Kontrakt resolves the declaration and the backend realizes
+the actual value formation. Physical construction, allocation, copying, parsing, specialization, or elimination remains
 backend realization subject to the Lowering law.
 
 `CalculatePublication` is selected by the Publication slot. Its source declaration and positive selection law are owned
@@ -861,7 +873,7 @@ public interface CalculateOperation {
 }
 ```
 
-Only `CalculateOperation` is implemented by user business code. `CalculateContract` is the external interface that host
+Only `CalculateOperation` is implemented by user Operation code. `CalculateContract` is the external interface that host
 application code calls. Kontrakt backend realization connects them through the established Contract machine.
 
 ---
@@ -921,8 +933,8 @@ Contract machine or grant the external interface a valid implementation.
 ## 15. Consequences
 
 The accepted frontend keeps one authored interface contract while separating two host boundaries that previously looked
-like one method surface. External application code sees the IDL interface itself. User business code implements the
-generated Operation realization surface. Kontrakt owns the machine between them.
+like one method surface. External application code sees the IDL interface itself. User code implements the generated
+Operation realization surface. Kontrakt owns the machine between them.
 
 One-dimensional Contract declarations remain expressions of Contract meaning rather than user implementation SPIs. A
 selected Admission does not require a user validator. A selected Lowering does not require a user mapper. A selected
