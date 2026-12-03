@@ -12,6 +12,15 @@ Accepted
 
 - `../../../../the-most-important-thing/what-contract-is.md`
 - `../../../../todo/verification/kontrakt-verifier-implementation-plan.md`
+- ADR-0088: Operation Declaration, Resolved Semantic Surface, and Realization Boundary
+- ADR-0077: Contract Relation Infrastructure — Relation Information Preparation, Source Candidates, and Coverage
+- ADR-0075: Compiler-Produced Material and Knowledge, Protocol-Mediated Consumption, Validity, Reuse, and Incremental
+  Boundaries
+- ADR-0071: Resolved Contract HIR Semantic Boundary, Deterministic Visibility, Lifecycle, and Reuse
+- ADR-0068: Fact Contract, Explicit Immutable Core Information, Sameness, and Vocabulary
+- ADR-0067: Lowering Contract, Explicit Source-to-Core-Fact Relation, Compiler-Derived Realization, and Core Entry
+  Boundary
+- ADR-0063: Contract Establishment, Identity, Applicability, and Composition
 - ADR-0057: Failure Contract, Explicit Machine Failure, Attribution, and Realization Boundary
 - ADR-0056: Governance Contract, Policy-World Control, and Selection Boundary
 - ADR-0055: Whole Machine, Pipeline Composition, and Contract Concurrency
@@ -31,11 +40,10 @@ Accepted
 ## 1. Context
 
 A machine may know more than it is allowed to say. Establishment within the Contract Core does not confer outward
-authority. An adapter has no authority to decide what may cross either boundary.
+authority. An external adapter cannot decide what may cross either boundary.
 
-The Operation declares its result independently of the Interface Output (ADR-0088). The two need not share a
-representation or an information surface. Publication declares the relation between them and limits outward exposure
-to that relation.
+The Operation declares its result independently of the Interface Output (ADR-0088). Publication connects the two
+without requiring a shared representation or information surface.
 
 ```text
 Interface Input
@@ -48,43 +56,31 @@ Established Operation Result
     -> external adapter / realization
 ```
 
-Lowering and Publication own corresponding formation boundaries. They need not have mirrored processing stages or
-inverse transformations. Publication starts with established information and does not repeat inbound Canonicalization.
-
-`What Contract Is` introduced the distinction between factual meaning and public authority. ADR-0049 separated Fact
-from Publication and Output Presentation. This ADR preserves that distinction while making the outward formation
-relation explicit.
+Lowering and Publication own corresponding formation boundaries, not necessarily inverse transformations.
+Publication starts with established information rather than repeating inbound Canonicalization. This extends the
+separation of factual meaning and public authority introduced in `What Contract Is` and ADR-0049.
 
 ---
 
 ## 2. Problem
 
-Implementation reachability does not grant outward authority. A serializable return value, for example, may contain
-information that the machine is not permitted to expose. Host-language visibility cannot decide that obligation.
-Reachability likewise grants no authority to change established information. The physical representation of a change
-is an implementation choice; a different Contract value must be established under its owning law.
+A serializable return value may contain information that the machine is not permitted to expose. Host-language
+visibility cannot determine outward authority or authorize changes to established information.
 
-A selection-only Publication cannot determine how an independently declared Output is formed. Requiring the Operation
-to return the Output shape would instead couple the action's result to its external presentation. An implicit mapper
-would hide the formation relation in implementation.
-
-Publication must declare that relation without acquiring authority over the source or target definitions. It must not
-re-establish Core truth, invent business meaning or repeat another Contract's judgment.
+Selection alone cannot determine how an independently declared Output is formed. Requiring the Operation to return
+the Output shape would couple its result to external presentation; an implicit mapper would hide the relation in
+implementation. Publication must declare that relation without taking over the source or target authority.
 
 ---
 
 ## 3. Decision Drivers
 
-- **Explicit formation.** The Operation Result and Output remain independent. Publication declares their permitted
-  formation relation (Sections 4.1–4.6).
-- **Outward authority.** Only information designated by that relation may be used for its declared target. Other Core
-  information remains sealed (Sections 4.2–4.4).
-- **Exact semantic dependency.** Publication consumes the source and target meanings supplied by the IDL selection.
-  Its Definition and the actual selection relation remain distinct (Sections 4.6, 4.9 and 4.16).
-- **Contract meaning.** Host declarations provide frontend evidence. Neither reachability nor representation determines
-  Publication authority.
-- **Determinism.** The same established result and applicable Contract meaning must yield the same Publication meaning
-  (Section 4.14).
+- **Explicit formation.** The Operation Result and Output remain independent (Sections 4.1–4.6).
+- **Outward authority.** Only declared formation is permitted; other Core information remains sealed (Sections 4.2–4.4).
+- **Exact semantic dependency.** Definition meaning is distinct from the selection that supplies its context (Section
+  4.16).
+- **Implementation independence.** Host representation supplies no outward authority.
+- **Determinism.** Publication preserves the meaning of each applicable formation (Section 4.14).
 
 ---
 
@@ -120,50 +116,30 @@ without making that material public.
 
 ### 4.3. Explicit Formation Relation and Positive Authorization
 
-The formation relation is static. Each mapping explicitly designates the source information, the Output target and
-how that target is to be formed. The mappings themselves define the permitted outward use; a second whitelist is
-unnecessary.
+The static formation relation explicitly designates the source, its Output target and how that target is formed.
+The mappings constitute the positive authorization; no second whitelist is required.
 
-For example, consider these independently declared information surfaces:
+For example, an Operation Result may contain `orderId`, `amount`, `currency`, `providerCode` and `internalRiskScore`.
+An independently declared Output requires `id`, `total` and `currency`:
 
 ```text
-Operation Result
-    orderId
-    amount
-    currency
-    providerCode
-    internalRiskScore
-
-Output
-    id
-    total
-    currency
-
-Publication relation
-    orderId -> id
-    amount -> total
-    currency -> currency
+orderId -> id
+amount  -> total
+currency -> currency
 ```
 
-The relation permits `orderId` to form `id`, `amount` to form `total` and `currency` to form `currency`. Neither
-`providerCode` nor `internalRiskScore` may be used. The example expresses semantic correspondence, not frontend syntax.
+Only the three designated sources may be used for their respective targets. This example describes semantic
+correspondence, not frontend syntax.
 
-Formation follows the applicable principles of ADR-0067 Sections 9–10. Publication consumes completed type and callable
-meaning under the common Type Subsystem. The same law applies whether the source uses an explicitly declared Fact or
-Contract Infiltration under ADR-0088 Section 5.4. Publication owns no independent conversion semantics. Its authority
-stops at outward formation; it cannot derive new business information or obtain information outside the declared source.
+Formation follows ADR-0067 Sections 9–10 and consumes completed type and callable meaning from the Type Subsystem.
+The same law applies to an explicitly declared Fact and to Contract Infiltration under ADR-0088 Section 5.4.
+Publication owns neither independent conversion semantics nor the formation of new business information.
 
 ### 4.4. Publication Closes the Surface Before Output Presentation
 
-Publication supplies the information required by the applicable Output through the declared relation. It must form
-that information completely for a successful outward formation. Partial formation does not establish a complete
-Publication result.
-
-Output owns the independently declared outward meaning. It consumes the formed target information, not an unrestricted
-source surface from which it may select again. It has no authority to recover sealed Core material or to extend the
-Publication relation.
-
-The formed surface is Contract meaning. It does not require a particular runtime wrapper or generated carrier.
+A successful Publication forms the complete information required by the applicable Output under Section 4.6.1.
+Output consumes that formed surface rather than selecting again from an unrestricted source. It retains its own
+presentation authority but cannot extend the relation or recover sealed Core material.
 
 ### 4.5. Successful Result Publication Is Partial
 
@@ -179,13 +155,9 @@ designation changes, the affected Definition and Binding must be qualified under
 
 ### 4.6. Source and Target Meaning
 
-Publication consumes the declared Operation Result and Output meanings supplied by its IDL selection. A designation
-addresses the whole value or an eligible information coordinate under the corresponding owning law. The Publication
-declaration does not repeat their types or establish an independent source or target schema.
-
-The Definition owns the formation relation between those meanings, including the requirements that determine its
-completeness. Operation and Output retain their respective declaration authorities. Section 4.16 distinguishes the
-meaning required by the Definition from the exact selection preserved by its Binding.
+The IDL selection supplies the declared Operation Result and Output meanings. A designation addresses a whole value
+or eligible coordinate under its owning law; Publication declares no additional source or target schema.
+Section 4.16 defines the resulting Definition meaning independently of its Binding.
 
 #### 4.6.1. Mapping Cardinality and Completeness
 
@@ -203,12 +175,10 @@ ADR-0067 Sections 7–10 govern each mapping.
 
 ### 4.7. Exact Actual Source Attribution
 
-A declaration or an established Definition does not supply actual result information. Publication may use only the
-established result lawfully supplied for its applicable exit under ADR-0088. Equal values or a shared Definition cannot
-substitute for that attribution.
-
-Returning an already established Fact does not require Publication to establish the Fact again. It is the exact
-Operation Result that supplies the source, not the existence of the Fact elsewhere in the Core.
+Publication may consume only the established Result lawfully supplied for its exact applicable exit under ADR-0088.
+An equal value from another application cannot substitute for it. An already established Fact need not be
+established again: the exact Operation Result supplies the source, not the Fact's existence elsewhere in the Core.
+Section 5.10.1 defines the actual supply requirement.
 
 ### 4.8. Explicit Formation and Absence
 
@@ -221,62 +191,37 @@ Publication is needed. Other role selections and obligations remain governed by 
 
 ### 4.9. Publication Scope Comes from Existing Binding
 
-Publication is an independent Definition selected through the existing IDL role (ADR-0046 and ADR-0047). It does not
-declare another Operation or Policy World scope, select an Output, or choose the external recipient. Delivery channel
-and runtime selection also belong elsewhere.
+The existing IDL role selects an independent Publication Definition (ADR-0046 and ADR-0047). It supplies the
+interpretation context under Section 4.16.1. Publication declares no additional Operation or Policy World scope
+and does not select an Output. Delivery routing and runtime selection belong to their respective authorities.
 
-The IDL selection supplies the declared Result and Output meanings needed to interpret the Definition. The Binding
-preserves the exact selection relation within the applicable World. It must qualify the correspondence without changing
-the complete Definition meaning. Different Operations may select the same Publication Definition only under the
-consistency law in Section 4.16 and a lawful Binding for each selection.
-
-Actual application follows the applicable Interaction exit, using the exact source under Section 4.7. Role selection
-and actual supply are distinct. This scope comes from the authored Contract graph rather than runtime inference.
+The Binding qualifies the exact selection in the applicable World under Section 5.9.4. Actual application follows
+the authored Interaction exit and the supply law of Section 4.7, not runtime inference.
 
 ### 4.10. Publication Does Not Own Core Mutation or Re-entry
 
-Publication cannot establish new Core meaning or revise an established Operation Result. It does not redo Admission or
-Invariant judgment. State and Transition meaning also remain with the State-Machine authority. Publication cannot feed
-published material back into another Core judgment. Its outcome does not change an already established Operation
-completion (ADR-0088, Section 7.4).
+Publication forms outward information without establishing new Core meaning or revising the Operation Result. It
+neither repeats another Core judgment nor feeds published material back into one. Its outcome cannot change an
+established Operation completion (ADR-0088 Section 7.4).
 
-Once published material leaves the Contract Machine, it is external material. If it later enters this or another
-Contract Machine, it must gain authority again through the receiving machine's inbound boundary.
+Material that leaves the Contract Machine must gain authority through the receiving machine's inbound boundary
+if it later enters a Contract Machine.
 
 ### 4.11. Diagnostic Meaning Is Separate
 
-Diagnostic Evidence explains machine processing. Its existence does not make it outward Contract material.
-
-The later Diagnostic Evidence / Retention ADR decides how such evidence is retained. Publication remains limited to the
-established Operation Result.
+Diagnostic Evidence has its own observation and retention law. Its availability grants no outward authority (Section
+4.2).
 
 ### 4.12. External Adapters Are Outside Publication Authority
 
-Publication and Output Presentation complete Kontrakt's outward Contract work before an external adapter takes physical
-control of delivery.
-
-```text
-Contract Machine
-    -> established Operation Result
-    -> Publication
-    -> formed Output information
-    -> Output Presentation
-
-external implementation
-    -> adapter
-    -> outside system
-```
-
-An unsuccessful delivery after that handoff does not revise an established Publication outcome. If another Contract
-Machine must govern that external work, it needs its own explicit boundary.
+External delivery follows Publication and Output Presentation (Section 6.4). Delivery failure cannot revise an
+established Publication outcome. A Contract Machine governing that external work requires its own explicit boundary.
 
 ### 4.13. Inbound and Outbound Authority Remain Separate
 
-External representation has no inward Contract authority merely because it arrives. Core material has no outward
-Contract authority merely because it can be emitted.
-
-Inbound contracts govern how outside material gains Core authority. Publication governs the permitted outward formation
-from the established Operation Result. These boundaries do not require mirrored stages or reverse transformations.
+Inbound and outbound authority are independent. Inbound processing establishes authority for external material;
+Publication governs outward formation from the established Operation Result. Neither boundary requires a mirrored
+stage or reverse transformation.
 
 ### 4.14. Publication Is Deterministic
 
@@ -292,15 +237,14 @@ are invalid at definition time.
 
 #### 4.15.1. Actual Contractual Obligation
 
-An entered Publication application must form the complete information required by the selected Output from the
-established Operation Result according to its declared formation relation. Successful formation establishes outward
-authority for the formed information within that relation.
+An entered Publication application must satisfy the complete formation relation of Sections 4.1–4.6.1 for its
+actual Result. Outward authority is established only by the successful whole outcome of Section 4.15.4.
 
 #### 4.15.2. Required Meaning and Application Scope
 
-Publication requires the established result of the exact Operation application for which its outward formation is
-declared (Section 4.7). One Publication Occurrence covers the complete formation relation; individual mappings do not
-establish independent Publication Occurrences.
+One Publication Occurrence covers the entire formation relation for the exact Operation application of Section 4.7.
+Individual mappings do not establish independent Occurrences. Section 5.10 defines the required Basis and application
+identity.
 
 #### 4.15.3. Judgment Criterion and Scope
 
@@ -323,7 +267,8 @@ exception alone. Judgment entry and the distinction between non-entry, unavailab
 results follow ADR-0063 Sections 4.7.2 and 11.6.
 
 `Published` does not establish external delivery, the Output's own judgment or completion of the Interaction. The
-established outcome retains its attribution and remains immutable under Section 4.14.
+established outcome retains its attribution and remains immutable under Section 4.14. Section 5.10.3 defines the
+complete Established Publication Occurrence Material.
 
 ### 4.16. Definition Meaning and Completeness
 
@@ -348,35 +293,32 @@ Section 4.6.1. Publication does not redeclare the Output's requirements or acqui
 Defines the correspondence between designated sources and targets, distinguishing whole values from individual
 coordinates. It preserves every declared mapping and its multiplicity under Section 4.6.1. Each mapping specifies direct
 formation without semantic conversion or formation through a resolved callable. The latter preserves the explicit
-placement of the source as receiver or argument and the meaning and order of its static arguments. Completed formation
-meaning, applicability, partiality and refusal follow the owning laws of ADR-0067 and the Type Subsystem. The relation
-includes the formation judgment criterion and scope of Section 4.15.
+placement of the source as receiver or argument and the meaning and order of its static arguments. The applicable
+Formation Meaning follows ADR-0067 and the Type Subsystem, including any partiality and refusal law.
+Section 4.15 defines the judgment criterion and scope.
 
 **Application Requirement Law**
 
-Defines the reusable law governing the required result meaning and semantic application scope in Section 4.15.2.
-The actual Basis Binding, Operation Occurrence and result values belong to the application rather than the Definition.
+Defines the reusable `operationResult` requirement and its application scope under Sections 4.15.2 and 5.10.1.
+Its actual Basis Binding and supplied Result belong to the application rather than the Definition.
 
-Each determinant preserves the exact separately owned meanings that determine it, including required Authority,
-Definition and Version relations. Any refinement, bounds, Law or Basis that determines formation meaning belongs to
-the corresponding determinant. Information used only to interpret, verify or realize the Definition is not thereby a
-semantic determinant. Required Basis and evidence for a lawful judgment remain distinct from Definition meaning and
-follow their owning laws.
+Each determinant retains the exact separately owned meaning that determines it. This includes a required Authority,
+Definition or Version relation and any meaning-determining refinement, bounds or Contract Law. A Basis relation
+belongs to the determinant only where it determines that meaning; judgment prerequisites and interpretation evidence
+alone are not determinants.
 
 #### 4.16.1. IDL Context and Binding
 
 The declared IDL selection supplies the source and target meanings needed to interpret the Publication Definition.
-These contextual determinants must be complete before its Candidate becomes Visible HIR under ADR-0071 Section 4.14.
-The specific selection remains a separate Binding relation. Interpretation may use the declared selection without
-requiring a complete Binding Candidate or whole Composition Establishment as its prerequisite. Establishment cannot
-reconstruct missing determinants from the Binding, source syntax or backend behavior.
+The determinants must be complete before the Candidate becomes Visible HIR (ADR-0071 Section 4.14). Interpretation
+may use the declared selection before its Binding Candidate is complete (ADR-0071 Section 4.16), without requiring
+whole Composition Establishment. The selection remains a separate Binding relation. Establishment cannot reconstruct
+missing determinants from it, source syntax or backend behavior.
 
 Several selections may use the same Publication Definition when their contexts determine the same complete meaning.
-They must designate the same exact Output Definition; equal information requirements under different Output
-identities do not suffice. Every selection of one Authority and Version must satisfy this consistency law. Discovery
-order or a default context
-cannot determine the meaning, and conflicting contexts cannot be merged or specialized into different Definitions
-with the same Identity. Distinct meanings require explicitly distinct Authorities or Versions.
+In particular, they must designate the same exact Output Definition. Every selection of one Authority and Version
+must satisfy this consistency law. Neither discovery order nor a default context may determine the Definition.
+Conflicting meanings require distinct Authorities or Versions rather than merging or implicit specialization.
 
 An unselected declaration may remain source material. Without the required role and contextual meaning it cannot
 become a complete Definition Candidate or Established Definition. ADR-0071 Sections 4.12–4.14 and the common frontend
@@ -395,8 +337,8 @@ even when it violates Section 4.6.1; removing an illegal duplicate before judgme
 
 Definition Meaning Equality is distinct from exact Definition Identity. Equality of a particular legal observation
 does not establish equality of the whole Definition, current validity or reuse eligibility. ADR-0063 Section 11 and
-ADR-0075 govern these distinctions. Section 5.8.4 defines the Candidate observations; the Established semantic
-protocol remains open (Section 8).
+ADR-0075 govern these distinctions. Section 5.8.4 defines the Candidate observations; Section 5.11 defines the
+Established Semantic Protocol.
 
 ### 4.17. Definition Identity and Version
 
@@ -420,13 +362,11 @@ new application or permit an old Binding to be reused without current qualificat
 
 ### 5.1. Frontend Discipline
 
-V1 Publication is declared in a separate declaration-only DSL and selected through the interface IDL's `publication`
-slot. The declaration contains the explicit formation relation, not a host carrier or a user mapper. Host type and
-callable references supply interpretation evidence; their physical representation grants no authority.
+V1 uses a separate declaration-only DSL selected by the IDL `publication` slot. It declares formation rather than
+a host carrier or user mapper.
 
-Publication declares its own Version under Section 4.17. The examples below omit the Version declaration only to
-illustrate formation syntax. The common DSL spelling of Version authoring remains with the frontend; no implicit
-Version is supplied.
+Publication declares its own Version under Section 4.17. Examples omit Version only to illustrate syntax; no
+implicit Version is supplied. Its spelling follows the common frontend law.
 
 ### 5.2. V1 Publication Source Grammar
 
@@ -454,10 +394,9 @@ publication ReferencePublication {
 }
 ```
 
-Each callable application must designate its one source exactly once, as receiver or argument. Other arguments are
-literals or statically resolved constants with complete meanings. The method is one qualified callable application;
-nested calls, additional runtime sources, computed arguments, open dispatch and user callbacks are excluded. Imports
-do not weaken the requirement for exact resolution. No implicit argument insertion or default value is permitted.
+Callable formation follows ADR-0067 Sections 7–10. The application designates its one source exactly once as receiver
+or argument. Remaining arguments are literals or statically resolved constants with complete meanings. The callable
+must be exactly qualified; imports do not relax that law. No implicit argument or default is supplied.
 
 Where the applicable declared meanings admit whole-value formation, the same grammar applies:
 
@@ -491,9 +430,8 @@ operation deposit(command: DepositCommand): DepositRecorded {
 }
 ```
 
-The Publication declaration does not repeat the Operation, Output or Policy World. The selected meanings determine the
-complete interpretation under Sections 4.9 and 4.16; the exact selection is qualified by its Binding. The exact textual
-syntax for Policy World composition remains owned by the Policy and Governance frontend work.
+The declaration does not repeat the Operation, Output or Policy World. Interpretation follows Section 4.16.1;
+Binding follows Section 5.9.4. Policy World composition syntax remains with its owning frontend.
 
 ### 5.4. Positive Authorization in Source
 
@@ -514,14 +452,9 @@ completely so the owning Judgment can determine coverage.
 
 ### 5.7. Completed Semantic Interpretation
 
-The completed interpretation preserves all Definition determinants in Section 4.16. Resolution uses the selected
-Result and Output meanings and the completed callable interpretation where applicable. Every mapping and its declared
-multiplicity must remain observable; resolution cannot remove duplicates or supply missing relations to make a
-Candidate legal. Complete interpretation is distinct from the Publication-owned legality judgment.
-
-Unresolved meaning cannot enter Visible HIR under ADR-0071. Section 5.8 defines Resolved Publication HIR.
-Definition Establishment and Binding follow Section 5.9. The backend may encode established meaning in any
-deterministic representation.
+Completed interpretation preserves the determinants of Section 4.16, including every declared Mapping occurrence.
+Resolution must not repair an unlawful relation. Candidate completeness and its handoff follow Section 5.8;
+Definition legality follows Section 5.9.
 
 ### 5.8. Resolved Publication HIR
 
@@ -559,34 +492,23 @@ Reference. Provenance can distinguish repeated declarations under ADR-0071 Secti
 
 #### 5.8.2. Complete Definition Candidate Meaning
 
-The Candidate preserves the four determinants of Section 4.16 as resolved Publication meaning. An external meaning
-that determines the Definition remains available through the exact reference and legal observation of its producer.
+The Candidate exposes all four determinants of Section 4.16 in resolved form. Separately owned meaning is
+available through the exact reference and legal observation of its producer.
 
 **Source Meaning**
 
-A whole-value designation retains the complete declared Result Meaning. A coordinate designation retains the nominal
-coordinate and the meaning required for its lawful observation. The exact separately owned meaning of the designated
-information must survive resolution. Information used to find that designation is not itself part of the Source Meaning
-unless it determines formation. In particular, the identity of the selecting Operation does not become a determinant
-merely because that Operation supplies the interpretation context.
+Preserves each required Result designation and its resolved meaning. The identity of the selecting Operation is
+not itself a determinant merely because it supplies context.
 
 **Target Meaning**
 
-The Candidate retains the exact selected Output Candidate relation and its complete required information surface
-under Section 4.16. The Output-owned reference must identify the designated Authority and resolved Version candidate.
-Each eligible target retains its resolved meaning. The surface is independent of the declared mappings, so an unmapped
-required coordinate remains observable even when no part of the Formation Relation refers to it.
+Preserves the exact selected Output Candidate relation, including its Authority and resolved Version. The complete
+required information surface remains observable independently of the mappings, including any unmapped coordinate.
 
 **Formation Relation**
 
-Each resolved Mapping retains its source and target designations under Section 4.16. Whole-value formation remains
-distinguishable from coordinate formation. Direct formation is a complete declared meaning in its own right. Where a
-callable is declared, the Mapping retains its completed Formation Meaning under Section 4.16. The source
-placement and the ordered meaning of static arguments must be observable. The applicable formation judgment law of
-Section 4.15 is part of the relation.
-
-Every declared Mapping occurrence survives interpretation. For example, the following three declarations have the
-same source and target designations but two distinct Formation Meanings:
+Preserves the complete meaning of each declared Mapping under Section 4.16, including its multiplicity. For example,
+three completely interpreted declarations may designate the same source and target with two distinct formations:
 
 ```text
 transactionId -> referenceText : Long.toString(transactionId, 10)
@@ -594,39 +516,28 @@ transactionId -> referenceText : Long.toString(transactionId, 10)
 transactionId -> referenceText : Long.toString(transactionId, 16)
 ```
 
-Assuming complete qualified callable interpretation, the first Formation Meaning occurs twice and the second occurs
-once. Neither is discarded nor given precedence. The complete relation retains all three occurrences for the
-Definition Judgment applying Section 4.6.1. Missing target formation and mixed whole-value and coordinate formation are
-likewise preserved as declared. Physical sharing of identical meanings is permitted when their multiplicity remains
-observable. Mapping order is governed by Section 4.16.2.
+The first meaning occurs twice and the second once. Neither is discarded nor given precedence. Missing target
+formation and mixed whole-value and coordinate formation likewise remain as declared for the Definition Judgment.
+Physical sharing is permitted if multiplicity remains observable. Section 4.16.2 governs order.
 
 **Application Requirement Law**
 
-The Candidate exposes the reusable result requirement and application scope of Section 4.15.2. The law applies to the
-complete declared Formation Relation. It contains no actual Operation Occurrence or selected result value. The
-Occurrence-time Required Basis specification remains open (Section 8).
+Preserves the reusable requirement of Section 5.10.1 for the entire relation, not an actual Basis Binding or Result.
 
 #### 5.8.3. Publication IDL Binding Candidate
 
-A Publication Binding Candidate identifies the selection made by an exact `OperationDefinitionCandidateRef` and the
-`PublicationDefinitionCandidateRef` it designates. No independent Binding qualifier is required. The surrounding IDL
-context remains available under its own selection law. In particular, the Output selection is not another component of
-the Publication Binding; it supplies the Target Meaning under Section 4.16.1.
+A Binding Candidate identifies the exact `OperationDefinitionCandidateRef` and the selected
+`PublicationDefinitionCandidateRef`. No additional qualifier is required. The Output selection supplies Target
+Meaning under Section 4.16.1 rather than another Binding component.
 
-The declared IDL selection may supply interpretation context before the Binding Candidate is complete, as provided by
-ADR-0071 Section 4.16. The resulting Definition must already expose its contextual determinants before Establishment.
+Consistency under Section 4.16.1 applies to the complete current set of relevant selecting contexts. Agreement among
+previously observed contexts is insufficient if the set has changed or is not known to be complete. A new selection
+must contribute its meaning even if the earlier Definition content is unchanged. Coverage follows ADR-0077
+Section 7.3 and ADR-0071 Section 15.
 
-For a given Publication Authority and Version, the consistency law of Section 4.16.1 applies to the complete set of
-relevant selecting contexts in the current semantic scope. Agreement among previously observed contexts is insufficient
-if that set has changed or is not known to be complete. A newly added selection must contribute its required meaning to
-the consistency check even if the earlier Definition content has not changed. The coverage of the relevant selection
-scope follows ADR-0077 Section 7.3 and the dependency observation law of ADR-0071 Section 15.
-
-Conflicting contextual meanings cannot be exposed through one exact Definition Candidate Reference. Nor may they be
-published as independent Definitions at that same Authority and Version. A conflict in Definition formation differs
-from a complete Definition whose declared Mapping relation violates Section 4.6.1. The former lacks a unique resolved
-Definition target; the latter has a complete meaning available for judgment. An unselected declaration remains subject
-to Section 4.16.1.
+Conflicting contextual determinants cannot form one exact Definition Candidate or several Definitions at the same
+Authority and Version. Unlike an unlawful but completely interpreted Mapping relation, such a conflict lacks a
+unique resolved target. Section 4.16.1 also governs unselected declarations.
 
 #### 5.8.4. Resolved Publication HIR Candidate Protocol
 
@@ -652,9 +563,8 @@ Publication IDL Binding Candidate Projection
     exact selected PublicationDefinitionCandidateRef
 ```
 
-The Publication role is represented by the typed observation and reference domain. No duplicate role coordinate or
-independent selecting-context component is required. Equality preserves the entire selection observation. It does not
-compare the selected Definition's full Formation Relation or establish the compatibility of the selected Output.
+The typed reference domain expresses the role; Section 5.8.3 defines the complete relation. Equality covers that
+relation, not the selected Definition's Formation Meaning or Output compatibility.
 
 **Publication Mapping Surface Projection**
 
@@ -673,9 +583,8 @@ exact PublicationDefinitionCandidateRef
     -> complete declared Mapping meanings for that target
 ```
 
-A designation distinguishes a whole-value target from an eligible Output-owned coordinate. Each observed Mapping
-exposes its complete meaning under Section 5.8.2, including any separately owned meaning that determines formation.
-The observation preserves multiplicity even when several occurrences have equal Formation Meaning.
+The observation distinguishes whole-value targets from coordinates and preserves all Mapping Meanings under Section
+5.8.2, including equal occurrences.
 
 An eligible target may have zero, one or several declared mappings before judgment. Zero is a complete observation of
 non-formation for that target only when the designation resolves exactly and its entire Mapping observation is
@@ -708,10 +617,9 @@ It does not compare the complete Formation Meaning of each occurrence. Equality 
 observation covers the exact target and all of its declared Mapping Meanings with their multiplicity. Both comparisons
 preserve the applicable subject and reference correspondence under ADR-0071 Section 9.
 
-A change to a callable's static argument may leave the Mapping Surface content unchanged while changing the selected
-Mapping Meaning. Adding a required Output coordinate can change complete Target Meaning without adding a mapping.
-Unchanged Mapping observations cannot certify complete coverage in that case. Reuse of any narrow observation remains
-subject to current dependency validity under ADR-0071 Sections 15–17.
+Changing a static argument may leave Mapping Surface content unchanged while changing a selected Mapping Meaning.
+Adding a required Output coordinate may change Target Meaning without changing either Mapping observation. Coverage
+cannot be inferred from unchanged mappings. Reuse follows ADR-0071 Sections 15–17.
 
 **Publication Selection Projection**
 
@@ -732,63 +640,44 @@ Publication Selection Projection
 ```
 
 Equality covers the exact selecting subject and the complete selection state. A selected state includes the exact
-Binding Reference. Explicit Absence observes non-selection without creating a Binding Candidate. Missing or unresolved
-selection, competing selections and unavailable
-observation cannot establish that state. The absence observation does not establish that Publication may
+Binding Reference. Explicit Absence observes non-selection without creating a Binding Candidate. It cannot be inferred
+from missing or
+unresolved selection, competing selections or unavailable observation. The absence observation does not establish that
+Publication may
 lawfully be omitted from the Interaction.
 
 #### 5.8.5. HIR Seal and Establishment Handoff
 
-HIR Seal follows ADR-0071 Section 4.8. For Publication, completeness requires the entire Definition meaning of Section
-5.8.2 and contextual consistency under Section 5.8.3. A Binding Candidate must identify a referenceable Definition
-through its complete selection relation. The observations in Section 5.8.4 must agree within the applicable coherent
-HIR scope.
+HIR Seal follows ADR-0071 Section 4.8. Publication requires the complete determinants of Section 5.8.2 and contextual
+consistency under Section 5.8.3. Each Binding must designate a referenceable Definition; observations must agree
+within the coherent HIR scope.
 
-The complete Target Meaning and the declared Formation Relation must remain distinguishable through Seal. A resolved
-missing mapping, repeated target or mixed whole-value and coordinate formation is subject to the Publication Definition
-Judgment, not repaired by HIR construction. The same distinction applies when the completed formation meaning violates
-Publication law. Unresolved required Source or Target Meaning, or incomplete callable interpretation, cannot supply a
-complete Candidate. Explicit Absence of the declared Result or required Output selection cannot be replaced with
-a fictitious empty surface. Conflicting contextual determinants remain subject to Section 5.8.3.
+Complete but unlawful Mapping relations remain subject to the Definition Judgment. Incomplete Source or Target
+Meaning and incomplete callable interpretation cannot supply a complete Candidate. Explicit Absence of the declared
+Result or of the required Output selection supplies no corresponding determinant. Such absence is not an unresolved
+selection and cannot be replaced with a fictitious empty surface. Section 5.8.3 governs contextual conflicts.
 
-Early static verification may perform the Publication-owned Definition Judgment when its lawful entry requirements
-are satisfied. It need not repeat an already lawfully performed check or execute a separate physical pass. The
-ownership of a failure remains with the entered judgment; an earlier resolution failure does not create a Publication
-Definition Refusal for a judgment that never entered.
+Early static verification may perform the Definition Judgment once its lawful entry requirements are met. An already
+lawfully performed check need not be repeated. A prior failure in interpretation does not establish a Definition
+Refusal for a judgment that never entered.
 
-Establishment consumes the complete current Candidate through this Protocol under ADR-0071 Section 7. Its separately
-owned authoritative prerequisites follow Section 5.9.2. A successful Seal
-or an equal Mapping observation cannot satisfy an authoritative Required Basis or establish the selected Definition.
-Post-Establishment consumption follows ADR-0071 Section 8.9.3.
-
-A failure in an unrelated Publication does not invalidate a complete Candidate when their determinant closures remain
-independent and observation is coherent (ADR-0071 Section 6). This isolation cannot conceal a conflict between
-contexts selecting the same Definition. The common conformance law of ADR-0071 Section 19.1 applies to the observations
-defined here.
+Handoff follows ADR-0071 Sections 7 and 8.9.3. Seal does not satisfy the authoritative prerequisites of Section
+5.9.2. Independent Candidate isolation follows ADR-0071 Section 6; it cannot conceal a conflict among contexts
+selecting the same Definition.
 
 ### 5.9. Publication Definition Establishment and Binding
 
 #### 5.9.1. Definition Judgment and Result
 
-Publication Definition Judgment applies Sections 4.3–4.9 and 4.16 to one complete Candidate. It judges whether the
-entire relation lawfully forms the required Output information from the designated Result meaning. Each mapping must
-satisfy the applicable source and target designation laws and the declared formation law. The completed relation must
-satisfy Section 4.6.1, including its whole-value formation restriction. The reusable application requirement must
-preserve the source and scope of Section 4.15.2.
+Publication Definition Judgment determines whether a complete Candidate satisfies Sections 4.3–4.9 and 4.16.
+It judges the declared use of completed type and callable meaning. A lawful partial formation may still fail for an
+actual value; neither proof of universal success nor a conforming Operation Realization is required for Definition
+Establishment.
 
-Judgment consumes completed type and callable interpretation. Publication judges the admissibility of their use in
-formation rather than repeating the interpretation or the source authority's judgment. A lawful partial formation
-may fail for an actual value under Section 4.15; Definition Establishment does not require proof of success for every
-possible Result or the existence of a conforming Operation Realization.
-
-Legal entry follows Section 5.8.5 and requires the exact Version Binding under ADR-0053 and ADR-0063 Section 6.3.
-The applicable Definition-time Basis is specified in Section 5.9.2. A violation decidable from the complete
-Candidate needs no external Established Definition that is unnecessary to that judgment. For example, a repeated
-target is unlawful irrespective of whether its source Fact or target Output Definition can be established. Failed
-prerequisites must not conceal a violation already decidable on a lawful independent judgment path. This distinction
-requires no separate physical judgment order.
-
-Publication owns the following Definition results:
+Legal entry follows Section 5.8.5 and the Version Binding law of ADR-0053 and ADR-0063 Section 6.3. Required Basis
+follows Section 5.9.2. A violation decidable independently of an external Established Definition does not require
+that Definition as a prerequisite. For example, a repeated target is unlawful even if its source Fact or target
+Output cannot be established. This requires no separate physical judgment order.
 
 ```text
 complete resolved Candidate
@@ -800,14 +689,10 @@ complete resolved Candidate
     -> Publication Definition Refusal
 ```
 
-Successful Establishment requires all applicable prerequisites, including Complete Basis. The entire Definition is
-the minimum successful establishment unit. Independent checks may contribute to that result; no individual mapping
-acquires separate authority. The judgment cannot repair the declaration to obtain a successful result.
-
-A Definition Refusal concerns the declared law, not an actual `Refused` outcome under Section 4.15.4. A failed
-prerequisite prevents entry to the dependent judgment and retains its own attribution. Where compiler failure makes
-the result indeterminate, neither Definition success nor refusal is established by that failure (ADR-0063 Section
-4.7.2).
+Successful Establishment requires all applicable prerequisites and establishes the whole Definition. No individual
+mapping acquires separate authority. A Definition Refusal concerns the declared law rather than an actual `Refused`
+outcome. Failed prerequisites must not conceal a violation already decidable on a lawful independent path. Non-entry and
+indeterminate judgment results follow ADR-0063 Section 4.7.2.
 
 #### 5.9.2. Definition-Time Required Basis
 
@@ -848,11 +733,9 @@ permitted absence
     no
 ```
 
-For example, `accountId` and `amountMinor` may designate two coordinates of the same exact `DepositRecorded` Fact
-Definition. Both source relations remain distinct, but they require only one Established Definition as Basis. A
-whole Fact value likewise requires its exact Definition. A general resolved value creates no synthetic Fact
-requirement; where no Fact Definition is directly required, the Fact-related requirement is `NOT-APPLICABLE`.
-A Composite's own constituent requirements remain with ADR-0068 Section 19.8.
+Several coordinates of the same Fact require only one Established Definition as Basis; their source relations
+remain distinct. A directly designated whole Fact likewise requires its exact Definition. General values create no
+synthetic Fact requirement. Constituent requirements remain with ADR-0068 Section 19.8.
 
 A separately owned Contract Law contributes another Definition-time requirement only where its owning law requires
 prior authoritative Establishment for Publication. Compiler interpretation dependencies alone do not create Required
@@ -862,11 +745,9 @@ The selecting Operation supplies the context for Source Meaning under Section 4.
 Definition is not a Publication Definition-time requirement merely because it supplies that context. The exact
 Operation Definition is required for Binding under Section 5.9.4. Actual Result supply belongs to Section 4.15.2.
 
-Basis Resolution, Basis Binding and Complete Basis follow ADR-0063 Section 8. The dependent judgment requires one
-applicable Established Definition for each instantiated requirement. An equal surface from another Authority or
-Version cannot satisfy it. An incomplete prerequisite prevents dependent entry; Section 5.9.1 governs violations
-that can be decided without that prerequisite. Publication introduces no separate Definition Applicability or
-arbitration judgment.
+Basis Resolution, Binding and Complete Basis follow ADR-0063 Section 8. Each requirement needs its exact applicable
+Definition, not an equal surface from another Authority or Version. Section 5.9.1 governs independent violations.
+Publication introduces no separate Definition Applicability or arbitration judgment.
 
 The required Output Definition must be independently established. Its own Definition Establishment cannot require the
 Publication Definition that depends on it. The later consumption of formed information belongs to Output's actual
@@ -874,38 +755,29 @@ application law. ADR-0059 must preserve this distinction (Section 8).
 
 #### 5.9.3. Established Publication Definition Material
 
-Successful Definition Establishment produces one complete Established Publication Definition under ADR-0063 Section
-4.3.1, with two components:
+Successful Definition Establishment produces one Established Publication Definition under ADR-0063 Section 4.3.1.
 
 **Identity**
 
 The exact `EstablishedPublicationDefinitionRef` identifies the Definition under its Owning Publication Authority
-Binding and Version Binding.
+Binding and Version Binding. Section 4.17 requires no additional Definition coordinate. Authority and Version need
+not be duplicated outside the reference.
 
 **Meaning**
 
-Preserves the four complete determinants of Section 4.16 and the direct established relations that determine their
-meaning. Target Meaning designates the exact Established Output Definition required by Section 5.9.2. Source Meaning
-retains each direct established Fact relation where required, including the exact Fact-owned coordinate meaning.
-Separately established Contract Laws that determine formation remain directly referenced under their owning laws.
-Sharing a Basis source does not collapse distinct declaring relations.
+Preserves the four determinants of Section 4.16, including their determining established relations. Target Meaning
+designates the exact Established Output Definition of Section 5.9.2. Source Meaning retains any direct established
+Fact relation, including its exact coordinate meaning. Separately established Contract Laws that determine formation
+remain referenced under their owning laws.
 
-These relations are part of the corresponding determinant, not an additional Definition component. They do not
-require duplication of the Basis Binding. Their meanings may be observed through exact semantic references.
-Definition Establishment preserves the resolved relation rather than introducing a different formation meaning.
+These relations belong to their respective determinants rather than a separate component or duplicate Basis Binding.
+Establishment preserves the resolved relation; sharing a Basis source does not collapse distinct declaring relations.
+The actual Basis and IDL selections remain separately owned. Inverse relations to selecting Operations need not be
+retained by the Definition.
 
-The Application Requirement Law describes the later application; it does not supply its actual Basis. Selections
-remain separately owned and the Definition need not retain inverse relations to the Operations that select it.
-
-**Established Reference Domain**
-
-Publication owns `EstablishedPublicationDefinitionRef` for its Definition. Section 4.17 requires no additional
-Authority-Local Definition Coordinate. The common identity law of ADR-0063 Section 6 applies; Authority and Version
-need not be duplicated outside the Definition reference. No independent Mapping Reference is introduced.
-
-The authoritative reference becomes observable through successful whole Definition Establishment, not by retyping
-`PublicationDefinitionCandidateRef`. The Established meaning must be interpretable without the originating HIR or
-source. Retention of that backing remains an implementation choice under ADR-0063 Section 11.
+The authoritative reference is established by the whole judgment, not by retyping `PublicationDefinitionCandidateRef`.
+The complete meaning must remain interpretable without originating HIR or source under ADR-0063 Section 11.
+No independent Mapping Reference is introduced.
 
 #### 5.9.4. IDL Binding Establishment
 
@@ -933,10 +805,8 @@ Established Publication selection
     exact selected EstablishedPublicationDefinitionRef
 ```
 
-The role remains structurally expressed as in Section 5.8.3. This ADR introduces no separate Publication Binding
-Material family or Publication-owned Binding authority. An independent Established Binding Reference is not
-required by the Publication law at this boundary; the exact selection remains identifiable under the common IDL
-law.
+The role remains structurally expressed under Section 5.8.3. The common IDL law identifies this relation without
+requiring a separate Established Binding Reference. Publication introduces no independent Binding Material or Authority.
 
 Failure of the correspondence concerns the selection rather than the already Established Publication Definition.
 Missing authoritative prerequisites prevent dependent entry. ADR-0077 Section 14.1 governs relation preparation
@@ -947,23 +817,256 @@ separate under Section 4.15.2.
 
 #### 5.9.5. Established Definition Observation and World Placement
 
-The Established Semantic Protocol must expose the complete Definition under its exact reference without relying on
-its originating Candidate. Binding requires the Source and Target correspondences of Section 5.9.4. Realization
-formation requires the established Formation Relation, while actual application requires its reusable Application
-Requirement Law. Direct established relations remain observable under ADR-0063 Section 11.4. The detailed
-Established Semantic Protocol is deferred (Section 8).
+The Established Semantic Protocol (Section 5.11) exposes the complete Definition independently of originating HIR.
+Successful Establishment guarantees the cardinality and coverage of Section 4.6.1; an Established Mapping observation
+need not represent unlawful multiplicities. Consumers may use those established properties without repeating the
+Definition Judgment. They do not establish actual formation success.
 
-Successful Definition Establishment guarantees the declared target coverage and cardinality of Section 4.6.1.
-Consequently an observation of the Established relation need not represent the unlawful multiplicities possible in
-the HIR Candidate. Where the Definition uses coordinate formation, every required target has exactly one lawful
-mapping. A consumer may use that established property rather than repeat the Definition Judgment. This does not
-establish successful formation for an actual Result.
+The Canonical Contract World exposes complete Established Publication Definitions under ADR-0063 Section 10, including
+the direct relations required by the consumer. Visibility of the Definition alone establishes neither complete
+selection nor Composition. Actual Occurrences remain outside the default Definition World.
 
-The Canonical Contract World exposes complete Established Publication Definitions under ADR-0063 Section 10. Its
-consumer-specific closure includes the required direct Established Definition relations of Section 5.9.3. Visibility
-of an independent Publication Definition proves neither a complete Selection surface nor successful Composition.
-Actual Publication Occurrences remain outside the default Definition World. Current validity and the distinction
-between Establishment, World visibility and durable Version history follow ADR-0063 Sections 6.9 and 10.6–10.8.
+### 5.10. Publication Occurrence Establishment
+
+#### 5.10.1. Occurrence Basis and Applicability
+
+The Application Requirement Law of Section 4.16 instantiates one Required Basis for each Publication application:
+
+```text
+requirement coordinate
+    operationResult
+
+required meaning
+    one Established Operation Occurrence whose whole completion is Successful
+    and whose present established result is lawfully supplied for the exact Publication application
+
+cardinality
+    exactly one
+
+permitted absence
+    no
+```
+
+The applicable outward Composition determines the exact supplying Operation Occurrence. Basis Binding connects
+`operationResult` to that Occurrence. The required completion and present result are observed under ADR-0088
+Section 9.4. A different Occurrence cannot supply the Basis merely because its result is equal. Every Mapping in
+Section 4.15.2 consumes its designated source from this same result.
+
+A successful Operation with declared result `none` cannot satisfy this requirement. A present result whose value
+lawfully expresses absence remains a present result under its owning value law. Where Publication is explicitly
+absent and the Composition permits that absence, no Publication requirement is instantiated.
+
+The qualified Operation-local selection of Section 5.9.4 and applicable Composition are prerequisites to the
+application. The Fact and Output Definition relations already established under Section 5.9 do not create further
+Occurrence-time requirements. Section 4.7 governs consumption of an established Fact result.
+
+Under ADR-0063 Sections 7–8, the lawful Binding of the exact supplying Occurrence is Applicable without additional
+Publication-owned context. Complete Basis requires exactly one such Applicable Basis. An incomplete or ambiguous
+supply prevents entry, not a Publication Refusal. No Publication-owned arbitration is introduced.
+
+#### 5.10.2. Exact Publication Occurrence
+
+`EstablishedPublicationOccurrenceRef` identifies one semantic application of the exact Established Publication
+Definition. The application is distinguished by its qualified Operation-local selection and the actual outward
+Composition relation supplying the exact Operation Occurrence. An application relation already determined by these
+relations requires no additional identity coordinate.
+
+Section 4.15.2 fixes the unit of application. One exact outward application establishes at most one Publication
+Occurrence result. Re-evaluation or reuse of formation computations does not create another application. A distinct
+application requires a distinct lawful semantic application relation; equal results do not merge such applications.
+
+The Occurrence begins at lawful entry; preparation and non-entry create no Occurrence. The application must be
+distinguishable for attribution before completion. Its exact applied Definition and supply relation remain fixed
+throughout the application, including their applicable World and Version. Later World selection cannot substitute
+a different Definition or Basis within that application.
+
+The Established Occurrence Reference becomes observable only when the whole judgment result has been reliably
+established. No independent active Occurrence Material is required. Publication introduces neither a Mapping Occurrence
+Reference
+nor a separate result or refusal Reference.
+
+#### 5.10.3. Established Publication Occurrence Material
+
+Publication establishes its own Occurrence Material under ADR-0063 Sections 4.4.1 and 7.6.
+
+**Identity**
+
+The exact `EstablishedPublicationOccurrenceRef` identifies the application defined in Section 5.10.2.
+
+**Meaning**
+
+Preserves the exact applied `EstablishedPublicationDefinitionRef` and the semantic application attribution of
+Section 5.10.2. The complete determining semantic basis retains the actual `operationResult` Binding and its
+exact Established Operation Occurrence. A relation already determined by this attribution need not be expressed
+again. The meaning also includes the whole established outcome defined in Section 4.15.4.
+
+For `Published`, the outcome includes the complete outward-authorized target information. Each target retains
+its exact correspondence under the applied Definition, including the whole-value designation where applicable.
+Equal formed values do not collapse distinct target designations. No separate authorization result or per-Mapping
+success Material is required.
+
+For example, the `DepositPublication` relation in Section 5.2 may establish the following meaning. The names and
+values abbreviate their exact established meanings:
+
+```text
+Established Publication Occurrence
+    exact EstablishedPublicationOccurrenceRef
+    exact applied EstablishedPublicationDefinitionRef
+    exact semantic application attribution
+    complete determining semantic basis
+        operationResult -> exact Applicable Basis Binding to the supplying EstablishedOperationOccurrenceRef
+    whole outcome Published
+    complete outward-authorized target information
+        id     -> 100
+        amount -> 5000
+```
+
+For `Refused`, the outcome includes the complete established refusal attribution under Section 4.15. Each refusal
+identifies the exact Mapping through its applied Definition and target designation. Section 4.6.1 guarantees this
+correspondence for an Established Definition. The attribution preserves the actual formation-owned refusal meaning,
+not merely the declaration of a possible refusal. All refusals established within the required judgment scope remain
+observable irrespective of their discovery order.
+
+For a relation with a partial formation of `referenceText`, a refused application may have the following observation:
+
+```text
+Established Publication Occurrence
+    exact EstablishedPublicationOccurrenceRef
+    exact applied EstablishedPublicationDefinitionRef
+    exact semantic application attribution
+    complete determining semantic basis
+        operationResult -> exact Applicable Basis Binding to the supplying EstablishedOperationOccurrenceRef
+    whole outcome Refused
+    complete refusal attribution
+        target referenceText
+            exact established formation refusal meaning
+```
+
+A refused application establishes no outward-authorized target information. Successful intermediate formations
+need not be included in its Occurrence Material. Any separate retention of such information follows the owning
+Compiler Product or Diagnostic Evidence law; it grants no Publication authority. Failure attribution and cardinality
+follow ADR-0057. Publication does not establish another Failure merely by recording its whole outcome.
+
+Only a reliably established whole outcome supplies complete Occurrence Material. If a refusal has been established
+but the required judgment scope has not been completed, its lawful attribution remains with the entered judgment.
+It cannot stand for the complete Occurrence outcome. Section 4.15.4 governs non-entry and indeterminate results.
+
+The established outcome and attribution remain immutable under Section 4.14. Occurrence observation follows
+ADR-0063 Sections 9 and 11 independently of originating HIR. World placement follows Section 5.9.5.
+
+### 5.11. Established Publication Semantic Protocol
+
+The Established Semantic Protocol of ADR-0063 Section 11 exposes Publication through the reference domains defined
+in Sections 5.9.3 and 5.10.2. The common Direct Established Relation Projection applies to their direct relations.
+The following observations define the Publication-specific Protocol.
+
+#### 5.11.1. Definition Observations
+
+**Established Publication Definition Projection**
+
+Exposes one exact `EstablishedPublicationDefinitionRef` and its complete Established Definition Meaning under
+Section 5.9.3. Equality preserves the exact subject and the complete observation. The Application Requirement Law
+is observable here; it requires no separately named Publication projection.
+
+**Established Publication Source Meaning Projection**
+
+Exposes the exact Definition reference and its complete Source Meaning. Binding may use this observation for
+Section 5.9.4 without observing the complete Formation Relation. The exact Output Definition correspondence is
+available through the common Direct Established Relation Projection. The required Output information remains
+observable under the Output's owning Protocol. Equality preserves the exact Definition and its complete Source Meaning.
+
+**Established Publication Mapping Surface Projection**
+
+Exposes the complete established source-to-target relation of one exact `EstablishedPublicationDefinitionRef`.
+The designations distinguish whole values from coordinates. Section 5.9.5 guarantees the relation's established
+cardinality; no independent multiplicity component is required. A consumer may observe the entire correspondence
+without reading each complete Formation Meaning. Equality preserves the exact Definition and the complete exposed
+relation of designations, independent of Mapping order under Section 4.16.2.
+
+**Established Publication Selected Mapping Meaning Projection**
+
+Exposes the complete established Mapping Meaning for one exact mapped target designation:
+
+```text
+exact EstablishedPublicationDefinitionRef
++ exact established mapped target designation
+    -> complete established Mapping Meaning
+```
+
+The target selects exactly one Mapping under Section 5.9.5. Its meaning includes the source designation and the
+complete Formation Meaning of Section 4.16. Separately owned meaning remains observable through the required exact
+relations. A whole-value Mapping is selected by its whole-value designation, not by an individual coordinate of
+that value. The Mapping Surface determines whether a designation has a Mapping. A request that designates no
+Mapping cannot supply this observation; unavailable backing is not evidence of non-formation.
+
+Equality preserves the exact Definition and target together with the complete Mapping Meaning. The distinction
+between surface content and selected Formation Meaning follows Section 5.8.4; content equality does not identify
+separate Definitions.
+
+#### 5.11.2. Occurrence Observations
+
+**Established Publication Occurrence Projection**
+
+Exposes one exact `EstablishedPublicationOccurrenceRef` and the complete Material of Section 5.10.3. Equality
+preserves the exact reference and its entire established meaning. The internal attribution is not an outward
+information surface.
+
+**Publication Occurrence Outcome Projection**
+
+Exposes one exact `EstablishedPublicationOccurrenceRef` and its whole `Published` or `Refused` outcome, without
+its Basis or detailed result information. Equality preserves the exact occurrence and the exposed outcome.
+
+**Published Target Information Projection**
+
+Exposes the complete outward-authorized target information of a `Published` Occurrence:
+
+```text
+Published Target Information Projection
+    exact EstablishedPublicationOccurrenceRef
+    complete outward-authorized target information
+    exact Output Definition correspondence
+```
+
+The applied Definition determines Output correspondence (Section 5.9.3). This observation exists only for a
+`Published` Occurrence and needs no duplicate outcome component. Target-to-value correspondence follows Section
+5.10.3; the Output relation need not be stored again.
+
+Equality preserves the exact Occurrence and Output correspondence together with the complete exposed information.
+An equal value surface for another Output Definition or another application cannot substitute for this observation.
+No independent selected-target value projection is required. A consumer may access individual values of the
+complete result without turning a partial formation into a successful supply.
+
+**Publication Refusal Attribution Projection**
+
+Exposes one exact `EstablishedPublicationOccurrenceRef` and its complete established refusal attribution under
+Section 5.10.3. It is available only for a `Refused` Occurrence. Equality preserves the exact Occurrence and all
+of its established refusal meaning, including the exact target correspondence. This observation supplies the
+Publication-owned meaning to an appropriate Failure or Diagnostic consumer; it establishes no Failure or outward
+failure-disclosure authority.
+
+Neither outcome-specific projection represents the opposite outcome as an empty successful observation. A failure
+to observe existing Material is governed by ADR-0063 Section 11.6. It cannot establish either outcome.
+
+#### 5.11.3. Legal Consumption and Reuse
+
+Publication consumes the Operation Established Result Projection of ADR-0088 Section 9.4 under Section 5.10.1.
+Formation may use only the Source Meaning declared by the applied Definition. Fact-owned coordinate observations
+remain governed by ADR-0068. The whole Result observation does not extend the permitted source surface of Sections 4.2
+and 4.5.
+
+Output consumes the Published Target Information Projection supplied for its exact application under the applicable
+Composition. Its Formation Input is the complete outward-authorized information, not the Publication Occurrence's
+Basis or internal attribution. Knowing a reference in an observation grants no further consumption authority.
+Output-owned application law remains with ADR-0059.
+
+The common Direct Established Relation Projection exposes relations already owned by Publication, including the
+exact Output and directly required Fact relations of its Definition. For an Occurrence it exposes the applied
+Definition and the actual determining Basis relations. IDL selections and their Explicit Absence remain with the
+owning IDL/HIR Protocol; established Binding and Composition relations remain with their respective owners.
+
+Observation and reuse follow ADR-0063 Sections 11.4–11.7 and ADR-0075. Equal content permits no substitution of a
+different Definition or Occurrence reference. Complete relation and refusal observations require current validity of
+the entire scope, not an unchanged subset. Computation sharing preserves each application's exact Basis and outcome.
 
 ---
 
@@ -971,112 +1074,103 @@ between Establishment, World visibility and durable Version history follow ADR-0
 
 ### 6.1. Contract Meaning and Representation
 
-Runtime carriers may represent the established Operation Result or Publication material, but representation does not
-grant outward authority.
-
-The Contract owns the declared formation relation and the closed formed surface. Backend representation may change as
-long as sealed material never becomes available to Output Presentation as Contract material.
+Representation may change without changing Publication meaning. A runtime carrier of the Operation Result or formed
+information grants no additional authority; the sealed boundary of Sections 4.2–4.4 applies to every realization.
 
 ### 6.2. Publication Realization
 
-A backend realizes the established Publication relation. The user supplies no mapper implementation.
-
-It may precompute or specialize the physical access path. It may also erase a runtime Publication object entirely. Those
-choices cannot change the formation meaning or make host-language accessibility part of Publication meaning.
-
-Publication is not a runtime interception mechanism or an access-control object. A wrapper, annotation, or reflection
-scan cannot establish Publication meaning.
+The compiler derives Publication realization from the established relation rather than a user mapper. It may
+specialize access or eliminate a Publication object altogether. Neither a wrapper nor runtime interception can
+establish Publication meaning.
 
 ### 6.3. Handoff to Output Presentation
 
-Publication and Output Presentation may be physically fused by an optimized backend, but their Contract authorities stay
-distinct.
-
-```text
-semantic Publication
-        -> formed Output information
-
-semantic Output Presentation
-        -> closed external representation
-
-optimized backend
-        -> may realize both in one physical path
-```
-
-Fusion is valid only when the Publication boundary remains recoverable and the resulting representation uses no sealed
-Core material.
+An optimized backend may fuse Publication and Output Presentation while preserving their separate authorities and
+legal observations. The complete `Published` outcome must be established before formed information acquires outward
+authority (Section 5.10.3). Output consumption follows Section 5.11.3.
 
 ### 6.4. External Adapters and Frameworks
 
-External implementation receives material only after Publication and Output Presentation have completed the outward
-Contract boundary. It does not gain direct Contract authority over sealed Core material.
-
-Language access control remains an implementation concern rather than a substitute for Publication authority.
-
-Once Output Presentation has handed material to an external adapter, failures in that adapter are outside this
-Publication Contract.
+External adapters receive material after Publication and Output Presentation complete the outward Contract boundary.
+They gain no authority over sealed Core material. Delivery after this handoff remains outside Publication (Section
+4.12).
 
 ### 6.5. Backend Architecture Constraints
 
-This ADR does not choose a physical Publication HIR layout or runtime carrier.
-
-Any backend must preserve two dependency boundaries:
+Publication requires no particular HIR layout or runtime carrier. Every backend preserves these semantic consumption
+boundaries:
 
 ```text
 Publication -> arbitrary Core material          forbidden
 Output Presentation -> sealed Core material     forbidden
 ```
 
-Caching reuses compiler products but cannot create authority. A cached Publication product is valid only while the
-canonical material on which it depends remains valid.
-
-V1 may use ordinary generated JVM machinery. Later backends may specialize the same Contract without changing its
+These restrictions govern formation inputs, not independently authorized compiler verification. Reuse follows
+Sections 5.8.3 and 5.11.3. V1 may use generated JVM machinery; later realizations must preserve the same Contract
 meaning.
 
 ---
 
 ## 7. Verification, Determinism, and Incremental Extensibility
 
-Verification must preserve the source and target meanings and their exact correspondence (Sections 4.5–4.9). Unknown
-designations are invalid. Mapping cardinality and completeness follow Section 4.6.1. Actual judgments and outcomes
-must preserve Section 4.15; Definition meaning, equality and Version follow Sections 4.16–4.17.
+Verification preserves the formation relation under Sections 4.5–4.9 and its whole judgment under Section 4.15.
+Definition meaning and Version follow Sections 4.16–4.17. The independent conformance path of ADR-0071 Section 19.1
+and ADR-0075 Sections 20–22 must distinguish the following Publication-specific observations:
 
-No executable authoring form may add Publication meaning. The authoring grammar and completed interpretation follow
-Section 5.
+- The complete declared relation before judgment, including unlawful multiplicity and context-dependent determinants.
+- Exact Source and Target correspondence in the Established Definition and its qualified selection.
+- The actual supplying Operation Occurrence and the complete Publication outcome, including every required refusal
+  attribution.
+- The outward consumption boundary: no unapproved source or partially formed target gains outward authority.
 
-Build strategy does not change Publication meaning. Clean and incremental compilation must agree. Cache reuse must agree
-with recomputation. Parallel execution cannot change the formation meaning.
-
-Incremental invalidation follows exact dependencies. Changes to the Result or Output surface affect Publication
-material that depends on the changed meaning. Reuse remains subject to current validity; equality alone cannot confer
-outward authority.
-
-Persisted Publication IR and compiler caches remain implementation material. Their storage versions are separate from
-Contract Version.
+Clean and incremental compilation must preserve the same meaning. Computation reuse and parallel evaluation cannot
+change the judgment or its attribution. Current coverage of selecting contexts follows Section 5.8.3; Established
+observation and reuse follow Section 5.11.3. Persisted semantic material and caches remain implementation material
+whose storage versions are independent of Contract Version.
 
 ---
 
 ## 8. Deferred Decisions
 
-Section 5.8 defines Resolved Publication HIR; Section 5.9 defines Definition Establishment and Binding. The actual
-application work will specify the Occurrence-time Required Basis under Section 4.15.2, its Applicability, exact
-Occurrence identity and Established Material. The Established semantic consumption protocol will define the lawful
-observation of the Operation Result and Publication-owned meaning, including the Definition observations required by
-Section 5.9.5. Integrated closure will follow those decisions.
+The package spelling of frontend support symbols remains deferred; it confers no Contract authority.
 
-The package spelling of frontend support symbols is deferred. Their package names do not become Contract authority.
+Whole-Machine design owns the scheduling relation between active processing boundary completion and Operation Result
+Establishment. Publication requires an already established Result.
 
-The scheduling relation between active processing boundary completion and establishment of the Operation Result
-remains Whole-Machine work. This ADR requires only that Publication receive the already-established result.
+Diagnostic Evidence and Retention own diagnostic observation and retention under Section 4.11.
 
-Diagnostic Evidence / Retention will define how diagnostic material is retained and observed while preserving the rule
-that diagnostic availability does not grant outward authority.
+ADR-0059 must reconcile its selection-only model with Sections 4.1–4.6 and define the Output-owned references and
+observations required by Sections 5.8–5.11. Its Definition Establishment must remain independent of Publication
+Establishment (Section 5.9.2); actual consumption follows Section 5.11.3. The outward handling of Failure remains
+separate work under ADR-0057. Earlier role descriptions in ADR-0046, ADR-0047 and `What Contract Is` require
+reconciliation with the explicit formation model. These deferred matters do not reopen Publication's authority.
 
-ADR-0059 and related earlier ADRs require separate reconciliation where they assume selection-only Publication or
-prohibit its relation to Output coordinates. ADR-0059 must define the Output-owned Candidate and Established references
-and observations required by Sections 5.8 and 5.9. Its independent Definition Establishment must satisfy the non-cyclic
-relation of Section 5.9.2 before the cross-Contract Protocol can be closed. The outward handling of Failure is outside
-this Contract; its ownership and any resulting amendment to Publication remain for separate design.
+---
 
-These deferred decisions do not reopen the sealed-by-default rule, explicit formation relation, existing role selection
-or the separation between Publication and Output Presentation.
+## 9. Consequences
+
+### Positive
+
+The Operation may establish an internal result without coupling its meaning to an external representation. Publication
+makes outward formation explicit while leaving information outside the declared relation sealed. Output receives a
+complete formed information surface rather than an unrestricted source.
+
+The compiler can derive outward realization from established Contract meaning without requiring a user mapper. Exact
+application attribution remains independent of the physical realization.
+
+### Negative
+
+A change to the designated Output Definition requires a corresponding Publication revision, even when the new Output
+has the same information surface. Reuse across different outward requirements is therefore more restrictive than reuse
+based on structural compatibility.
+
+Explicit formation requires the author to declare every required target relation. The compiler cannot silently repair
+an incomplete declaration through naming conventions or defaults.
+
+### Neutral
+
+Publication and Output Presentation remain independently owned semantic boundaries even when the backend realizes
+them together. An intermediate Publication carrier is unnecessary when realization preserves the established meaning
+and its legal observations.
+
+Outward authority does not guarantee external delivery.
