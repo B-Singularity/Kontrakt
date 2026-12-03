@@ -1144,33 +1144,3 @@ observations required by Sections 5.8–5.11. Its Definition Establishment must 
 Establishment (Section 5.9.2); actual consumption follows Section 5.11.3. The outward handling of Failure remains
 separate work under ADR-0057. Earlier role descriptions in ADR-0046, ADR-0047 and `What Contract Is` require
 reconciliation with the explicit formation model. These deferred matters do not reopen Publication's authority.
-
----
-
-## 9. Consequences
-
-### Positive
-
-The Operation may establish an internal result without coupling its meaning to an external representation. Publication
-makes outward formation explicit while leaving information outside the declared relation sealed. Output receives a
-complete formed information surface rather than an unrestricted source.
-
-The compiler can derive outward realization from established Contract meaning without requiring a user mapper. Exact
-application attribution remains independent of the physical realization.
-
-### Negative
-
-A change to the designated Output Definition requires a corresponding Publication revision, even when the new Output
-has the same information surface. Reuse across different outward requirements is therefore more restrictive than reuse
-based on structural compatibility.
-
-Explicit formation requires the author to declare every required target relation. The compiler cannot silently repair
-an incomplete declaration through naming conventions or defaults.
-
-### Neutral
-
-Publication and Output Presentation remain independently owned semantic boundaries even when the backend realizes
-them together. An intermediate Publication carrier is unnecessary when realization preserves the established meaning
-and its legal observations.
-
-Outward authority does not guarantee external delivery.
