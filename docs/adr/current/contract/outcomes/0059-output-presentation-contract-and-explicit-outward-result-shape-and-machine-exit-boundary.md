@@ -29,124 +29,34 @@ Accepted
 
 ## 1. Context
 
-A Contract Machine needs an explicit boundary on both sides of its Core.
+A Contract Machine needs an explicit outward boundary. An established Operation Result belongs to the Core. ADR-0058
+owns the formation of outward-authorized information from that result, but the formed information remains internal
+material until it satisfies the Output Presentation obligation.
 
-Input Presentation declares the finite form in which outside material may first appear to the machine. That material is
-still outside Core authority until the later Contracts that own admission and factual formation complete their work.
-
-The outward side is symmetric with the inbound boundary, but its direction is reversed. An Operation Result Fact is
-authoritative Core material. A Failure established under ADR-0057 is also machine material. Neither is an external
-result merely because implementation can return, serialize, print, or otherwise expose its runtime representation.
-
-ADR-0058 closes outward exposure authority. Publication decides which material of an authoritative Core exit may receive
-outward authority. That decision does not itself declare which authorized material forms the actual outward result for a
-successful or failed exit, so outside software would still have to infer that result unless Output Presentation states
-it explicitly.
-
-```text
-Contract Core
-    -> authoritative Core exit material
-    -> Publication authorization
-    -> explicit Output binding
-    -> Output Presentation
-    -> outward result established at the machine boundary
-    -> outside
-```
-
-The distinction is necessary because the machine may know more than it may expose, and Publication may authorize more
-material than one outward result actually contains. Material that Publication does not authorize remains unavailable to
-Output; preserving the names of authorized coordinates therefore does not expose the rest of the Core.
-
-Serious interface engineering follows the same boundary discipline even when the individual obligations are grouped in
-different documents. A component distinguishes local material from output material. A build system knows declared
-outputs before execution. An interface specification fixes what must hold at the interface without making the receiving
-system's later behavior part of the producing system. Abstract interface types are also routinely separated from the ABI
-or encoding that realizes them.
-
-Kontrakt keeps those responsibilities separate as Contracts rather than adopting one large interface description.
-Publication owns outward authority, and Output Presentation owns the final outward structure. Kontrakt processing checks
-those authorities and establishes the outward result. What happens after the machine boundary belongs to the outside
-system unless that system enters another Kontrakt boundary as new Input.
-
-ADR-0046 already gives the minimum Operation explicit Input and Output positions. This ADR gives the Output position its
-current Contract meaning after ADR-0057 and ADR-0058, including how existing explicit-absence law applies there.
+Output establishes the declared result of the applicable outward path as external material. Like Input (ADR-0064), it
+defines a presentation boundary without assuming the authority of the surrounding
+Contracts.
 
 ---
 
 ## 2. Problem
 
-Without an Output Presentation Contract, the machine has no authoritative answer to a basic question:
+Neither an established Operation Result nor successful Publication determines by itself that the declared outward
+presentation has been established. Without an independent Output Contract, the final external result would depend on
+implementation behavior or require Publication to assume presentation authority.
 
-> What exact result has this machine established for the outside world?
-
-Using the whole Operation Result Fact or Failure directly does not answer it. It would expose more Core material than
-the outward result actually declares. Output instead selects only Publication-authorized coordinates from the bound
-exit; all other Core structure remains unavailable outside the machine.
-
-Letting a serializer, framework, generated DTO, RPC library, or backend decide the result shape is also insufficient.
-That makes implementation behavior the authority for the public surface.
-
-Publication cannot absorb the missing responsibility. Publication answers which established material may receive outward
-authority. If it also decides the outward result structure, outward permission and outward presentation become one
-authority again.
-
-```text
-Operation Result Fact
-    != outward result
-
-Publication
-    != outward result shape
-
-serializer or transport
-    != Contract authority
-```
-
-The machine therefore needs one final Contract boundary that explicitly declares an outward form from
-already-established exit material without changing its meaning. Publication and Output remain separate authorities:
-Publication sets the maximum outward-authorized material, while Output selects the actual outward shape for a bound
-successful or Failure exit. The compiler requires every Output coordinate to resolve to material allowed by the
-applicable Publication.
-
-This boundary must also make absence explicit. Host-language `null`, omitted object members, default values, empty
-strings, zeroes, missing serializer fields, and similar conventions do not all mean the same thing. Treating any of them
-as implicit absence would make representation conventions part of Contract meaning.
-
-The opposite mistake is to make Output responsible for what happens after the result leaves the machine. Delivery,
-storage, interpretation, later transformation, and consumer behavior are not properties of the producing machine's
-Output Presentation. Extending Output authority into those activities would erase the boundary the Contract is meant to
-create.
+The machine needs a closed outward presentation that preserves the complete information formed for it. Its meaning
+must be independent of the internal Result structure and must distinguish external material from internal authority.
 
 ---
 
 ## 3. Decision Drivers
 
-Output Presentation must remain separate from Publication. Output declares the outward result independently, while the
-compiler rejects any Output material that lacks outward authority under the applicable Publication.
+Output must own a distinct presentation obligation without repeating Publication's formation judgment. Its declaration
+must fully determine the permitted presentation, including all observable value distinctions.
 
-The Output Presentation must completely declare the outward result. Machine processing cannot add undeclared outward
-material or extend the Contract surface at runtime.
-
-Internal Result or Failure representation must never become the public shape by convenience. Only material explicitly
-authorized by Publication may participate in Output, and Output may select only the subset required by its declared
-shape.
-
-Absence must be Contract meaning when the outward shape distinguishes it. It cannot be inferred from `null`, a default
-value, omission by a serializer, or another backend convention.
-
-An Output Presentation must preserve established exit material. It may select existing Result or Failure coordinates,
-but it cannot rename them, change their sorts or values, or establish new factual meaning.
-
-Input and Output are symmetric boundary Contracts. Input closes the form crossing into the machine, while Output closes
-the form crossing out. Both require a finite, inspectable presentation so that outside representation cannot become Core
-authority and Core representation cannot become outside authority.
-
-The machine's Contract responsibility ends when a conforming outward result is established at the Output boundary. Later
-use of that result is outside this Contract Machine.
-
-Host-language declarations are frontend evidence only. Canonical Kontrakt material owns final Output meaning.
-
-Determinism remains mandatory. The same established exit material under the same Publication authority and Output
-binding must establish the same outward structural result.
+The boundary must prevent internal authority from passing to the outside with the result. Satisfaction of the
+obligation must remain independent of the representation used to realize it and of later external activity.
 
 ---
 
@@ -154,268 +64,256 @@ binding must establish the same outward structural result.
 
 ### 4.1. Output Presentation Is the Final Outward Contract Boundary
 
-Output Presentation is the Contract authority over the structural form of the result established at the machine's
-outward boundary.
+Output is the Contract that declares the complete outward presentation through which lawfully supplied
+outward-authorized information must appear at an Interaction's exit boundary. It owns the obligation to establish
+that presentation as the outward result.
 
 ```text
-Publication-authorized exit material
-        ↓
-explicit Output binding
-        ↓
-Output Presentation
-        ↓
-outward result
-════════════════════════════════
-machine boundary
-════════════════════════════════
-        ↓
-outside
+Established Operation Result
+    -> Publication
+    -> Published Target Information
+    -> Output Presentation
+    -> Established Outward Result
 ```
 
-The Output boundary is final for this machine. Once a conforming outward result has been established there, later use of
-that result does not remain under this Output Presentation Contract.
-
-An outside consumer may itself be another Contract Machine. In that case the same material is outside material again and
-must enter the other machine through its own Input Presentation and applicable inbound Contracts. The first machine does
-not gain authority over the second machine by producing the value.
+The Established Outward Result is external material from the point at which the Output obligation is satisfied.
+This is the final outward presentation boundary of the applicable Interaction, not a declaration that the entire
+machine terminates. Overall Interaction completion remains governed by its applicable composition law.
 
 ### 4.2. Core Result Is Not Outward Result
 
-An Operation Result Fact remains Core material even when it is the successful authoritative exit result. A Failure also
-remains the Failure established by its owning source.
+An established Operation Result retains its Core authority under ADR-0088 Section 7. The information formed by
+Publication has outward authority but remains internal material. Only the result established through Output under
+Section 4.1 is external material.
 
-Neither becomes an outward result by return type, language visibility, runtime reachability, serializability, or object
-identity.
+Passing this boundary changes the status of the material, not its value meaning. The external result does not
+inherit internal authority (Section 4.18).
 
-```text
-established inside
-    -> Core authority
+### 4.3. Output Selection Is Explicit
 
-published
-    -> outward authority
+The Operation's Output position selects one Output Presentation or uses explicit absence under the applicable IDL slot
+law (ADR-0046 and ADR-0047). The selected presentation is independent of the source structure of the Operation Result.
+The applicable relation must identify that Output exactly; neither an implementation return type nor successful
+Publication selects it by implication.
 
-presented through Output
-    -> outward result
-```
+Failure outward presentation is outside the presently established supply law (Section 4.12).
 
-This separation allows Core structure to evolve without silently changing the external result and prevents outside
-software from acquiring accidental authority over internal coordinates.
+### 4.4. Input and Output Are Boundary Contracts
 
-### 4.3. Successful Output and Failure Output Bindings Are Explicit
+Input and Output govern opposite directions of the machine boundary. Input judges external material under ADR-0064;
+Output establishes external material under Section 4.1. Their common presentation discipline does not make their
+surrounding authority relations symmetric or require reverse transformations.
 
-Every Operation keeps an explicit successful Output position. That position selects one exact Output Presentation when
-the Operation declares a successful outward result. When the existing IDL slot law permits absence, the position uses
-that explicit absence material instead.
+### 4.5. Output Consumes the Complete Published Target Information
 
-A Failure that may itself become an outward result also requires an explicit Output binding. Publication authorization
-alone does not select a Failure Output Presentation, and a Failure does not inherit the successful Output Presentation.
-Several distinct Failure exits may bind to the same Output Presentation when that presentation can be resolved against
-each Failure's own authorized material.
+Output consumes the Published Target Information Projection defined by ADR-0058 Section 5.11.2. The information
+must come from the Publication lawfully supplied for the applicable Interaction and correspond to the selected Output
+Definition. An equal value from another application or another Output Definition cannot substitute for that supply.
 
-```text
-successful exit
-    -> exact Output Presentation
-    -> or explicit IDL absence where the slot law permits it
+The entire formed surface is required. Output neither selects a subset nor supplements it from another source. The
+source-to-target relation and its outward authorization remain with ADR-0058 Sections 4.1–4.8. In particular, Output
+has no access to sealed Core material or independent access to Diagnostic Evidence for outward formation. Output
+cannot revise an established Operation or Publication outcome or change Core state. Other Contract authority remains
+with its owning Contract.
 
-Failure exit
-    -> explicit Output Presentation binding when exposed as an outward result
-```
-
-An Output Presentation is never inferred from the Operation return type, Publication selection, Failure source,
-serializer shape, `null`, `void`, or backend behavior. The binding states which outward shape applies; the presentation
-itself remains a structural declaration rather than a table of Result or Failure sources.
-
-### 4.4. Input and Output Are Symmetric Boundary Contracts
-
-Input Presentation and Output Presentation are symmetric boundary Contracts on opposite sides of the Contract Machine.
-
-```text
-outside
-    -> Input Presentation
-    -> Contract Machine
-
-Contract Machine
-    -> Output Presentation
-    -> outside
-```
-
-Input makes outside material finite and inspectable before the machine can reason from it. Output makes
-already-authorized machine material finite and inspectable before the outside can rely on it. The same boundary
-discipline is applied in reverse directions.
-
-This symmetry belongs to the presentation boundary, not to the surrounding authorities. Input does not grant Core
-factual authority, and Output does not grant outward authority. Those judgments belong to the surrounding Contracts.
-
-### 4.5. Output May Use Only Publication-Authorized Material
-
-Publication and Output Presentation remain independent Contracts over authoritative Core exit material.
-
-Publication decides which established Result and Failure material may receive outward authority. A bound Output
-Presentation independently declares the subset that forms the actual outward result for that exit. Publication does not
-require Output to expose everything it authorizes, and Output does not expand Publication authority.
-
-```text
-Publication-authorized material
-    -> maximum material eligible for outward use
-
-Output-selected material
-    -> actual outward result material for one bound exit
-
-valid composition
-    -> Output-selected material is within the applicable Publication authority
-```
-
-Publication authorization is also the reason name preservation does not leak unapproved Core structure. Output can refer
-only to coordinates that Publication has already admitted to the outward Contract surface; every other Core coordinate
-remains unavailable.
-
-The compiler checks that composition separately for each bound successful or Failure exit. Output cannot use sealed Core
-material, reach into diagnostic evidence, combine material from another exit, or obtain another value from a different
-Contract merely to fill its outward form.
+The Output obligation is distinct from the formation obligation: the supplied information must appear as a complete
+outward result under the declared presentation, preserving its meaning. Satisfaction of this obligation requires no
+second judgment of an already established Publication formation law. The distinction in authority does not require
+another computation or separately materialized information.
 
 ### 4.6. The Outward Structural Space Is Closed
 
-An Output Presentation completely determines every structural form that it permits.
+An Output Definition determines the complete permitted structural space of its presentation. It declares one of two
+forms:
 
-`Closed` does not mean that every runtime result has the same physical byte length or that every declared coordinate
-must always be present. It means that the Contract already contains every permitted structural alternative.
+**Whole-value Presentation**
 
-```text
-declared outward forms
-    -> complete allowed structural space
+Defines one complete resolved value meaning as the outward surface. No synthetic coordinate is introduced to name
+that value.
 
-undeclared outward form
-    -> not an Output Presentation result
-```
+**Named-coordinate Presentation**
 
-A serializer, framework, adapter, backend, or consumer cannot extend that structural space under the same Output
-Contract. A new outward coordinate or new structural alternative is a Contract change unless it was already explicitly
-part of the declared form.
+Defines a finite, nonempty set of direct nominal coordinates. Each has a complete resolved value meaning. Even a
+single named coordinate remains distinct from a Whole-value Presentation.
 
-Version evolution remains governed by the Version Contract. Openness is not obtained by leaving the current Output shape
-incomplete.
+Both forms admit structured values under Sections 4.15–4.17. Flatness applies to the direct presentation surface,
+not to the internal structure of its values. A constituent belongs to its containing presentation; it does not
+introduce another Output Contract or an independent direct coordinate.
 
-### 4.7. Output Owns Structure, Not New Meaning
+The permitted structural space includes all declared presence and choice alternatives (Section 4.8). Actual values
+may vary within that space, but they cannot extend or select a different presentation at runtime. Undeclared
+coordinates and alternatives are not part of a conforming outward result.
 
-Output Presentation is a closed projection of the authoritative material of its bound exit. It declares a finite outward
-shape whose coordinates must resolve one-to-one to existing Result or Failure coordinates of that exit. Coordinate
-membership defines that projection; declaration position does not contribute to Output meaning.
+### 4.7. Direct Coordinate Meaning and Target Designation
 
-Each selected coordinate preserves the source coordinate's declared name, sort, and factual value. The name is frontend
-evidence for resolving the exact existing coordinate; it does not create a second factual identity. Output admits no
-alias or rename.
+Each direct coordinate has a unique nominal identity within its Output Definition. A coordinate with the same name and
+value meaning in another Definition is not the same coordinate. Duplicate nominal declarations are unlawful, even
+when their value meanings agree. Declaration order does not participate in direct coordinate meaning.
 
-Output does not derive another factual value by calculation, parsing, lookup, defaulting, normalization, or a new
-business judgment. If a value is required as part of the outward result, that value must already exist in the
-established Result or Failure before Output.
+Publication may designate the whole Output value or an eligible direct coordinate. A Named-coordinate Presentation
+may be designated as a whole only when its complete whole-value meaning is explicitly defined and eligible for that
+formation. The presence of a coordinate surface alone does not imply a whole-value mapping. Formation completeness
+and the exclusion of mixed whole-value and coordinate formation belong to ADR-0058 Section 4.6.1.
 
-V1 therefore introduces no user-authored mapper, callback, expression language, or source-to-target transformation
-Contract. Kontrakt resolves the declared shape against the bound exit and processes only that projection; implementation
-may choose its physical representation but cannot create additional meaning.
+Internal constituents are not independently addressable Publication targets in V1. A target denotes its complete
+declared value, not an arbitrary path into that value.
 
-### 4.8. Presence and Absence Are Explicit Structural Meaning
-
-Presence is part of Output meaning when the outward Contract distinguishes whether a coordinate is present.
-
-That distinction must be explicit Contract material. It is not inferred from a runtime sentinel or from behavior of a
-serializer.
-
-The following therefore do not define Output absence by themselves:
+For example, a Publication relation may designate the following targets:
 
 ```text
-null
-zero
-false
-empty text
-empty bytes
-omitted serializer field
-default constructor value
-uninitialized property
-missing map entry
-backend-specific sentinel
+Output
+    id: Long
+    amount: Long
+
+Publication relation
+    accountId -> id
+    amountMinor -> amount
 ```
 
-Any of those may be a meaningful value or an implementation state in another system. Output Presentation does not guess
-which interpretation was intended.
+The Output coordinates belong to Output independently of the source coordinates. Publication owns the correspondence;
+Output does not rename or transform the information already formed for those targets.
 
-V1 does not use host `null` as Output Contract material. If an outward coordinate admits absence, the frontend must
-state that fact through explicit Contract vocabulary. The exact Java and Kotlin spelling remains a frontend decision; a
-backend may use its own physical representation only when it preserves the declared distinction.
+### 4.8. Presence, Absence, and Finite Choice
+
+The presentation may declare presence, absence or finite choice as explicit presentation distinctions. Whole-Output
+absence (Section 4.10) is independent of absence within a selected presentation. A present empty or null-like value
+remains a
+present value when its resolved meaning admits it.
+
+Presence and null-like meaning follow the distinction in ADR-0081 Section 3.6. A source representation is eligible
+only if it preserves every declared case unambiguously. In particular, one host null observation cannot stand for both
+an absent coordinate and a present null-like value.
+
+Publication's complete formation requirement applies even to an absence-capable target (ADR-0058 Section 4.6.1).
+Output cannot interpret missing formation as declared absence or supply a default. Unavailability of established
+material is not declared absence (ADR-0063 Section 11.6).
+
+A finite choice is a closed value meaning within a Whole-value Presentation or a direct coordinate. Its selected
+alternative and the complete payload required by that alternative must be distinguishable. A payloadless alternative
+is a value, not whole-Output absence. Unselected alternatives supply no outward information. Choice does not change
+the direct target surface or select another Output Definition at runtime.
 
 ### 4.9. Exit Shapes Are Bound, Not Discovered
 
-Successful Result and Failure exits remain distinct authoritative results. Output does not evaluate business conditions
-to decide which exit occurred and does not collapse those exits into one semantic result.
-
-The applicable Output Presentation follows from the explicit binding for the already-established exit. Several distinct
-Failures may share one Output Presentation when that same declared shape can be resolved independently against each
-Failure's Publication-authorized material. Sharing a presentation does not merge the Failures or create a common Failure
-identity.
-
-Output structure must not create `AggregateFailure`, `PrimaryFailure`, or another semantic Failure solely to make the
-external form convenient.
+Output consumes the presentation selected for the applicable outward path under Section 4.3. It has no authority to
+choose the exit or replace that selection according to actual values. Sharing a presentation does not merge the
+identities of the applications that use it.
 
 ### 4.10. Output Absence Uses the Existing IDL Law
 
-The absence of an Output Presentation is governed by the existing IDL slot law rather than by a special empty carrier.
-
-When the Output position declares absence, no outward Result Presentation is required for that Operation. Kontrakt does
-not introduce `NoOutput`, `EmptyOutput`, a zero-coordinate sentinel type, or another Output-specific absence taxonomy.
-
-When an Output Presentation is selected, its declared outward result is required. Failure to establish that required
-result is not reinterpreted as absence.
+Whole-Output absence follows the IDL slot law (Section 4.3). Output introduces no separate absence taxonomy. An
+empty carrier or present empty value cannot represent that absence by implication. A selected presentation is required
+when its outward path applies; failure to satisfy
+that obligation is not absence.
 
 ### 4.11. Output Does Not Own Delivery or Later Use
 
-The Output Contract ends when its conforming outward result is established at the machine boundary.
-
-A later transport may fail. A database may reject the material. A consumer may ignore a coordinate, misinterpret the
-result, store it, transform it, or send it elsewhere. Those events do not rewrite the already-established Output result.
-
-If Kontrakt is separately asked to govern one of those later activities, that activity needs its own applicable Contract
-boundary. It is not implicitly inherited from the producing Operation.
-
-This ADR therefore gives no delivery guarantee and no consumer-behavior guarantee.
+Establishment of the outward result does not guarantee its delivery or subsequent use. Those activities belong to the
+outside system unless governed by their own explicit Contract boundary. Their outcomes do not revise the established
+Output result.
 
 ### 4.12. Failure Does Not Become the Successful Output
 
-A Failure established before the successful Output boundary makes that successful exit unreachable. The Failure does not
-become the selected successful Output Presentation, and partially formed successful material does not become a partial
-Output result.
+A Failure that prevents successful completion cannot be presented as the selected successful Output. Partial successful
+material cannot establish an outward result. Output does not combine or reclassify Failures to obtain an outward
+shape. The successful Result supply law follows ADR-0088 Section 7 and
+ADR-0058 Section 5.10.
 
-If that established Failure has Publication-authorized material and an explicit Failure Output binding, the machine may
-instead establish the Failure's own outward result through its bound Output Presentation. That presentation projects
-only material of that Failure and does not rewrite, aggregate, or reclassify it.
-
-```text
-successful exit
-    -> Failure established
-    -> successful Output not reached
-
-established Failure
-    -> Publication-authorized Failure material
-    -> explicit Failure Output binding
-    -> conforming Failure outward result
-```
-
-If the Failure's bound Output cannot itself be established, the successful Output is still not revived. Applicable
-Failure law governs the failed processing. If the running machine is destroyed before it can establish a Failure,
-ADR-0057's Crash boundary applies instead.
+This ADR does not establish a Failure-to-Output formation relation. Such a relation requires its own lawful outward
+supply under the applicable Failure and Publication authorities. Failure and Crash attribution remain governed by
+ADR-0057.
 
 ### 4.13. Re-entry Creates No Shortcut
 
-An outward result that later returns to the same machine is outside material again.
-
-Prior Publication or Output Presentation does not grant it Input, Admission, Fact, State, or other Core authority. It
-must cross the inbound boundary under the Contract that applies to the new interaction.
+An outward result supplied to this or another machine is external material for the receiving Interaction. The
+receiving machine must establish its own inbound authority under ADR-0064 and the applicable inbound Contracts.
+Prior Output establishment supplies no shortcut to that authority.
 
 ### 4.14. Output Presentation Is Deterministic
 
-For the same established exit material under the same Publication authority, Output binding, Output Presentation, and
-Version, the authoritative outward structure is the same.
+For the same applicable Output meaning and lawfully supplied complete information, every valid realization must
+establish the same outward presentation meaning. Implementation choices cannot determine any of its distinctions.
+An established Output result remains unchanged by later judgments or Contract revisions.
 
-Source discovery order, object identity, serializer configuration, reflection order, thread timing, backend layout, and
-transport choice cannot change Output meaning.
+### 4.15. Resolved Value Meaning and Output Use Law
+
+Output consumes completed interpretation under ADR-0079 and the applicable value laws. It determines whether that
+meaning can serve as an outward presentation; it does not maintain a separate inventory of value forms. Additional
+interpretation support does not by itself change an established Output Definition. Platform support remains governed
+by ADR-0073.
+
+Each declared value must have a complete resolved meaning before Visible HIR. Every distinction required for exact
+and deterministic observation must be preserved. Where a meaning depends on versioned or external semantic data, the
+applicable law and basis must be fixed under its owning law; ambient state cannot complete the meaning later.
+
+The value domain and its limits remain with the owning value law. Output neither introduces an independent size or
+range restriction nor relaxes an existing one. Budget and Capacity remain separate obligations under ADR-0051 and
+ADR-0052. Unsupported meaning cannot be approximated by a supported presentation.
+
+### 4.16. Constituent Closure and Immutability
+
+Every value in a V1 Output presentation has a finite, closed and acyclic resolved schema. The actual outward value
+must be complete and finite. This is a restriction on the presented value, not on the cardinality of its possible
+domain. A finite descriptive value may describe an infinite domain or cyclic relation without containing recursive
+value meaning.
+
+Semantic recursive types and mutually recursive presentations are outside V1 Output. Neither lazy constituent
+material nor a pending computation can complete the presentation after establishment. Nested constituents remain
+part of their containing value under Section 4.6.
+
+The complete external result must be immutable when established. Its meaning cannot depend on mutable backing
+state or an alias through which that meaning can change. Physical sharing is permissible only when this obligation
+and the authority isolation of Section 4.18 are preserved.
+
+### 4.17. Presentation Sameness and Observable Relations
+
+Each exact Output presentation meaning defines **Presentation Sameness** over its legal complete values. Two values
+are the same when they preserve the same outward presentation meaning. The relation is intrinsic to that meaning
+and composes the resolved constituent distinctions under their declared relations. It must be deterministic,
+reflexive, symmetric and transitive. Illegal or incomplete material is outside its domain rather than merely unequal.
+
+Presentation Sameness is not Host equality or Definition or Occurrence identity. It also does not replace Fact
+sameness or Canonicalization equivalence. Output provides no independently selectable equality or normalization law.
+
+#### 4.17.1. Discrimination and Uniqueness
+
+Where a value distinguishes members or keys, discrimination must coincide with Presentation Sameness of the
+corresponding constituent meaning. Uniqueness follows that relation wherever the owning value form requires it.
+Multiplicity and correspondence remain observable as defined by the resolved value law (ADR-0081 Sections 3.7–3.8).
+Output does not select representatives or repair duplicate information. A representation that has already erased a
+required distinction cannot realize the declared presentation.
+
+#### 4.17.2. Order Observation
+
+Output preserves the order intrinsic to the resolved value meaning. Where that law admits an additional order
+observation, the presentation must declare which of the following applies:
+
+- **No Observable Order:** Order is not part of the presented value meaning.
+- **Encounter Order:** The value preserves its observable linear encounter sequence.
+- **Ordered By an Exact Total Ordering Law:** A completely resolved deterministic total ordering determines the
+  observable order over its closed domain.
+
+For `Ordered By`, the law's zero-equivalence must coincide with Presentation Sameness of the values being ordered.
+The law must be stable for the presented value and cannot depend on ambient state or executable callback authority.
+The choice of an order law does not authorize Output to sort or otherwise form the value.
+
+Observable order participates in Presentation Sameness. Physical representation order or an order used solely for
+compiler processing does not become outward meaning.
+
+### 4.18. External Denotation and Authority Isolation
+
+The Established Outward Result carries the declared external value, not the internal authority from which its
+information was formed. It must not provide access to Core material, Established References or internal lifecycle
+control through that result. Information about a Fact does not establish a Fact outside the machine (ADR-0068
+Section 18).
+
+A closed immutable value may denote an external target without establishing any property of that target or authority
+to access it. An opaque value is eligible only when its resolved meaning fixes all required observable distinctions.
+Opacity cannot hide behavior or live resource authority.
+
+The exclusion of behavior and capability follows ADR-0073 Sections 5.3–5.5 and applies to the complete outward value.
+A capability remains excluded even if represented as an immutable scalar. A reference-valued description does not
+itself grant dereference authority. No external value may depend on a live internal object for its complete meaning.
 
 ---
 
@@ -423,60 +321,23 @@ transport choice cannot change Output meaning.
 
 ### 5.1. Frontend Discipline
 
-The V1 frontend should make Output look like what it is: one immutable outward structural declaration.
+An Output declaration expresses one immutable outward presentation. It declares the target meaning independently of
+the Publication relation (Section 4.7). A supported host declaration is source evidence for that meaning, not a
+required runtime carrier. Ordinary host classes are preferred where they express the complete declared surface.
 
-Publication authoring remains a Core-facing manifest of material eligible for outward use. Output authoring does not
-repeat that manifest or carry Result and Failure selectors. It declares reusable outward shapes, while the Operation's
-explicit bindings associate already-established exits with those shapes.
+Output authoring contains no executable behavior. A constructor provides structural
+source evidence; its execution has no Contract meaning. The V1 source profile does not use inheritance or generic
+type parameters to encode Output declarations. Annotations and runtime DSLs do not define Output meaning under
+that profile. Runtime discovery and recursive Contract composition are excluded. These restrictions on authoring
+do not exclude closed resolved generic value meanings under Section 4.15.
 
-The frontend responsibilities are therefore visibly different even when they mention some of the same coordinates. The
-following is conceptual structure, not final IDL spelling:
-
-```text
-Publication manifest
-    Result material
-        orderId
-        amountMinor
-        currency
-
-    Stock Failure material
-        meaning
-        availableQuantity
-
-Output Presentations
-    PlaceOrderOutput
-        orderId
-        amountMinor
-
-    AvailabilityFailureOutput
-        meaning
-        availableQuantity
-
-Operation exit bindings
-    successful exit
-        -> PlaceOrderOutput
-
-    Stock Failure exit
-        -> AvailabilityFailureOutput
-```
-
-Publication names the maximum material that is eligible for outward use. The Output declarations contain only the actual
-closed shapes, and the exit bindings state where those shapes apply. Output does not repeat Publication's Failure-source
-selection rules inside the carrier declaration.
-
-Ordinary host classes are preferred when the host language can express the required finite shape directly. The class is
-source evidence for the compiler, not final Contract authority and not a required runtime carrier.
-
-Output authoring contains no executable behavior. A constructor declaration provides structural source evidence; its
-execution has no Contract meaning.
-
-The V1 source profile does not use inheritance, generic type parameters, annotations, callbacks, lambdas, runtime DSLs,
-reflection discovery, or user-defined nested carrier graphs to encode Output meaning.
+Source interpretation follows ADR-0079. The remaining Output-specific authoring and direct-carrier decisions are
+deferred in Section 8.
 
 ### 5.2. Required-Coordinate Kotlin Form
 
-A simple one-form Output may be declared as an ordinary Kotlin class whose primary-constructor `val` properties expose
-the complete direct outward surface.
+A simple Named-coordinate Presentation may be expressed through an ordinary Kotlin class with primary-constructor
+`val` properties:
 
 ```kotlin
 class PlaceOrderOutput(
@@ -486,121 +347,45 @@ class PlaceOrderOutput(
 )
 ```
 
-The class name nominates the Output Presentation source declaration. Each direct property name must exactly preserve the
-name of the selected Operation Result coordinate. The spelling is source evidence for resolving that existing
-coordinate, not a second factual identity. The property's admitted scalar profile must preserve the selected Result
-coordinate's sort.
+The class nominates the Output declaration. Its properties express direct nominal coordinates and their declared
+value meanings under Sections 4.6–4.7. The names need not match the Operation Result; the correspondence belongs to
+Publication. Host class behavior provides no additional Output meaning.
 
-Property declaration order does not contribute to Output Contract meaning. The Output Presentation is a closed set of
-named outward coordinates rather than an ordered tuple; reordering the same declared coordinates does not change the
-Output Presentation.
-
-The compiler does not obtain Contract meaning from constructor invocation, generated accessors, object identity, JVM
-field layout, `equals`, `hashCode`, or `toString` behavior.
-
-A Java frontend may use a different natural host form when it lowers to the same canonical Output material. Java and
-Kotlin do not need identical surface spelling.
+Java and Kotlin may use different supported source forms that preserve the same declared presentation. The exact
+source profiles and carrier qualification are not completed by this example.
 
 ### 5.3. V1 Flatness Law
 
-V1 Output Presentation is flat for the same reason as V1 Input Presentation: a presentation is one boundary Contract,
-not a recursive container for more user-defined Contracts.
-
-The selected Output exposes one finite set of directly named coordinates. A direct coordinate may use an admitted
-primitive or approved closed immutable scalar leaf. A user-owned nested product, entity, record, collection graph,
-interface hierarchy, recursive node, or shared-reference structure does not become a nested Output Contract.
-
-External systems may use richer structures after the Kontrakt boundary. A replaceable adapter may also encode the flat
-Output into another protocol-specific structure outside that boundary. Neither changes the Output Contract.
-
-If a later Kontrakt version admits richer Output structure, that extension must define its Contract authority directly
-rather than inheriting structure from host object graphs.
+Source authoring must preserve the direct presentation surface defined in Section 4.6 and the constituent closure
+law of Section 4.16. A structured value is not a nested Output declaration.
 
 ### 5.4. Output Absence Uses the IDL Slot
 
-Output absence is not represented by an empty Kotlin carrier.
-
-The Operation's Output position uses the existing IDL explicit-absence law when no Output Presentation applies. This ADR
-does not introduce an Output-specific `NoOutput`, `EmptyOutput`, nullable return convention, or marker class.
-
-An omitted source declaration is not permission for the compiler or backend to infer outward-result absence.
+The authoring surface must express whole-Output absence through Section 4.10 rather than a carrier declaration.
 
 ### 5.5. Explicit Absence Source Law
 
-A source declaration that permits coordinate absence must express that distinction through explicit Kontrakt frontend
-vocabulary.
-
-Kotlin nullable types, Java nullable references, constructor defaults, serializer annotations, and omitted members do
-not provide Output absence authority. The exact Java and Kotlin spelling for an absence-capable coordinate remains open
-until the frontend can express it without hidden defaults, host `null`, or recursive carrier composition.
-
-This coordinate-level distinction is separate from explicit absence of the entire Output position in the IDL.
+A source form may express the presence and choice distinctions of Section 4.8 only through a complete and unambiguous
+mapping to their resolved meaning. Host-language defaults and implicit omission do not declare absence. The precise
+Java and Kotlin source forms remain deferred.
 
 ### 5.6. Output Has No User Mapping Layer
 
-V1 introduces no user-authored published-to-outward mapping layer.
+Output authoring declares presentation meaning, not source-to-target formation. The latter is authored under ADR-0058.
+There is no second mapper between the complete Published Target Information and the selected Output.
 
-An Output Presentation declares only its outward shape. The successful Operation Result or an established Failure
-remains the authoritative source material, and the Operation's explicit Output binding states which presentation applies
-to that exit. The presentation does not contain Result or Failure selectors and does not create a second target-value
-domain that must be populated through mapper code.
+### 5.7. Failure Output Authoring Boundary
 
-Output does not introduce separate outward aliases. For each binding, every declared property must resolve to an
-existing coordinate of that exact exit with the same declared name and compatible sort. Equal spelling is resolution
-evidence only; canonical Result or Failure identity remains the factual authority.
-
-The compiler resolves each binding as a deterministic one-to-one projection and checks that every selected coordinate is
-allowed by the applicable Publication. A declaration that would require renaming, a new value, cross-exit material,
-ambiguous runtime lookup, or transformation is invalid rather than delegated to a user mapper.
-
-### 5.7. Failure Output Uses the Same Shape Discipline
-
-A Failure Output Presentation is authored with the same flat immutable shape discipline as a successful Output
-Presentation. It does not embed the Failure source selector that causes it to apply.
-
-For example, when the bound Failure already contains Publication-authorized coordinates named `meaning` and
-`availableQuantity`, an outward Failure shape may be declared as:
-
-```kotlin
-class AvailabilityFailureOutput(
-    val meaning: String,
-    val availableQuantity: Long,
-)
-```
-
-The same `AvailabilityFailureOutput` may be bound to several distinct Failures when each one independently provides
-those same named coordinates with compatible sorts and Publication authorizes them. A Failure that needs a different
-outward shape binds to another Output Presentation. Failure count therefore does not imply an equal number of Output
-Presentation classes.
-
-The exact IDL spelling used to state those Failure-to-Output bindings remains frontend work. The semantic requirement is
-not deferred: the binding is explicit, belongs outside the Output carrier, and never follows merely from Publication or
-Policy.
+A separate Failure-specific authoring or binding law is not established here (Section 4.12).
 
 ### 5.8. Canonical Output Presentation and Binding Material
 
-Canonical Output Presentation material preserves only what is required to reproduce the declared outward shape:
+The reusable Output declaration and its selection context are distinct. Canonical Output meaning must preserve the
+presentation defined in Section 4 without incorporating Publication's source-to-target formation relation. The
+selected Output has its own Authority and Version under ADR-0053.
 
-```text
-Output Presentation identity
-Output Version
-closed set of outward coordinate names
-outward value sorts and approved scalar profiles
-presence law for each coordinate
-outward structural bounds required by the selected scalar profiles
-```
-
-Source-specific projection belongs to canonical Output binding material rather than to the reusable presentation shape:
-
-```text
-Operation and exit identity
-bound Output Presentation identity
-resolved source coordinate identities corresponding one-to-one to the Output coordinates
-```
-
-Host class names may remain source attribution material where needed by tooling, but JVM construction rules, object
-identity, nullable-reference representation, serializer configuration, framework annotations, user mapper code, and
-physical layout do not survive as Output authority.
+The detailed Definition determinants, Resolved HIR and Established Material laws remain to be completed. This section
+does not establish a new Binding Material or Reference Domain.
 
 ---
 
@@ -608,181 +393,73 @@ physical layout do not survive as Output authority.
 
 ### 6.1. Contract Processing
 
-Output Presentation owns the outward structural requirement. Kontrakt resolves each explicit Output binding against the
-authoritative material of its established successful or Failure exit, checks the applicable Publication authority, and
-establishes only a conforming outward result. These judgments belong to Contract-machine processing rather than to user
-implementation.
+Kontrakt must satisfy the Output obligation using the lawful supply of Section 4.5. User implementation does not own
+that obligation. The decision on a distinct actual Judgment and its outcome law remains deferred.
 
-The physical form used while carrying out that processing is not Contract authority. A backend may allocate a host
-object, write a primitive layout, materialize a generated carrier, or erase an intermediate carrier entirely without
-changing the canonical outward result.
+### 6.2. Representation Freedom
 
-### 6.2. Backend Representation
-
-A backend receives resolved Contract material and implements the physical representation needed by Kontrakt processing.
-It does not decide which Result material is selected, whether sealed material may leave, or what outward shape is valid.
-
-Publication checking and Output materialization may be fused into one optimized physical path, but that optimization
-must preserve the logical wall around sealed Core material. No fused path may use a sealed coordinate merely because it
-is physically convenient.
-
-Physical sentinels, presence bits, tags, offsets, or language-specific references remain implementation details. A
-backend may represent a declared absence state with a null reference only when that choice is private to the backend and
-preserves every Contract-visible distinction.
+The logical distinction between Publication and Output does not mandate distinct physical representations or a
+separate execution step. Any realization must preserve their respective obligations and the external-material
+boundary. Representation cannot create or change Contract authority.
 
 ### 6.3. Encoding and Transport Are Outside Output Authority
 
-Output Presentation does not choose a wire encoding or transport.
-
-JSON, a binary protocol, an RPC framework, a file format, a database row, a network frame, or another carrier may be
-used afterward. Their rules do not become Output Contract meaning merely because they carry the result.
-
-A separate system may impose an encoding or transport contract of its own. This ADR does not deny that such obligations
-can be Contracts; it only keeps them out of Output Presentation authority.
+Encoding and transport are external obligations under Section 4.11. They do not determine Output meaning.
 
 ### 6.4. External Adapters Begin After the Output Boundary
 
-An external adapter receives only a conforming outward result. It must not reach back into Publication material or Core
-material to enrich that result.
+An external adapter acting on the Output result receives the external material established under Section 4.1. It has
+no authority through Output to obtain additional internal information. Any further transformation belongs to the
+external activity, not to the established Output.
 
-If the adapter adds protocol metadata, wraps the result, changes names, drops fields, invents defaults, or otherwise
-changes the shape for its own environment, that new representation belongs to the outside system. It is not another
-Kontrakt Output result unless a separate Contract boundary explicitly governs it.
+### 6.5. Contract Preservation
 
-### 6.5. Backend Architecture Constraints
-
-This ADR does not choose one runtime Output IR or carrier representation.
-
-Any backend must preserve these dependency laws:
-
-```text
-Output Presentation -> sealed Core material       forbidden
-Output processing   -> undeclared outward material forbidden
-external adapter    -> Output Contract authority   forbidden
-```
-
-Compiler caches may reuse resolved Output material but cannot create or alter authority. Incremental and clean builds
-must lower the same source Contract to the same canonical Output meaning.
+The compiler's representation and Product consumption remain governed by their owning laws, including ADR-0073 and
+ADR-0075. No implementation strategy may broaden the lawful supply of Section 4.5 or the external authority boundary
+of Section 4.18.
 
 ---
 
 ## 7. Verification, Determinism, and Incremental Extensibility
 
-The verifier must require the successful Output position to resolve explicitly according to the IDL slot law: to one
-exact Output Presentation when selected, or to explicit absence where that position permits absence. Every Failure that
-is intended to establish its own outward result must likewise have an explicit Output binding.
+Verification must preserve the Output-specific obligations in Sections 4–6. The exact Definition and actual
+application judgment criteria will be completed with their respective establishment laws. Verification cannot infer
+an undeclared selection or repair a presentation by introducing a formation relation.
 
-Each Output declaration must define one finite closed outward structural space. Runtime discovery, inherited membership,
-recursive host traversal, open extension fields, and undeclared alternatives are invalid.
+Changing a direct coordinate's nominal identity, presence law or resolved value meaning changes the presentation
+subject to ADR-0053. A change to Publication's formation relation is not by itself a change to that presentation.
+The affected relation must still satisfy the applicable selection and formation laws.
 
-For every binding, each Output-selected value must resolve one-to-one by preserved name and compatible sort to existing
-material of that exact established Result or Failure. That material must be within the outward authority granted by the
-applicable Publication. Publication may authorize material that a particular Output does not select; this does not make
-Output another Publication judgment.
-
-No sealed Core material may appear through Output, and no Output declaration may require creation of a new factual
-value.
-
-An absence-capable coordinate must have its allowed presence cases explicitly declared. Host `null`, constructor
-defaults, serializer omission, and backend sentinels do not satisfy that declaration.
-
-Whole-Output absence follows the existing IDL slot law. It is not represented by an empty carrier or inferred from a
-host return convention.
-
-Exit selection follows already-established authoritative material and explicit Output binding. An Output declaration
-cannot contain a predicate, callback, lookup, Failure selector, or arbitrary expression that decides which exit or
-presentation applies.
-
-The compiler must reject Output calculations, constants used as undeclared domain material, value-producing
-transformations, and any declaration that requires runtime name matching, reflection discovery, or user-authored mapper
-behavior to determine the outward result.
-
-Renaming an Output coordinate is invalid because Output must preserve the selected Result or Failure coordinate name.
-Changing declaration order alone does not change the Output Contract. Changing allowed presence, value sort, scalar
-bound, or structural membership does change the Output Contract and is subject to Version rules.
-
-Build strategy does not alter the result. Clean compilation, incremental compilation, cache reuse, and parallel
-execution must agree on canonical Output material and on verifier decisions.
-
-Incremental invalidation follows exact dependencies. A Publication change invalidates the compatibility result for any
-Output binding that selects affected material. A binding change invalidates its resolved projection without changing the
-reusable Output Presentation when that presentation's shape is unchanged. A pure backend representation change does not
-invalidate the Output Contract when canonical meaning is unchanged.
+Compiler Product validity and lawful reuse follow ADR-0075. Clean and incremental computation must preserve the
+same Output meaning under Section 4.14. Detailed Output observation and dependency requirements remain deferred.
 
 ---
 
 ## 8. Deferred Decisions
 
-The exact Kotlin and Java source spelling for absence-capable coordinates remains open. The semantic distinction is not
-open: coordinate absence must be explicit Contract material rather than host `null` or hidden omission.
+The exact Java and Kotlin authoring forms, including whole values and absence-capable coordinates, remain open. The
+presentation distinctions in Section 4 are not deferred. The detailed authoring profile and direct-carrier eligibility
+must be resolved against ADR-0073 and ADR-0079.
 
-V1 introduces no user-authored source-to-target mapping language. Output preserves selected Result and Failure
-coordinate names rather than creating aliases or a second naming domain.
+The exact IDL binding and composition law, Definition determinants and identity rules remain to be completed. The
+Resolved Output HIR, its Protocol and seal, and Definition Establishment must provide the target meaning required by
+ADR-0058 without introducing a cyclic dependency on Publication.
 
-The exact frontend spelling for binding many Failure exits to Output Presentations remains open. The semantics are
-fixed:
-Publication authorization does not imply an Output binding, the binding is explicit, several distinct Failures may reuse
-one compatible Output Presentation, and that reuse does not merge their Failure identities.
+The independent actual Judgment, its result law and the need for an Output Occurrence remain open. Subsequent work
+must define the exact actual supply relation, any required Basis and the legal observations of established Output
+meaning. These decisions must preserve Section 4.5 without repeating Publication's judgment.
 
-V1 remains flat. Rich nested outward presentation is not admitted by this ADR. If a later version adds a controlled
-nested structural vocabulary, it must do so without recursive user-defined Contract composition or hidden host object
-graph authority.
+Failure outward formation remains deferred to the applicable Failure and Publication laws (Section 4.12). Diagnostic
+Evidence and Retention do not acquire Output disclosure authority through their own observation law.
 
 The exact package names of Kontrakt-owned Output frontend vocabulary are implementation-facing API work and do not
 become canonical Contract identity.
 
-Diagnostic Evidence / Retention remains the next Contract decision. Diagnostic material does not become Output material
-unless Publication first grants outward authority under ADR-0058.
-
-ADR-0046, ADR-0048, and ADR-0049 contain older Output assumptions that require later reconciliation where they conflict
-with this ADR, including a universally required concrete Output Presentation, nullable Input/Output presentation
-conventions, direct Publication-to-Output mapping, `data class` examples, or other superseded source rules.
-
-These deferred decisions do not reopen the explicit Output-position law, the closed structural-space law, explicit
-absence, Publication separation, or the rule that Output authority ends at the machine boundary.
+ADR-0046, ADR-0048 and ADR-0049 contain older Output assumptions that require later reconciliation where they conflict
+with the revised presentation and formation laws. Other owning ADRs are not revised here.
 
 ---
 
 ## 9. Consequences
 
-### Positive
-
-The Contract Machine has one explicit final outward boundary. Core Result and Failure representations cannot become
-external APIs by convenience.
-
-Publication and Output retain separate authorities: Publication defines the maximum Result and Failure material eligible
-for outward use, while Output fixes the actual shape selected from that authorized material for each bound exit.
-
-Absence is no longer dependent on `null`, defaults, serializer behavior, or sentinel conventions. Whole-Output absence
-continues to use the existing IDL slot law, while coordinate absence remains explicit presentation meaning when used.
-
-The same canonical Output may be realized by different backends without changing the Contract. External protocols and
-frameworks remain replaceable because they begin after the Output boundary.
-
-Input and Output remain symmetric presentation positions around the machine, while the surrounding Contracts on each
-side retain their own authorities.
-
-### Negative
-
-Explicit outward structure requires more source information than returning an arbitrary host object or letting a
-serializer discover fields.
-
-Publication and Output are independently authored, so compiler verification must check each success or Failure Output
-binding against the applicable outward authority before the machine can establish that outward result. Failure-rich
-Operations also require explicit binding information, although compatible Failures may share one Output Presentation.
-
-Explicit absence requires dedicated frontend vocabulary rather than familiar nullable host types. V1 deliberately
-rejects some convenient host-language forms until that vocabulary is ratified.
-
-Flat V1 Output may require adapters when an outside protocol expects nested or open-ended structures.
-
-### Neutral
-
-Output Presentation does not promise that an outside consumer will receive, understand, store, or correctly use the
-result. Those are different obligations beyond this machine boundary.
-
-A backend may physically fuse Publication checking and Output materialization, erase carriers, or use backend-specific
-presence representations. Such optimization does not merge their Contract authorities.
-
-Output remains versioned Contract material. External evolution is expressed through explicit Contract change rather than
-through undeclared fields under an open shape.
+Deferred until the remaining Output Contract decisions are complete.
