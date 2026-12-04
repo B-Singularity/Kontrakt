@@ -91,10 +91,14 @@ inherit internal authority (Section 4.18).
 
 ### 4.3. Output Selection Is Explicit
 
-The Operation's Output position selects one Output Presentation or uses explicit absence under the applicable IDL slot
-law (ADR-0046 and ADR-0047). The selected presentation is independent of the source structure of the Operation Result.
-The applicable relation must identify that Output exactly; neither an implementation return type nor successful
-Publication selects it by implication.
+The Operation's Output position identifies one Output Definition under the IDL slot law of ADR-0046 and ADR-0047.
+It may select an independent declaration or designate a Kontrakt-owned Whole-value Presentation (Section 5.2).
+Explicit absence follows Section 4.10.
+
+The selection is independent of the Operation Result structure. A selected Output requires lawful Publication
+formation for that Definition under ADR-0058 and ADR-0088 Section 7.4, even when the source and target meanings agree.
+The presence of a Result alone does not require outward presentation. Neither Result absence nor Output absence
+introduces a synthetic completion value. Composition owns the legality of the complete outward path.
 
 Failure outward presentation is outside the presently established supply law (Section 4.12).
 
@@ -116,10 +120,9 @@ has no access to sealed Core material or independent access to Diagnostic Eviden
 cannot revise an established Operation or Publication outcome or change Core state. Other Contract authority remains
 with its owning Contract.
 
-The Output obligation is distinct from the formation obligation: the supplied information must appear as a complete
-outward result under the declared presentation, preserving its meaning. Satisfaction of this obligation requires no
-second judgment of an already established Publication formation law. The distinction in authority does not require
-another computation or separately materialized information.
+The Output obligation concerns the external presentation of the formed information, as defined in Section 4.19.
+It owns neither selection among competing Publication results nor their combination. The applicable Composition
+supplies the required relation.
 
 ### 4.6. The Outward Structural Space Is Closed
 
@@ -231,9 +234,10 @@ Prior Output establishment supplies no shortcut to that authority.
 
 ### 4.14. Output Presentation Is Deterministic
 
-For the same applicable Output meaning and lawfully supplied complete information, every valid realization must
-establish the same outward presentation meaning. Implementation choices cannot determine any of its distinctions.
-An established Output result remains unchanged by later judgments or Contract revisions.
+The same applied Output meaning and determining material must yield the same judgment under Section 4.19.1.
+For the same lawful supply, every conforming realization must establish the same outward presentation meaning.
+Implementation choices cannot determine its distinctions. An established Output result remains unchanged by later
+judgments or Contract revisions.
 
 ### 4.15. Resolved Value Meaning and Output Use Law
 
@@ -315,29 +319,150 @@ The exclusion of behavior and capability follows ADR-0073 Sections 5.3–5.5 and
 A capability remains excluded even if represented as an immutable scalar. A reference-valued description does not
 itself grant dereference authority. No external value may depend on a live internal object for its complete meaning.
 
+### 4.19. Actual Output Judgment
+
+#### 4.19.1. Judgment Criterion
+
+Output judges whether the lawfully supplied information satisfies its declared presentation as external material.
+The judgment has three conditions:
+
+- **Presentation Conformance:** The outward presentation satisfies the selected Output meaning under Sections 4.6–4.8
+  and 4.15–4.17.
+- **Information Correspondence:** The entire presented information preserves the meaning supplied under Section 4.5.
+  Presentation Sameness under Section 4.17 governs the comparison of legal values.
+- **External Boundary Conformance:** The result satisfies the immutability and authority isolation laws of Sections
+  4.16 and 4.18.
+
+For example, a presentation with a valid `amount` coordinate does not satisfy Output if the presented amount differs
+from the amount formed by Publication. Shape conformance alone cannot establish information correspondence.
+
+The judgment consumes the established Publication result rather than repeating its formation judgment or outward
+authorization. Output introduces no user-defined predicate or additional formation law. A separately performed
+check is not required when satisfaction of the obligation is already established lawfully. Judgment ownership remains
+with Output.
+
+#### 4.19.2. Whole Judgment and Outcome
+
+One judgment covers the complete presentation for the applicable Output application. Direct coordinates and their
+constituents do not establish independent Output judgments. Output establishes one whole outcome:
+
+- **`Presented`:** The complete presentation satisfies Section 4.19.1. The Established Outward Result is external
+  material under Section 4.1.
+- **`Refused`:** An entered Output judgment establishes a violation of its presentation obligation. No Established
+  Outward Result is formed.
+
+Partial conformance grants no external-material authority. Every independently ascertainable violation retains its
+attribution; a violation cannot justify inventing a result for a judgment whose determining information is no longer
+trustworthy. The complete judgment law of ADR-0067 Section 15 applies within Output's own scope.
+
+#### 4.19.3. Judgment Entry and Exceptional Boundary
+
+Lawful entry requires the complete Basis and applicable relation of Section 5.10.1. Non-entry under ADR-0063 Section
+4.7.2
+is not `Refused`. In particular, a refused Publication or information formed for another Output cannot establish an
+Output refusal merely by failing to supply the required meaning.
+
+`Refused` requires an actual, established violation of Section 4.19.1. A compiler or realization failure alone does
+not establish that result. An incomplete or indeterminate judgment and an unavailable observation follow their
+owning laws in ADR-0063, ADR-0057 and ADR-0074. The latter remains Proposed. Later delivery failure is governed by
+Section 4.11 and does not revise the Output outcome. Section 4.5 preserves prior Contract outcomes.
+
+### 4.20. Definition Meaning and Completeness
+
+An Output Definition is determined by two elements:
+
+**Direct Presentation Surface**
+
+Defines the presentation form and, for a Named-coordinate Presentation, its complete nominal direct coordinate
+surface under Sections 4.6–4.7.
+
+**Resolved Presentation Value Meaning**
+
+Defines the complete meaning of the whole value or each direct coordinate. It includes the constituent relations
+and semantic bases that determine the presentation under Sections 4.8 and 4.15–4.18. Exact separately owned Law
+or Definition references participate where they determine that meaning; interpretation evidence alone is not a
+meaning determinant.
+
+The selected Operation and Publication do not determine this Definition. Their selection and actual supply belong
+to the applicable relations. The Occurrence Basis Requirement Law belongs to this meaning as defined in Section 5.10.1.
+
+#### 4.20.1. Context Independence
+
+An Output Authority at one Version must have the same complete Definition Meaning in every selecting context.
+Multiple Operations may select that Definition without incorporating their Result or Publication Mapping into it.
+Neither the order of selection nor a default context can resolve conflicting meanings. The exact selection relation
+belongs to the IDL Binding (Section 5.8.3).
+
+#### 4.20.2. Semantic Equality
+
+Definition Meaning Equality requires equality of both determinants under their owning laws. A matching host shape
+or equal actual values cannot substitute for that comparison. Presentation Sameness remains the value relation of
+Section 4.17.
+
+Source provenance and realization do not determine equality. Nominal coordinate order follows Section 4.7.
+Definition Meaning Equality does not merge distinct Authorities or Versions. Equality of a narrower observation
+has only the scope defined by its Protocol; ADR-0075 governs current validity and lawful reuse.
+
+### 4.21. Definition Identity and Version
+
+The Authority and Version identify one complete Output Definition under ADR-0053 and ADR-0063 Section 6. No additional
+Authority-Local Definition Coordinate is required. Direct coordinates and their constituents have no separate
+Contract Version.
+
+An independent user-owned Output follows the explicit Version declaration law of ADR-0053. For direct Value Type
+authoring (Section 5.2), Kontrakt owns the standard Whole-value Output Authority for the exact resolved value domain
+and manages its Version. The user need not declare a Version for that selection. The applicable contract environment
+must determine the exact Version; the host type spelling or a compiler release number cannot determine it by itself.
+
+Selecting the same standard Definition from another Operation creates another selection, not another Output Authority.
+Identical type spellings do not establish that the resolved domains or applicable Versions agree. Independent user-owned
+Definitions retain their identity even when their presentation meanings agree with a standard Definition.
+
+A change to Definition Meaning under the same Authority requires a different Version. The owner of the Authority bears
+that responsibility. A change of representation or implementation that preserves the complete meaning requires no new
+Version. Selection of a different value domain is distinct from revision of an existing Authority.
+
 ---
 
 ## 5. V1 User Authoring API and Canonical Output Material
 
 ### 5.1. Frontend Discipline
 
-An Output declaration expresses one immutable outward presentation. It declares the target meaning independently of
-the Publication relation (Section 4.7). A supported host declaration is source evidence for that meaning, not a
-required runtime carrier. Ordinary host classes are preferred where they express the complete declared surface.
+Output authoring declares a single outward presentation independently of the Publication relation. The existing IDL
+slot supports direct Value Type authoring and selection of an eligible host declaration (Section 5.2). No separate
+Output DSL or split declaration is needed.
 
-Output authoring contains no executable behavior. A constructor provides structural
-source evidence; its execution has no Contract meaning. The V1 source profile does not use inheritance or generic
-type parameters to encode Output declarations. Annotations and runtime DSLs do not define Output meaning under
-that profile. Runtime discovery and recursive Contract composition are excluded. These restrictions on authoring
-do not exclude closed resolved generic value meanings under Section 4.15.
+Source eligibility follows ADR-0047 and ADR-0073. A host declaration provides structural evidence under Section 4.6;
+constructor execution does not form Output information. The V1 authoring profile excludes inheritance as a means of
+composing Output declarations and does not admit unresolved declaration type parameters. Closed resolved generic
+value meanings remain eligible under Section 4.15. Source interpretation follows ADR-0079.
 
-Source interpretation follows ADR-0079. The remaining Output-specific authoring and direct-carrier decisions are
-deferred in Section 8.
+### 5.2. Output Authoring Forms
 
-### 5.2. Required-Coordinate Kotlin Form
+#### 5.2.1. Whole-value Presentation
 
-A simple Named-coordinate Presentation may be expressed through an ordinary Kotlin class with primary-constructor
-`val` properties:
+A direct Value Type in the IDL Output slot designates the corresponding Kontrakt-owned Whole-value Presentation
+under Section 4.21. For example:
+
+```text
+flow:
+    output Long
+```
+
+The same form permits an eligible closed structured value:
+
+```text
+flow:
+    output List<String>
+```
+
+Neither declaration requires a user-defined carrier or a separate Output declaration. The direct type must resolve
+to a complete eligible value meaning under Section 4.15.
+
+#### 5.2.2. Named-coordinate Presentation
+
+A supported host declaration can express the named surface directly. For example, a Kotlin final class with
+primary-constructor `val` properties:
 
 ```kotlin
 class PlaceOrderOutput(
@@ -347,12 +472,39 @@ class PlaceOrderOutput(
 )
 ```
 
-The class nominates the Output declaration. Its properties express direct nominal coordinates and their declared
-value meanings under Sections 4.6–4.7. The names need not match the Operation Result; the correspondence belongs to
-Publication. Host class behavior provides no additional Output meaning.
+A Kotlin data class or Java 17+ record may express the same kind of presentation:
 
-Java and Kotlin may use different supported source forms that preserve the same declared presentation. The exact
-source profiles and carrier qualification are not completed by this example.
+```java
+public record PlaceOrderOutput(
+        String orderId,
+        long amountMinor,
+        String currency
+) {
+}
+```
+
+These examples show the payload surface; the required user-owned Version declaration is governed by ADR-0053 (Section
+4.21) and is omitted here. It does not introduce an outward coordinate.
+
+The IDL selects the declared Output:
+
+```text
+flow:
+    output PlaceOrderOutput
+```
+
+The declaration nominates an independent Output Authority; its resolved direct coordinates supply the presentation
+meaning. Section 4.6 distinguishes this form from direct Whole-value authoring, even if it has only one coordinate.
+
+#### 5.2.3. Zero-Adapter Direct Carrier
+
+A selected host declaration may provide both source evidence and the external carrier when it realizes the complete
+immutable presentation and passes the applicable ADR-0073 gate. The direct-support path includes the forms in
+Section 5.2.2. A direct Whole-value declaration likewise requires no additional carrier declaration.
+
+Carrier eligibility does not make a host object's identity part of the Output Definition. Section 6.2 governs
+representation freedom. A source declaration that cannot preserve all distinctions of the presentation is not an
+eligible direct carrier.
 
 ### 5.3. V1 Flatness Law
 
@@ -366,8 +518,8 @@ The authoring surface must express whole-Output absence through Section 4.10 rat
 ### 5.5. Explicit Absence Source Law
 
 A source form may express the presence and choice distinctions of Section 4.8 only through a complete and unambiguous
-mapping to their resolved meaning. Host-language defaults and implicit omission do not declare absence. The precise
-Java and Kotlin source forms remain deferred.
+mapping to their resolved meaning. Host-language defaults and implicit omission do not declare absence.
+The applicable host representation must satisfy ADR-0073.
 
 ### 5.6. Output Has No User Mapping Layer
 
@@ -378,14 +530,662 @@ There is no second mapper between the complete Published Target Information and 
 
 A separate Failure-specific authoring or binding law is not established here (Section 4.12).
 
-### 5.8. Canonical Output Presentation and Binding Material
+### 5.8. Resolved Output HIR
 
-The reusable Output declaration and its selection context are distinct. Canonical Output meaning must preserve the
-presentation defined in Section 4 without incorporating Publication's source-to-target formation relation. The
-selected Output has its own Authority and Version under ADR-0053.
+Output specializes the Resolved HIR Candidate Protocol of ADR-0071 Section 8.9. Both authoring forms of Section 5.2
+resolve to the same Candidate vocabulary. The Definition and its IDL selection remain distinct subjects.
 
-The detailed Definition determinants, Resolved HIR and Established Material laws remain to be completed. This section
-does not establish a new Binding Material or Reference Domain.
+#### 5.8.1. Candidate References
+
+Output defines three typed reference domains:
+
+```text
+OutputDefinitionCandidateRef
+OutputIDLBindingCandidateRef
+ResolvedOutputCoordinateRef
+```
+
+`OutputDefinitionCandidateRef` designates one current Definition Candidate at its exact Output Authority and resolved
+Version candidate coordinate (Section 4.21). It is not an Established Definition Reference.
+
+`OutputIDLBindingCandidateRef` designates one Operation-local Output selection. Different selections of the same
+Definition retain distinct Binding Candidate References. The typed domain preserves the Output role without an
+additional role coordinate.
+
+`ResolvedOutputCoordinateRef` designates an unambiguous direct nominal coordinate within its exact
+`OutputDefinitionCandidateRef`. Neither a source location nor a constituent of the coordinate's value identifies
+a direct coordinate. A conflicting nominal declaration has no unique coordinate reference; the complete conflicting
+surface remains observable under Section 5.8.2.
+
+A Target Designation distinguishes the whole value of an exact `OutputDefinitionCandidateRef` from an exact
+`ResolvedOutputCoordinateRef` within that Definition. Whole-value designation follows Section 4.7. It needs no
+separate Reference Domain or synthetic coordinate. Designation alone does not establish lawful formation.
+
+#### 5.8.2. Complete Definition Candidate Meaning
+
+The Candidate exposes both determinants of Section 4.20 in resolved form. Meaning owned by another producer remains
+available through its exact reference and legal observation. Required qualification evidence follows ADR-0071 and
+does not become an additional determinant.
+
+**Direct Presentation Surface**
+
+Preserves the declared presentation form and its whole-value designation meaning where provided. A Named-coordinate
+surface retains every nominal declaration, including its multiplicity before judgment. For example:
+
+```text
+amount: Long
+amount: Int
+```
+
+Both resolved declarations remain part of the Candidate; neither takes precedence. Section 5.8.1 governs their
+referenceability. An otherwise resolved empty named surface remains available for the Definition Judgment.
+
+**Resolved Presentation Value Meaning**
+
+Preserves the complete interpreted value meaning of the whole value or each direct coordinate. The governing
+presentation laws and meaning-determining semantic references of Section 4.20 must be resolved before Seal.
+
+The common source interpretation law of ADR-0079 applies to both authoring forms. Interpretation must determine
+whether the IDL designates a direct Value Type or selects an independent Output declaration. Publication's Target
+Designation is resolved against the declared Output meaning, not by discovering new coordinates in a host object.
+Neither the Publication Mapping nor actual supplied information is a component of this Candidate.
+
+#### 5.8.3. Output IDL Binding Candidate
+
+A Binding Candidate identifies the exact selecting `OperationDefinitionCandidateRef` and selected
+`OutputDefinitionCandidateRef`. It requires no additional qualifier. The Publication relation and its Target
+correspondence remain under ADR-0058.
+
+Every selection must preserve the consistency law of Section 4.20.1. The complete current set of relevant contexts
+must agree; previously observed contexts cannot establish completeness for a changed set. Conflicting meanings at
+one Authority and Version cannot form a unique Definition Candidate. Common coverage and contextual consistency
+follow ADR-0071 and ADR-0077.
+
+The Binding Candidate remains independent of Definition Meaning. Explicit absence under Section 4.10 creates no
+Binding Candidate.
+
+#### 5.8.4. Resolved Output HIR Candidate Protocol
+
+The reference domains of Section 5.8.1 support the following observations under ADR-0071 Section 8.9:
+
+```text
+Output Definition Candidate Projection
+    exact OutputDefinitionCandidateRef
+    complete Output Definition Candidate meaning
+
+Output IDL Binding Candidate Projection
+    exact OutputIDLBindingCandidateRef
+    exact selecting OperationDefinitionCandidateRef
+    exact selected OutputDefinitionCandidateRef
+
+Fine-Grained Semantic Projections
+    Output Candidate Target Surface Projection
+    Output Selected Target Meaning Projection
+    Output Selection Projection
+```
+
+The **Output Definition Candidate Projection** exposes the Authority, resolved Version candidate coordinate and
+complete meaning of Section 5.8.2, with required evidence. Definition Meaning Equality follows Section 4.20.2.
+Equality of the observation also preserves the exact subject and exposed reference correspondence.
+
+The **Output IDL Binding Candidate Projection** exposes the complete relation of Section 5.8.3. Equality concerns
+that selection, not the selected Definition's value meaning or its compatibility with Publication.
+
+**Output Candidate Target Surface Projection**
+
+Exposes the complete declared target surface of one exact `OutputDefinitionCandidateRef`. The observation identifies
+the presentation form and whether the declaration provides a whole-value designation. For a named surface it exposes
+every direct nominal declaration, including multiplicity and each unambiguously referenceable
+`ResolvedOutputCoordinateRef`. Empty and conflicting surfaces remain observable.
+
+Publication uses this observation to prepare Target Coverage under ADR-0058 Section 4.6.1 without observing every
+value meaning. Equality covers the presentation form and nominal composition, including multiplicity, whole-value
+designation availability in the declared surface and exposed reference correspondence. Declaration order is not
+significant. A change confined to value meaning need not change the surface content. This observation does not judge
+target eligibility or Formation completeness.
+
+**Output Selected Target Meaning Projection**
+
+Exposes the complete resolved meaning of one exact Target Designation within the Definition:
+
+```text
+exact OutputDefinitionCandidateRef
++ exact resolved target designation within that Definition
+    -> complete resolved target meaning
+```
+
+The selected target may be the whole value or a direct coordinate (Section 5.8.1). The complete whole-value meaning
+includes its required constituent relations. Observation of one direct coordinate does not require unrelated coordinate
+meanings. Equality preserves the exact subject, designation and complete selected meaning. An unresolved designation
+or unavailable observation cannot supply a target meaning or establish its absence.
+
+The two target projections support different information requirements of Publication. The former supplies the
+complete target extent; the latter supplies the meaning required to prepare a particular Formation Relation. Neither
+assumes Publication's judgment authority.
+
+**Output Selection Projection**
+
+Observes the exact Operation at the Output role under the common single-selection law of ADR-0071 Section 8.2:
+
+```text
+Output Selection Projection
+    exact OperationDefinitionCandidateRef
+    Selected
+        exact OutputIDLBindingCandidateRef
+```
+
+```text
+Output Selection Projection
+    exact OperationDefinitionCandidateRef
+    Explicit Absence
+```
+
+Equality covers the selecting subject and complete selection state. Explicit Absence creates no Binding Candidate.
+An unresolved or competing selection, or an unavailable observation, does not establish absence. The observation
+alone does not establish the legality of omitting Output.
+
+**Example**
+
+For `PlaceOrderOutput` in Section 5.2.2, assume complete interpretation and qualification. `O` identifies its exact
+Definition Candidate and `V` denotes its resolved Version candidate coordinate. The example expands only the target
+`amountMinor` in the selected-target observation.
+
+```text
+Output Definition Candidate Projection
+    OutputDefinitionCandidateRef O
+    Authority PlaceOrderOutput
+    resolved Version candidate coordinate V
+    Named-coordinate Presentation
+        orderId -> complete resolved text meaning
+        amountMinor -> complete signed 64-bit integer meaning
+        currency -> complete resolved text meaning
+
+Output Candidate Target Surface Projection
+    Definition O
+    Named-coordinate Presentation
+        orderId -> ResolvedOutputCoordinateRef I
+        amountMinor -> ResolvedOutputCoordinateRef M
+        currency -> ResolvedOutputCoordinateRef C
+
+Output Selected Target Meaning Projection
+    Definition O
+    target M
+    complete signed 64-bit integer meaning
+
+Output IDL Binding Candidate Projection
+    OutputIDLBindingCandidateRef B
+    selecting OperationDefinitionCandidateRef OP
+    selected OutputDefinitionCandidateRef O
+
+Output Selection Projection
+    Operation OP
+    Selected B
+```
+
+The surface example abbreviates any whole-value designation supplied by the declaration. The complete observation
+preserves that distinction. For `output Long`, the corresponding surface and selected-target observations are:
+
+```text
+Output Candidate Target Surface Projection
+    Definition W
+    Whole-value Presentation
+
+Output Selected Target Meaning Projection
+    Definition W
+    whole-value designation
+    complete signed 64-bit integer meaning
+```
+
+`W` denotes the exact Candidate of the applicable Kontrakt-owned Authority and Version. These are logical observations;
+the reference labels do not prescribe a physical representation. The complete Definition observation follows the same
+Protocol for both forms.
+
+**Legal Observation**
+
+Completeness and equality concern each declared observation. An omission from a narrower projection is not semantic
+absence. Cross-generation correspondence, current reference validity and reuse follow ADR-0071 and ADR-0075.
+Projections create no independent HIR subject or additional Contract authority.
+
+#### 5.8.5. HIR Seal and Establishment Handoff
+
+Seal follows ADR-0071 Section 4.8. Output requires the complete determinants of Section 5.8.2, contextual consistency
+under Section 5.8.3 and the required exact semantic references. Source interpretation and qualification must be
+complete. Each Binding must identify a referenceable Definition, with the required observations available in a
+coherent HIR scope.
+
+A complete but unlawful presentation, such as a duplicate coordinate or an empty named surface, remains subject
+to the Definition Judgment. Unresolved value meaning or an ambiguous required Target Designation cannot supply
+complete meaning for its dependent Candidate. Conflicting Definition meanings under the same Authority and Version
+cannot be sealed as one Definition. A competing selection cannot be observed as a completed single selection.
+
+Common Candidate isolation under ADR-0071 Section 6 allows independent sealed Candidates to remain visible despite
+unrelated interpretation failure. Individual visibility does not complete the enclosing selection scope. Seal
+certifies resolution, not satisfaction of Output law.
+
+Handoff follows ADR-0071 Sections 7 and 8.9.3. Definition Establishment requires the legal Candidate observations
+and the authoritative Version prerequisite under ADR-0053 and ADR-0063. All meaning and evidence needed for the
+judgment must be available; missing interpretation cannot be reconstructed at Establishment. Once its lawful entry
+conditions are met, the Definition Judgment may be performed early without repeating an already established check.
+An interpretation failure does not establish a Refusal for a judgment that never entered.
+
+Established consumers use Section 5.11 rather than treating HIR observations as authoritative results.
+Output Definition Establishment and Binding follow Section 5.9.
+
+### 5.9. Output Definition Establishment and Binding
+
+#### 5.9.1. Definition Judgment
+
+An Output role must first be assigned under ADR-0071 Section 4.12. An eligible host declaration alone does not
+establish an Output Contract. Once its Candidate is complete, the Definition may be established independently of
+the Operation that selects it.
+
+Under ADR-0063, the judgment consumes the complete Definition Candidate of Section 5.8.2 from Visible HIR and
+requires its authoritative Version Binding. It judges the declared surface under Sections 4.6–4.8 and the
+resolved value meaning under Sections 4.15–4.18. Interpretation and qualification remain with their respective
+owners; the judgment does not perform them again.
+
+```text
+complete resolved Candidate
++ legal Output Definition meaning
+    -> Established Output Definition
+
+complete resolved Candidate
++ meaning that violates the Output Definition law
+    -> Output Definition Refusal
+```
+
+Establishment concerns the whole Definition. A direct coordinate gains no independent Definition authority.
+A Definition Refusal concerns the declared obligation, not the actual `Refused` outcome of Section 4.19.2.
+A missing prerequisite cannot establish a refusal of a judgment that did not enter. It must not suppress a
+violation already decidable on a lawful independent path. Non-entry follows ADR-0063 Section 4.7.2.
+
+#### 5.9.2. Definition-Time Required Basis
+
+Output requires no Definition-time Required Basis. The completed meaning of Section 4.20 supplies the subject
+of the judgment. A meaning-determining semantic reference is not by itself a Basis Requirement; authoritative
+Version Binding remains a distinct prerequisite.
+
+Consequently, no Definition-time Basis Resolution, Basis Binding, Complete Basis, Applicability, arbitration
+or independent Composition Judgment is required by Output. Neither an Established Operation Definition nor a
+Binding to one is a prerequisite to the independent Definition Judgment. Actual presentation is not a Definition-time
+obligation.
+
+Publication requires the exact Established Output Definition under ADR-0058 Section 5.9.2. Output must not require
+that Established Publication Definition in return. The reverse direction of actual information supply is governed
+by Section 5.10.1, not by a cyclic Definition dependency.
+
+#### 5.9.3. Established Output Definition Material
+
+Output establishes a Definition under ADR-0063 Sections 4 and 6.
+
+**Identity**
+
+`EstablishedOutputDefinitionRef` identifies the exact Owning Output Authority Binding and Version Binding under
+Section 4.21. The Established Reference is distinct from the Candidate Reference of Section 5.8.1.
+
+**Meaning**
+
+Preserves both determinants of Section 4.20, including the exact relations to separately owned meaning that
+determines the presentation. The established meaning must be observable without reconstructing it from the Source
+or originating HIR. Section 5.10.1 defines its reusable application requirement.
+
+`EstablishedOutputCoordinateRef` identifies a direct nominal coordinate of one exact `EstablishedOutputDefinitionRef`.
+The established surface has unique direct coordinates under Section 4.7. The whole value is designated through the
+Definition Reference and its established whole-value designation, not a separate Whole-value Reference.
+
+For the declaration in Section 5.2.2, the established meaning may be observed as follows. `O` identifies the
+established Definition; `V` abbreviates its authoritative Version Binding.
+
+```text
+Established Output Definition
+    EstablishedOutputDefinitionRef O
+    Authority PlaceOrderOutput
+    Version V
+    Direct Presentation Surface
+        Named-coordinate Presentation
+            orderId
+            amountMinor
+            currency
+    Resolved Presentation Value Meaning
+        orderId -> complete resolved text meaning
+        amountMinor -> complete signed 64-bit integer meaning
+        currency -> complete resolved text meaning
+```
+
+Each coordinate retains its exact ownership correspondence. The example abbreviates any eligible whole-value
+designation; the complete meaning preserves it. Direct Value Type authoring uses the same Definition Material,
+with the applicable Kontrakt-owned Authority and Version and a Whole-value Presentation.
+
+The Definition owns its direct coordinate relations and any direct relation required by its established presentation
+meaning. Selecting Operations and Publication Target relations belong to their respective owners, not to the
+Output Definition. Section 5.11.3 governs their observation boundary.
+
+#### 5.9.4. IDL Binding Establishment
+
+The applicable IDL Binding law consumes the Output Binding Candidate of Section 5.8.3 and the exact Established
+Operation and Output Definitions to which it corresponds. The selected Output must be the Definition designated
+by that Candidate, including its Authority and Version. Structural compatibility cannot substitute another Definition.
+
+Successful Binding establishes the Operation-local Output selection. Output introduces no independent Binding
+Material, Established Binding Reference or Binding Authority. Explicit absence creates no such relation.
+
+Publication owns its Source and Target correspondence under ADR-0058 Section 5.9.4; Output Binding does not
+judge it or require an Established Publication Definition. The applicable Composition must still establish the
+legality of the outward path. A missing Definition prevents the dependent Binding from entering. Binding or
+Composition failure does not revise an independently established Output Definition.
+
+#### 5.9.5. Canonical Contract World Placement
+
+The complete Established Output Definition belongs to the Canonical Contract World under ADR-0063. Direct
+coordinates are part of their owning Definition. The presence of Output and Publication in one World does not
+establish a selection or Composition between them.
+
+The World does not require an actual Output Occurrence to exist. Occurrence meaning under Section 5.10 belongs
+to its exact application, not to the Definition World. Its backing and retention remain independent of that
+semantic placement.
+
+### 5.10. Output Occurrence Establishment
+
+#### 5.10.1. Occurrence Basis, Applicability, and Composition Boundary
+
+The following Occurrence Basis Requirement Law belongs to Output Definition Meaning under ADR-0063 Section 8.
+It follows from the supply obligation of Section 4.5 rather than constituting a third declared determinant of
+Section 4.20.
+
+```text
+requirement coordinate
+    publishedTargetInformation
+
+required meaning
+    one Established Publication Occurrence whose whole outcome is Published
+    and whose complete target information is lawfully supplied
+    for the exact Output application
+
+cardinality
+    exactly one
+
+permitted absence
+    no
+```
+
+The required observation is the Published Target Information Projection of ADR-0058 Section 5.11.2. Its Output
+Definition correspondence must agree with the exact applied Established Output Definition. The applicable
+Composition supplies the exact Occurrence; equal information from a different Occurrence does not satisfy that
+relation. The complete observation is required, not merely the `Published` outcome.
+
+Output requires no independent Basis for the Operation Result or the earlier Core judgments. It consumes the
+formed target information, not the Publication Occurrence's internal Basis. The actual outward presentation
+is the subject of Output's own judgment, not a separately established prerequisite.
+
+The qualified selection under Section 5.9.4 and applicable Composition are prerequisites to entry. The lawful
+Binding of the supplying Publication Occurrence is Applicable without additional Output-owned context.
+Complete Basis requires exactly one such Applicable Basis under ADR-0063 Sections 7–8. Singularity concerns
+the full applicable supply relation, not merely a previously observed eligible Occurrence. Output introduces
+no arbitration, independent supply selection or combination of Publication results.
+
+An incomplete or ambiguous supply prevents entry under Section 4.19.3. Where Output is explicitly absent and
+the applicable Composition permits absence, no Output requirement is instantiated. Absence is not permitted for
+an instantiated requirement.
+
+#### 5.10.2. Exact Output Occurrence
+
+`EstablishedOutputOccurrenceRef` identifies one semantic application of the exact Established Output Definition.
+The qualified Operation-local selection and actual outward Composition relation supplying the exact Publication
+Occurrence distinguish that application. No further identity coordinate is required where those relations already
+identify it exactly.
+
+Section 4.19.2 fixes the application unit. One exact application establishes at most one whole Output Occurrence
+result. Re-evaluation, computation reuse or a physical retry within that application does not create another
+Occurrence. A distinct lawful application has its own identity, even when the supplied information and presented
+value agree with an earlier application. Repeated observation or subsequent external delivery does not itself
+constitute another Output application.
+
+An Occurrence begins at lawful entry, not during preparation or non-entry. The application must be distinguishable
+for attribution before completion. Its applied Definition and actual supply relation remain fixed, including their
+applicable World and Version, under ADR-0063 Sections 7.6–7.7. Later World selection cannot replace either within
+that application.
+
+The Established Reference becomes observable only after the whole judgment has been reliably established. No
+independent active Occurrence Material or Application Reference is required. Direct coordinates do not acquire
+Occurrence References, and neither result alternative requires its own Reference Domain.
+
+#### 5.10.3. Established Output Occurrence Material
+
+Output establishes its own Occurrence Material under ADR-0063 Sections 4.4.1 and 7.6.
+
+**Identity**
+
+The exact `EstablishedOutputOccurrenceRef` identifies the application defined in Section 5.10.2.
+
+**Meaning**
+
+Preserves the exact applied `EstablishedOutputDefinitionRef` and the semantic application attribution of Section
+5.10.2. The complete determining semantic basis includes the actual `publishedTargetInformation` Binding to its
+supplying Established Publication Occurrence. A relation already determined by the attribution need not be expressed
+again. The meaning includes the whole established outcome under Section 4.19.2.
+
+For `Presented`, the outcome contains the complete Established Outward Result. Its value preserves the exact target
+correspondence of the applied Definition. Equal values at different coordinates remain distinguishable by their
+coordinate meaning. The result alone is external material under Section 4.1; the Occurrence and its internal
+attribution remain subject to internal observation authority. No independent Outward Result Material Family or
+Reference is required.
+
+For example, an application of `PlaceOrderOutput` may establish the following meaning. The values and reference
+labels abbreviate their exact established meanings.
+
+```text
+Established Output Occurrence
+    exact EstablishedOutputOccurrenceRef
+    exact applied EstablishedOutputDefinitionRef
+    exact semantic application attribution
+    complete determining semantic basis
+        publishedTargetInformation -> exact Applicable Basis Binding to the supplying EstablishedPublicationOccurrenceRef
+    whole outcome Presented
+    complete Established Outward Result
+        orderId -> "ORD-100"
+        amountMinor -> 5000
+        currency -> "KRW"
+```
+
+Only the declared outward value crosses the boundary. The result does not acquire the internal References or
+Basis attribution shown in this observation. Section 4.18 governs authority isolation.
+
+For `Refused`, the outcome contains the complete established refusal attribution. Each refusal identifies the
+violated obligation under Section 4.19.1, its exact subject and the actual established violation meaning. The
+subject may be the whole presentation or a direct coordinate. Where a violation concerns a constituent relation,
+its exact scope is retained without introducing an independent constituent Judgment or Reference. An undeclared
+coordinate cannot be assigned an Established Output Coordinate Reference. Attribution does not require repeating
+meaning already fixed by the applied Definition.
+
+For example, a presentation of `amountMinor` that fails to preserve the supplied amount may establish:
+
+```text
+Established Output Occurrence
+    exact EstablishedOutputOccurrenceRef
+    exact applied EstablishedOutputDefinitionRef
+    exact semantic application attribution
+    complete determining semantic basis
+        publishedTargetInformation -> exact Applicable Basis Binding to the supplying EstablishedPublicationOccurrenceRef
+    whole outcome Refused
+    complete refusal attribution
+        target amountMinor
+            violated obligation Information Correspondence
+            established violation of the supplied value meaning
+```
+
+A refused application establishes no Outward Result. It need not retain the successfully presented parts or the
+entire unlawful presentation. Any separate evidence and its retention follow their owning laws; refusal attribution
+grants no authority to disclose the material that caused the violation. Failure attribution and cardinality follow
+ADR-0057. Several violations of one whole Output obligation do not establish several Output judgments.
+
+Only a reliably established whole outcome supplies complete Occurrence Material. An incomplete or indeterminate
+judgment must not be represented as an Established Occurrence merely because a violation has already been
+ascertained. Its independently established attribution remains subject to Section 4.19.2 and the applicable
+exceptional-result law. Neither the occurrence nor its result imposes an independent retention obligation.
+
+### 5.11. Established Output Semantic Protocol
+
+Output specializes the common Protocol of ADR-0063 Section 11. Its Established Reference Domains are defined in
+Sections 5.9.3 and 5.10.2. They support the following observations:
+
+```text
+Established Output Definition Projection
+Established Output Occurrence Projection
+Direct Established Relation Projection
+
+Fine-Grained Established Output Projections
+    Established Output Target Surface Projection
+    Established Output Selected Target Meaning Projection
+    Output Occurrence Outcome Projection
+    Established Outward Result Projection
+    Output Refusal Attribution Projection
+```
+
+The Direct Established Relation Projection belongs to ADR-0063. No separate Output-specific relation protocol or
+Authority-specific Material Family is required. The observation scopes below determine the exposed meaning, not
+independent storage requirements. Identity or correspondence already determined by an exact Reference need not be
+expressed twice.
+
+#### 5.11.1. Definition Observations
+
+**Established Output Definition Projection**
+
+Exposes one exact `EstablishedOutputDefinitionRef` and the complete established meaning of Section 5.9.3. The
+observation preserves its Authority and Version and includes the applicable requirement law of Section 5.10.1.
+Separately owned meaning remains observable through its exact relations; the projection need not expand every
+referenced Definition. Equality preserves the exact Definition and its complete exposed meaning, including direct
+established relations that determine it.
+
+**Established Output Target Surface Projection**
+
+Exposes the complete established target extent of one exact `EstablishedOutputDefinitionRef`:
+
+```text
+Established Output Target Surface Projection
+    exact EstablishedOutputDefinitionRef
+    complete established target surface
+```
+
+The surface distinguishes the presentation forms and eligible whole-value designation under Section 4.7. In a
+Named-coordinate Presentation each declared coordinate retains its exact nominal identity and Reference.
+Establishment guarantees the legal surface; no separate component for unlawful multiplicity is needed. The
+observation allows Publication to judge complete Target Coverage without observing each value meaning.
+
+Equality preserves the exact Definition and entire exposed target extent, independent of declaration order.
+A change confined to a coordinate's value meaning need not change the surface content. It does not imply equality
+of References across Definitions.
+
+**Established Output Selected Target Meaning Projection**
+
+Exposes the complete meaning of an exact established target designation:
+
+```text
+exact EstablishedOutputDefinitionRef
++ exact established target designation within that Definition
+    -> complete established target meaning
+```
+
+The designation selects the whole value or an exact `EstablishedOutputCoordinateRef` under Section 5.9.3. A
+whole-value observation includes the constituent relations required for its complete meaning. A direct-coordinate
+observation need not include unrelated coordinates or their meanings. The complete Target Surface determines whether
+a designation exists; unavailability of an observation cannot establish its absence.
+
+Equality preserves the exact Definition and designation together with the complete selected meaning. The two target
+observations provide the different information requirements of Publication under ADR-0058. They do not judge its
+Formation Relation.
+
+For the Definition of Section 5.9.3, the target observations may have the following meaning. `I`, `M` and `C`
+identify its exact established coordinates.
+
+```text
+Established Output Target Surface Projection
+    Definition O
+    Named-coordinate Presentation
+        orderId -> I
+        amountMinor -> M
+        currency -> C
+
+Established Output Selected Target Meaning Projection
+    Definition O
+    target M
+    complete signed 64-bit integer meaning
+```
+
+The surface example abbreviates any eligible whole-value designation. A direct Whole-value Definition uses the
+same observations with a whole-value designation and its complete resolved meaning. No separate selected-coordinate
+or whole-value projection is required.
+
+#### 5.11.2. Occurrence Observations
+
+**Established Output Occurrence Projection**
+
+Exposes one exact `EstablishedOutputOccurrenceRef` and the complete Material of Section 5.10.3. Equality preserves
+the exact Occurrence and its entire established meaning. The internal attribution is not part of the external
+material surface.
+
+**Output Occurrence Outcome Projection**
+
+Exposes one exact `EstablishedOutputOccurrenceRef` and its whole `Presented` or `Refused` outcome, independently
+of its detailed result or refusal meaning. Equality preserves the exact Occurrence and the exposed outcome.
+The outcome may remain observable when its detailed Material is unavailable, provided the observation itself
+can be supplied lawfully.
+
+**Established Outward Result Projection**
+
+Exposes the complete external result of a `Presented` Occurrence:
+
+```text
+Established Outward Result Projection
+    exact EstablishedOutputOccurrenceRef
+    exact Output Definition correspondence
+    complete Established Outward Result
+```
+
+The applied Definition determines Output correspondence; it need not be expressed again where already determined.
+The observation exists only for `Presented` and requires no duplicate outcome component. It retains the internal
+correspondence for authorized consumers without adding it to the external value under Section 5.10.3.
+
+Equality preserves the exact Occurrence and Definition correspondence together with the complete value meaning
+under Section 4.17. Presentation Sameness of two external results cannot substitute one Occurrence for another.
+No independent direct-coordinate value projection is required; a consumer may access constituent values of the
+complete result without establishing a separate result for them.
+
+**Output Refusal Attribution Projection**
+
+Exposes one exact `EstablishedOutputOccurrenceRef` and its complete established refusal attribution under Section
+5.10.3. It exists only for `Refused`. Equality preserves the exact Occurrence and all its established violation
+meaning. This observation supplies Output-owned attribution to an appropriate Failure or Diagnostic consumer;
+it does not itself establish their authority or an outward failure-disclosure relation.
+
+Neither outcome-specific observation represents the opposite outcome as an empty result. Unavailability of
+existing Material follows ADR-0063 Section 11.6 and cannot establish an outcome or revoke one. Value absence
+under Section 4.8 remains distinct from unavailable observation.
+
+#### 5.11.3. Direct Relations, Legal Consumption, and Reuse
+
+The common Direct Established Relation Projection exposes relations already owned by Output. For a Definition,
+these are its direct coordinate ownership and any direct established semantic relations required by Section 5.9.3.
+For an Occurrence, the relations include the applied Definition and actual determining Basis, with the exact
+application attribution required by Section 5.10.2. A relation does not grant authority to observe the target's
+entire meaning. IDL selection and its Explicit Absence remain with the IDL Protocol; Binding and Composition
+remain with their respective owners. Output does not acquire reverse Publication Target relations by being consumed.
+
+Publication consumes the complete established Target Surface and selected meanings needed for its Definition
+Judgment under ADR-0058. Output consumes the Published Target Information Projection under Section 5.10.1, not
+arbitrary internal information reachable from that observation. The Established Outward Result Projection supplies
+the complete outward value for the authorized handoff under Section 4.1. Its internal attribution remains subject
+to Section 4.18.
+
+Other consumers obtain their required Output meaning through these observations and the applicable common Protocol.
+Derived verification or realization meaning belongs to the Product that establishes it (ADR-0075). A consumer's
+need for derived information does not establish another Output projection or authority. Reference Judgment uses the
+contractual meaning and lawful determining information, not the tested outcome as its own expected result.
+
+Equality has the scope of each declared observation. Reuse follows ADR-0063 Sections 11.4–11.8 and ADR-0075.
+Current validity of an entire Target Surface requires coverage of its complete membership, not merely validity of
+previously observed coordinates. A selected target observation preserves its exact correspondence and complete
+meaning. Equal contents do not permit replacement by an unrelated Definition or Occurrence. Computation sharing
+must preserve each actual application's attribution and whole outcome.
 
 ---
 
@@ -393,14 +1193,15 @@ does not establish a new Binding Material or Reference Domain.
 
 ### 6.1. Contract Processing
 
-Kontrakt must satisfy the Output obligation using the lawful supply of Section 4.5. User implementation does not own
-that obligation. The decision on a distinct actual Judgment and its outcome law remains deferred.
+Kontrakt must satisfy the Output obligation under Section 4.19 using the lawful supply of Section 4.5. User
+implementation does not own that obligation.
 
 ### 6.2. Representation Freedom
 
-The logical distinction between Publication and Output does not mandate distinct physical representations or a
-separate execution step. Any realization must preserve their respective obligations and the external-material
-boundary. Representation cannot create or change Contract authority.
+The distinction between Publication and Output is semantic. A realization may share their physical representation
+or fuse processing while preserving the lawful supply under Section 5.10.1 and their independent whole outcomes.
+Neither a separate carrier nor a separate execution step is required. Representation cannot create or change
+Contract authority.
 
 ### 6.3. Encoding and Transport Are Outside Output Authority
 
@@ -414,52 +1215,58 @@ external activity, not to the established Output.
 
 ### 6.5. Contract Preservation
 
-The compiler's representation and Product consumption remain governed by their owning laws, including ADR-0073 and
-ADR-0075. No implementation strategy may broaden the lawful supply of Section 4.5 or the external authority boundary
-of Section 4.18.
+Every realization must preserve the exact application and established meaning of Section 5.10. The external
+material actually made available through Output must be the result established by its judgment, with the same
+complete value meaning. Neither partial conformance nor an intermediate formation authorizes an earlier handoff.
+The authority isolation of Section 4.18 applies to the actual external result.
+
+When satisfaction of the Output obligation has been lawfully established, its calculation need not be repeated.
+Eliminating such work must preserve the whole outcome, its attribution and the required observations of Section
+5.11. Realization and Product consumption remain governed by ADR-0073 and ADR-0075.
 
 ---
 
 ## 7. Verification, Determinism, and Incremental Extensibility
 
-Verification must preserve the Output-specific obligations in Sections 4–6. The exact Definition and actual
-application judgment criteria will be completed with their respective establishment laws. Verification cannot infer
-an undeclared selection or repair a presentation by introducing a formation relation.
+The independent conformance path under ADR-0071 Section 19.1 and ADR-0075 Sections 20–22 must preserve the
+Output obligation throughout its realization. It must distinguish the following Output-specific observations:
 
-Changing a direct coordinate's nominal identity, presence law or resolved value meaning changes the presentation
-subject to ADR-0053. A change to Publication's formation relation is not by itself a change to that presentation.
-The affected relation must still satisfy the applicable selection and formation laws.
+- The complete interpreted presentation and its selected target meaning, retaining unlawful multiplicity before
+  Definition Judgment (Section 5.8).
+- The exact Established Definition and the qualified Output selection (Section 5.9).
+- The lawful supply of the actual Publication Occurrence and the whole Output outcome, including any established
+  refusal attribution (Section 5.10).
+- The external-material boundary: the result actually presented must preserve the complete supplied information
+  without transferring internal authority (Sections 4.19 and 6.5).
 
-Compiler Product validity and lawful reuse follow ADR-0075. Clean and incremental computation must preserve the
-same Output meaning under Section 4.14. Detailed Output observation and dependency requirements remain deferred.
+Verification cannot repair a presentation by introducing a formation relation or inferring an undeclared selection.
+The reference path must be capable of judging the obligation independently of the realization being verified.
+Legal observation and reuse follow Section 5.11.
+
+Clean and incremental computation must preserve the same contractual meaning under Section 4.14. Neither parallel
+evaluation nor computation sharing may change an application's identity, judgment or attribution. Current coverage
+of selecting contexts follows Section 5.8.3; the complete target extent follows Section 5.11.3. No reuse strategy
+may infer current validity from equality alone.
+
+Definition revision follows Section 4.21. A change to Publication's formation relation is not by itself a change
+to Output meaning; the affected relation must still satisfy its owning laws. Protocol evolution and changes in
+compiler realization do not require a new Output Version unless they change the Contract meaning. Protocol and
+Product stability remain governed by ADR-0063 Section 11.8 and ADR-0075. Output provides no independent
+compatibility or automatic conversion authority.
 
 ---
 
 ## 8. Deferred Decisions
 
-The exact Java and Kotlin authoring forms, including whole values and absence-capable coordinates, remain open. The
-presentation distinctions in Section 4 are not deferred. The detailed authoring profile and direct-carrier eligibility
-must be resolved against ADR-0073 and ADR-0079.
+Failure outward formation remains with the applicable Failure and Publication laws (Section 4.12). The external
+disclosure and retention of Diagnostic Evidence remain with their owning laws; observation alone grants no
+Output disclosure authority.
 
-The exact IDL binding and composition law, Definition determinants and identity rules remain to be completed. The
-Resolved Output HIR, its Protocol and seal, and Definition Establishment must provide the target meaning required by
-ADR-0058 without introducing a cyclic dependency on Publication.
+Whole-Machine Composition owns the scheduling and applicable relations of the outward path. The common Compiler
+Result law remains with ADR-0074, which is Proposed. These matters do not change the Output judgment defined here.
 
-The independent actual Judgment, its result law and the need for an Output Occurrence remain open. Subsequent work
-must define the exact actual supply relation, any required Basis and the legal observations of established Output
-meaning. These decisions must preserve Section 4.5 without repeating Publication's judgment.
-
-Failure outward formation remains deferred to the applicable Failure and Publication laws (Section 4.12). Diagnostic
-Evidence and Retention do not acquire Output disclosure authority through their own observation law.
-
-The exact package names of Kontrakt-owned Output frontend vocabulary are implementation-facing API work and do not
+The package spelling of Kontrakt-owned frontend support symbols is implementation-facing API work and does not
 become canonical Contract identity.
 
-ADR-0046, ADR-0048 and ADR-0049 contain older Output assumptions that require later reconciliation where they conflict
-with the revised presentation and formation laws. Other owning ADRs are not revised here.
-
----
-
-## 9. Consequences
-
-Deferred until the remaining Output Contract decisions are complete.
+Earlier role descriptions in `What Is Contract`, ADR-0046, ADR-0047, ADR-0048 and ADR-0049 require reconciliation
+where they conflict with the revised presentation and formation laws. Other owning ADRs are not revised here.
