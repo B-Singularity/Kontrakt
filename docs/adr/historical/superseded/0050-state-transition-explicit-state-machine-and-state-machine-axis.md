@@ -10,16 +10,22 @@ Draft
 
 ## Revision Boundary
 
-This draft proposes a revision of ADR-0050, Accepted on 2026-07-26. Until accepted, it supersedes neither that ADR nor
-any other Contract. Normative language expresses proposed law; OPEN identifies undecided questions, including those for
-which the existing V1 restrictions remain the provisional baseline.
+This draft revises ADR-0050, Accepted on 2026-07-26. It does not supersede the Accepted document or any other Contract
+until accepted. The earlier movement-selection and authoring restrictions are subjects of revision, not assumptions that
+the new design must preserve.
 
-Contract authority remains independent of realization. The proposed distinction between condition observation and
-movement participation, its control relations and the new establishment specifications require review.
+The current design direction is to declare approved movements in a Machine, bind it through the IDL and use State
+references at declared contractual positions. Kontrakt derives the required control from those relations. Java and
+Kotlin are equal authoring targets; Enum Entries are the basic State carrier. Reusing a carrier across distinct Machines
+is admitted under Machine-qualified State Identity (Section 5.2).
+
+These directions have been agreed during design discussion. The remaining normative text is proposed law. OPEN
+identifies unresolved decisions, particularly the meaning of a State use, the subject of an application and the detailed
+binding and establishment laws.
 
 ## Related
 
-- `docs/the-most-important-thing/what-contract-is.md`
+- `../../../the-most-important-thing/what-contract-is.md`
 - ADR-0045: Contract Pipeline Package Architecture, Explicit State-Machine Axis, and Compiler Realization Mirror
 - ADR-0046: IDL-First Interface Contract Frontend, Generated Host Interface, and Operation Realization Boundary
 - ADR-0047: One-Dimensional Contract Presentations, Pipeline-Slot Selection, and Backend Realization Boundary
@@ -45,7 +51,9 @@ movement participation, its control relations and the new establishment specific
 - ADR-0075: Compiler-Produced Material and Knowledge, Protocol-Mediated Consumption, Validity, Reuse, and Incremental
   Boundaries
 - ADR-0077: Contract Relation Infrastructure — Relation Information Preparation, Source Candidates, and Coverage
+- ADR-0079: Type Interpretation and Semantic Binding
 - ADR-0084: One-Dimensional Standard-Library Semantic Acquisition and Interpretation Boundary
+- ADR-0085: Compiler Type Architecture and Information Lifecycle (Draft)
 - ADR-0088: Operation Declaration, Resolved Semantic Surface, and Realization Boundary
 
 The Draft17, Communication, Fullstack, Extreme, Production and Security architecture textbooks provide non-normative
@@ -63,9 +71,9 @@ An Interface exposes the public reliance surface. Its Operations declare actions
 independent Contracts governing each action (ADR-0046 and ADR-0088). State, State Transition and Explicit State Machine
 Manifest are independent one-dimensional Contract expressions, not user realization interfaces.
 
-Movement may change which subsequent work is applicable without transferring its judgment authority. Work may also
-preserve the current State. This revision proposes separate movement participation and condition observation (Section
-10), with the same meaning under concurrent or replacement realizations.
+Movement may change which subsequent work is lawful without transferring its judgment authority. A State may also
+constrain work that preserves the condition. Section 10 examines these uses independently. Kontrakt compiles the
+declared relations across all three axes; the user need not prescribe the resulting execution structure.
 
 ## 2. Problem
 
@@ -81,8 +89,11 @@ Concurrency exposes the difference between judgment and establishment: a permitt
 source before its target can establish. Separately successful judgments may also propose incompatible changes. Physical
 completion order settles neither question.
 
-The Contract must therefore identify the required basis, the authority judging movement and the condition established by
-success. Observation and use of that condition remain distinct from its establishment.
+A further risk arises when cooperating Operations use equally named States. Even an identical carrier may represent
+different Machine authorities. An authorized movement for one application must not permit a change to another.
+
+The Contract must identify the applicable subject, the required basis and the authority judging movement. Observation
+and use of a condition remain distinct from its establishment.
 
 ## 3. Decision Drivers
 
@@ -99,15 +110,17 @@ Three principles govern this revision:
 
 ### 4.1. Axis Meaning
 
-The State-Machine Axis defines which conditions a machine may occupy and how they become established. An established
-condition constrains movement in its own application. Under the proposal in Section 10, another Contract may also
-require that condition as a basis.
+The State-Machine Axis defines declared control conditions and approved movements. Once a Machine is bound through the
+IDL, Kontrakt can use its relation to constrain the applicable Contract and Implementation Pipelines. Movement that the
+declared relation does not authorize must not establish, whether its illegality is resolved at compile time or
+determined at runtime.
 
 State declares a condition; State Transition declares directed movement. Explicit State Machine Manifest closes their
-participation in a named movement surface without absorbing either authority.
+participation in a named control surface without absorbing either authority. The design is not limited to direct
+Transition selection by each Operation. Section 10 examines control and observation without movement.
 
-The axis judges movement rather than business computation or the entire Interaction. Its judgment may prevent
-continuation at a required boundary, but the independent continuation laws of the Contract Pipeline remain in force.
+Control follows explicit State uses and their admitted meaning. It does not confer authority over business computation
+or another Contract's owning judgment. The independent continuation laws of the Contract Pipeline remain in force.
 
 ### 4.2. Authority and Selection Scope
 
@@ -117,8 +130,12 @@ follows the declared Machine surface, not every Interface or Operation referenci
 Declaration, membership, selection and actual application are different relations. Selecting a Machine neither
 establishes an actual application nor asserts its condition. Observing a condition grants no movement authority.
 
-Cross-scope use requires an explicit lawful relation to the selected meaning. Composition judges the legality of
-combining Contract surfaces; this axis creates no relation between independent Cores (ADR-0055).
+Cross-scope use requires a lawful relation to the selected meaning. The IDL and the admitted carrier determine the
+resolution scope under ADR-0047; an identical name or host type does not extend it. Section 8 governs qualification of
+State uses.
+
+Composition judges the legality of combining Contract surfaces; this axis creates no implicit relation between
+independent Cores (ADR-0055).
 
 ### 4.3. Independent Judgment Authority
 
@@ -137,9 +154,9 @@ No Machine judgment replaces another Contract's owning judgment.
 
 ### 5.1. State Meaning
 
-State names a machine condition whose establishment has independent significance for lawful continuation. In the
-existing V1 model, that significance comes from its outgoing Transition relation. Section 10 proposes extending the
-necessity test to condition observations expressly required by other Contracts.
+State names a machine condition whose establishment has independent significance for lawful continuation. A declared
+movement may distinguish conditions, but the necessity test is not restricted to outgoing movements. Section 10 examines
+whether admitted control or observation independently justifies a State.
 
 Removing a necessary State would lose a declared distinction on which lawful movement or an admitted condition-dependent
 obligation relies. Merely renaming a Fact, judgment result or implementation phase does not justify a State.
@@ -149,12 +166,20 @@ remains OPEN, including whether lawful observation alone can justify distinct si
 
 ### 5.2. Identity and Membership
 
-A State identifies one nominal condition in its exact Machine authority. Neither host declaration shape nor the names of
-related Transitions determine its identity. Identically named States in different Machines are distinct; repeated
-references to one State introduce no new condition.
+State identity is Machine-qualified. A State identifies one nominal condition within its Machine authority. Its carrier
+declaration identifies the authored member, not a global contractual condition.
 
-Membership follows the complete declared relation in Section 7, rather than structural discovery. Establishing the State
-Definition does not assert that an application occupies it.
+Distinct Machines may reuse the same Enum carrier or Entry. Each establishes its own State meaning. Sharing a carrier,
+an Entry, a name or an identical movement relation does not identify their State Definitions. Conversely, several lawful
+references to the same State Definition do not create new Definitions merely because different Operations use them.
+
+Membership follows the complete declared relation in Section 7. The nominal Machine scope qualifies State candidates
+before Machine Definition Establishment; no cyclic establishment prerequisite is introduced. Definition identity, the
+IDL Binding through which it is used and the identity of an actual Machine application remain distinct (Sections 8 and
+12).
+
+This law does not require a new global identifier scheme. The exact identity determinants and reference representation
+follow Sections 18 and 20. Version qualification follows Section 22.
 
 ### 5.3. State and Information
 
@@ -193,35 +218,36 @@ perform an Operation, judge another Contract's predicate or change factual infor
 
 ### 6.2. Identity and Endpoint Relation
 
-Each Transition has a nominal handle, exactly one source and exactly one target within its Machine. Selection uses that
-handle rather than restating the endpoints.
+Each Transition has a nominal identity, exactly one source and exactly one target within its Machine. Approved movements
+are declared in the Machine surface. A State use need not repeat a Transition handle if the applicable movement can be
+uniquely determined under its admitted binding law.
 
-Under the provisional V1 rule, distinct handles cannot alias the same source-to-target movement. Different business
-causes alone do not justify another Transition. Whether an additional independent movement distinction is necessary
-remains OPEN (Section 25). Declaration order carries no priority.
+The earlier ADR prohibits distinct handles for the same endpoints. Whether that restriction is necessary in the revised
+model remains OPEN (Section 25). A State-only use must not leave the required movement ambiguous. Declaration order
+carries no priority.
 
 Endpoint equality does not establish general Definition or reference equality. Candidate observations retain distinct
 handles and their relations even when the declarations violate this rule.
 
 ### 6.3. Movement Direction and Topology
 
-The provisional V1 profile permits branching but prohibits self-transitions and cycles within one application. Movement
-cannot return to `Unestablished`.
+The earlier V1 profile permits branching but prohibits self-transitions and cycles within one application. This
+restriction is under review. The proposed origin law does not permit movement back to `Unestablished`.
 
 State-preserving work is not represented as a self-transition. A new governed application, if admitted, is not
 regression of the previous one. Repeated work and topology are therefore separate questions (Section 10).
 
-Admission of cyclic or self-directed movement in a later profile remains OPEN. Reachability assumptions must stay within
-the profile that justifies them and preserve its observation and occurrence laws.
+Admission of cyclic or self-directed movement in the revised profile remains OPEN. Reachability assumptions must stay
+within the profile that justifies them and preserve its observation and occurrence laws.
 
 ### 6.4. Movement and Operation
 
 Operation declares an action (ADR-0088); Transition declares movement. The Interaction Manifest relates them without
 making either an enclosing authority.
 
-Several Operations may select the same Transition under the selection law. A Transition must not execute an Operation,
-nor does completing an Operation establish its target. Even an Operation with result `none` may carry a movement
-obligation.
+Several Operations may use the same declared movement under the applicable selection and control laws. A Transition must
+not execute an Operation, nor does completing an Operation establish its target. Even an Operation with result `none`
+may carry a movement obligation.
 
 ### 6.5. Permission and Establishment
 
@@ -247,8 +273,9 @@ matrix.
 A Machine declares a finite, flat State vocabulary and Transition relation. Each direct declaration may participate only
 once in its role. Every selected Transition endpoint belongs to the vocabulary except the intrinsic origin source.
 
-Lexical containment alone grants no membership. A foreign member reference cannot be repaired by matching names or
-shapes.
+Lexical containment alone grants no membership. A reusable carrier acquires membership in each Machine through its own
+declared relation. A foreign State Definition cannot substitute for a member merely because both refer to the same
+carrier Entry.
 
 A completely resolved empty relation differs from incomplete acquisition. The existing carrier syntactically admits an
 empty membership section. Whether an empty State vocabulary or a Machine with no usable movement is lawful remains OPEN.
@@ -256,8 +283,8 @@ No inferred origin or State repairs it.
 
 ### 7.3. Nominal Coordinates and Multiplicity
 
-The provisional flat carrier has two fixed membership roles, `states` and `transitions` (Section 17). Coordinates
-designate declarations; their spelling and order introduce no additional member identity.
+The proposed flat carrier retains two membership roles, `states` and `transitions` (Section 17). Coordinates designate
+declarations; their spelling and order introduce no additional member identity.
 
 Legal membership is set-like, but Candidate meaning preserves every declared occurrence before judgment. Repeated
 selection, ambiguity and collision cannot be silently merged into a lawful relation. Independently identified
@@ -268,9 +295,9 @@ Definitions remain distinct even when their representations can be shared (Secti
 `Unestablished` is Kontrakt's intrinsic condition before the first State establishment of an application. It is a
 positively established origin, not a user-defined State or absence of a value.
 
-First establishment requires an expressly selected Transition from `Unestablished`. There is no default initial State.
-Multiple first movements may be declared if the selection identifies the exact movement for the application; an ordinary
-Transition cannot establish the first State.
+First establishment requires an approved movement from `Unestablished`. There is no default initial State. If several
+first movements are declared, the applicable State use and governing law must determine the movement without ambiguity.
+An ordinary Transition cannot establish the first State.
 
 The origin cannot be a target or be re-entered by movement. Section 12 distinguishes it from unavailable or damaged
 observations.
@@ -286,57 +313,76 @@ resources or prior observations are no longer in use (Section 16).
 Each Machine surface has an independent identity and closed relation. Common names or backing do not imply a shared
 current condition.
 
-V1's single-movement selection remains provisional. The admission and Composition of several independent Machine
-surfaces within an Interface remain OPEN. Realization cannot invent a product state space; any later multi-surface law
-must preserve the separate authorities and define the exact scope of joint obligations.
+Distinct Machine surfaces may reuse a carrier under Section 5.2. The cardinality of Machine bindings and their joint use
+within an Interface or Interaction remain OPEN. Realization cannot invent a product state space; any later multi-surface
+law must preserve the separate authorities and define the exact scope of joint obligations.
 
 ## 8. Interface, Operation and Interaction Composition
 
 ### 8.1. Definition and Selection
 
 Under ADR-0046, ADR-0047 and ADR-0088, an Interface exposes Operations and the Interaction Manifest selects their
-governing Contracts. These selections do not determine Operation Definition meaning.
+governing Contracts. These selections do not determine Operation Definition meaning unless its owning law expressly
+provides otherwise.
 
-The provisional V1 movement selection identifies one exact Machine and one of its Transitions. It retains the exact
-Operation and applicable Versioned Definitions without restating the endpoints.
+Machine registration is an explicit IDL binding. State-Machine requirements apply alongside the independent 1D
+selections. A State use within that bound scope may identify the required condition without repeating the Machine or
+Transition reference when its meaning is unambiguous.
 
-An Interface-level Machine relation does not grant every Interaction movement participation. Each selection must
-establish within its owning scope. Textual IDL syntax and general Interface-level selection cardinality remain OPEN.
+A short State reference must resolve through the admitted declaration and binding relations. It is not a global search
+by name, type or availability. If multiple distinct qualified meanings remain, the reference must be made unambiguous
+before lawful use. An unbound or unauthorized carrier supplies no State authority.
+
+An Interface-level Machine relation does not grant every Interaction movement participation. Section 8.3 distinguishes
+the binding from application sharing. Exact IDL syntax, scope inheritance and selection cardinality remain OPEN.
 
 ### 8.2. Movement, Observation and Absence
 
-This revision proposes three participation meanings:
+A State reference is a name for declared meaning; it does not itself say whether a condition is required, observed or to
+be established. The admitted use position and its Contract law must determine that obligation. Requiring the user to
+repeat information already fixed by the IDL and Machine is unnecessary.
 
-| Participation    | Meaning                                                                                        |
-|------------------|------------------------------------------------------------------------------------------------|
-| Movement         | An explicitly selected Transition imposes a movement obligation at its declared boundary.      |
-| Observation      | An admitted requirement consumes an established condition without granting movement authority. |
-| Explicit absence | No State-Machine relation of the specified role applies.                                       |
+The following distinctions guide the revised use model. They are not new 1D roles or a chosen API grammar.
 
-Observation of a movement's own source is intrinsic, not another authored selection. A separate observation may coexist
-with movement only if admitted by the consuming law and the required conditions are compatible.
+| Use                   | Meaning under consideration                                                                            |
+|-----------------------|--------------------------------------------------------------------------------------------------------|
+| Condition requirement | A declared boundary requires an established condition, with no implied movement.                       |
+| Movement              | A declared boundary requires a lawful change to a specified State under the approved Machine relation. |
+| Observation           | An admitted consumer obtains State meaning without acquiring movement authority.                       |
+| Explicit absence      | No State-Machine relation of the specified role applies.                                               |
 
-Existing ADR-0050 treats no Transition as State-Machine absence. This remains the V1 baseline until the proposed
-observation law and binding surface are accepted. Missing material or failed resolution never expresses Explicit
-Absence.
+A movement cannot be inferred from observation or from a State's name. No Transition reference need be authored at a use
+position if the complete declared relation and applicable context determine it. When they do not, Kontrakt must not
+invent an arbitration rule. Whether a particular use requires a source restriction, and how that restriction is
+expressed, remain OPEN.
+
+Missing material and failed resolution do not express Explicit Absence. The earlier Transition-selection-only model is
+not the baseline for resolving these decisions.
 
 ### 8.3. Selection Cardinality and Correspondence
 
-When the provisional profile declares movement participation, it selects exactly one movement. An out-of-Machine
-selection is unlawful at definition time. Ambiguous or repeated selections retain their attribution and cannot be
-resolved by declaration order or availability.
+Reference resolution preserves the scope of each declared use. Complete coverage of the relevant binding domain is
+required before claiming a unique qualified meaning. Distinct bindings cannot be collapsed merely because they select
+the same Machine Definition or reuse its carrier. Resolution may converge only where the owning laws establish the same
+reference and applicable meaning.
 
-If observation-only participation is adopted, each consuming role must identify the application relation and required
-condition meaning. Selecting a Machine does not implicitly select all Interface States. Independent observation
-cardinality and compatibility remain decisions for the owning consumer Contracts.
+Cooperating Operations may use one Machine Definition without using the same binding or application. Conversely,
+different Operation identities do not necessarily imply separate applications. Shared control requires lawful
+application correspondence (Section 12); matching State names and carrier references cannot establish it. The relation
+introduces no implicit cross-flow wait or order under ADR-0055.
+
+Exact cardinalities, qualification of multiple conditions and the form of application sharing remain OPEN. Selecting a
+Machine does not select all its States or grant all movement and observation rights. A reference outside the admitted
+scope cannot be repaired through a broader lookup.
 
 ### 8.4. Composition Boundary
 
 Composition judges the relation among established Definitions and their selections. It may require independent results
 at an indivisible boundary but cannot create movement or alter endpoints.
 
-The Interaction Manifest identifies obligations and their semantic dependencies. Movement placement follows the declared
-Interaction relation rather than host call order; no new pipeline or total execution order is implied.
+The Interaction Manifest identifies obligations and their semantic dependencies. State use and movement placement follow
+declared contractual positions and admitted relations rather than host call order. No new pipeline or total execution
+order is implied.
 
 ## 9. Relationship to the Contract Pipeline
 
@@ -375,8 +421,10 @@ grants no public State representation.
 Movement permission neither establishes Budget availability, Capacity admission nor Policy permission; their success
 likewise grants no movement authority. Any required joint establishment preserves each owner (Section 14).
 
-Version and Governance govern World qualification and application continuity (Section 22). State observation selects
-neither an operating mode nor a World. Related Policy and State meanings retain distinct authority.
+Version and Governance govern World qualification and application continuity (Section 22). Policy defines the operating
+World and Governance determines its application. They provide a separate route for adapting the applicable contractual
+control without adding an implicit exception to the bound Machine. State observation selects neither an operating mode
+nor a World by itself. Any admitted dependency preserves both authorities.
 
 ### 9.5. Independent Continuation
 
@@ -415,9 +463,10 @@ A State-preserving action could require an independent condition. Repeated parti
 require `Active` without establishing another State each time. Fact and Invariant still own the information and
 integrity.
 
-This is the purpose of proposed observation-only participation, not an implicit Operation permission matrix or
-self-transition. Its declaration, consuming authority and outcome when the requirement is unsatisfied remain OPEN. Until
-admitted by an owning law, the example is not an executable V1 Contract.
+This illustrates condition-dependent control without a movement, not an implicit Operation permission matrix or
+self-transition. Observation alone must not be mistaken for such a control requirement. Its use position, consuming
+authority, validity boundary and outcome when the condition is unsatisfied remain OPEN. Until admitted by an owning law,
+the example is not an executable V1 Contract.
 
 ### 10.4. Control Relation and Applicability
 
@@ -445,8 +494,14 @@ provisional authority, independently of whether the Machine topology admits cycl
 State, Transition and Machine are declarative. User-supplied Operation realization follows ADR-0046, ADR-0047 and
 ADR-0088; no user implementation authority is granted or required for the three State-Machine Contracts.
 
-The Implementation Pipeline realizes the obligations of both semantic axes, including authorized changes. It cannot
-redefine a Contract or infer movement permission from ordinary control flow.
+The Implementation Pipeline realizes the obligations of both semantic axes. Kontrakt can relate declared State uses to
+approved movements across the compiled Interface and its pipelines. A proven illegal movement may be rejected before
+execution; when legality depends on actual conditions, the realization must preserve the required judgment and
+establishment boundary. Failure to prove a movement lawful at compile time is not itself a refusal.
+
+Knowledge of the declared flow does not imply knowledge of every future observation or external effect. Kontrakt cannot
+infer permission from ordinary control flow, invent missing movements or execute intervening business Operations merely
+to reach a State.
 
 ### 11.2. Preservation Across Execution and Communication
 
@@ -474,8 +529,14 @@ A Machine Definition governs the declared vocabulary and relation. A Machine app
 by that Definition; several applications may share a Definition without sharing a condition.
 
 This draft proposes an independent semantic application identity that distinguishes continuation from a new application.
-Equal State labels, Fact material or Operation arguments alone are insufficient. Subject declaration, creation and
-identity across governed changes remain OPEN. No user identifier, object identity or storage key is prescribed.
+Equal State labels, carrier references, Machine Definitions or IDL Bindings alone cannot identify the same actual
+subject. Equal Fact material or Operation arguments are also insufficient unless an admitted subject law establishes
+correspondence.
+
+The same application may be relevant to multiple Operations only through a lawful relation. Distinct applications must
+not share current-condition authority merely because their backing or definitions can be shared. Subject declaration,
+creation, scope and identity across governed changes remain OPEN. No user identifier, object identity or storage key is
+prescribed.
 
 ### 12.2. Current Establishment Condition
 
@@ -529,9 +590,9 @@ establish a condition. This creates no durability guarantee; Version and World f
 
 ### 13.1. Actual Movement Application
 
-A movement application concerns the exact Interaction, its selected Machine application and Transition, and the declared
-boundary. A new lawful application differs from physical reevaluation; equal resulting conditions do not identify
-occurrences.
+A movement application concerns the exact Interaction, the applicable Machine application, the approved movement
+determined under the binding law and the declared boundary. A new lawful application differs from physical reevaluation;
+equal resulting conditions do not identify occurrences.
 
 This draft proposes an independent logical Movement Occurrence when its owning judgment enters and produces an
 established result. Sections 13.4 and 13.7 address its relation to State judgments. The determining basis and outcome
@@ -539,22 +600,22 @@ must remain attributable to the application, without requiring per-attempt recor
 
 ### 13.2. Required Basis Law
 
-An actual movement requires the authoritative selection and applicable condition of its Machine application. Additional
-independent results are required only under an admitted relation. No implicit alternative source is allowed.
+An actual movement requires the authoritative control relation and applicable condition of its Machine application.
+Additional independent results are required only under an admitted relation. No implicit alternative source is allowed.
 
 These proposed requirements express logical meaning, not IDL grammar or a physical schema. Definition-time selection
 must already be established (Section 19).
 
 ```text
 requirement coordinate
-    selectedMovement
+    movementBinding
 
 required meaning
-    the Established movement Binding identifying the exact Machine,
-    Transition, Operation and applicable boundary
+    the Established Binding identifying the qualified Machine, the
+    declared State use and the applicable Interaction boundary
 
 cardinality
-    exactly one in the provisional single-movement profile
+    exactly one for the particular movement obligation
 
 permitted absence
     no
@@ -566,7 +627,7 @@ requirement coordinate
 
 required meaning
     one authoritative current establishment condition of the exact
-    Machine application required by selectedMovement
+    Machine application required by movementBinding
 
 cardinality
     exactly one
@@ -575,14 +636,15 @@ permitted absence
     no
 ```
 
-`Unestablished` may satisfy `currentCondition` positively; it is not permitted absence. If adopted, observation-only
-participation has its own requirement law rather than a missing `selectedMovement` value.
+`Unestablished` may satisfy `currentCondition` positively; it is not permitted absence. If admitted, a non-movement
+condition or observation requirement has its own basis law. It is not a missing `movementBinding`.
 
 Each admitted predecessor requirement must specify its semantic kind, required result, source correspondence,
 cardinality and permitted absence. Results needed only for completion belong at that boundary, not in a circular
 prerequisite of a judgment on which their establishment depends.
 
-The additional requirement catalog and declaration form remain OPEN. There is no generic `result` wrapper.
+The precise State-use law, approved movement determination, overall cardinality and additional requirement catalog
+remain OPEN. There is no generic `result` wrapper.
 
 ### 13.3. Resolution, Binding and Applicability
 
@@ -626,8 +688,9 @@ replaceable.
 Movement establishes only when the complete outcome required at its boundary is satisfied, including independent
 Composition results and lawful correspondence to the source condition.
 
-Only the selected Transition determines the target, not an Operation result, callback or observed value. An origin
-movement establishes the first State; other movements replace the established source condition.
+Only the target of the approved movement determined under the binding law may establish. An Operation result, callback
+or observed value cannot independently authorize a different target. An origin movement establishes the first State;
+other movements replace the established source condition.
 
 Where Composition requires joint establishment, target visibility must preserve the indivisibility of Section 14.
 
@@ -765,9 +828,8 @@ proposal creates no condition of its own; other lawful movements may independent
 
 ### 16.3. No Movement and Preservation
 
-Explicit movement absence introduces neither movement judgment nor target establishment. If observation-only
-participation is accepted, a separately admitted condition requirement may still apply. Neither case creates a
-self-transition.
+Explicit movement absence introduces neither movement judgment nor target establishment. A separately admitted condition
+requirement or observation may still apply. Neither case creates a self-transition.
 
 No successful movement in one Interaction does not prove that other Interactions left the condition unchanged. Such a
 claim requires observation of that broader scope.
@@ -795,72 +857,69 @@ Acquisition preserves the complete declared meaning in a coherent interpretation
 without granting movement authority. Incomplete recovery, ambiguity and unsupported constructs cannot supply missing
 meaning.
 
-### 17.2. Provisional V1 Kotlin Surface
+### 17.2. Java and Kotlin State Carriers
 
-The provisional V1 profile retains the flat Kotlin declaration. It illustrates membership roles and endpoints, not the
-proposed observation or boundary syntax.
+Both Java and Kotlin must have a natural authoring API with equivalent Contract meaning. Enum Entries are the basic
+carrier for State. Separate host classes are not required for individual conditions.
+
+For example, the following declarations express the same kind of closed vocabulary:
 
 ```kotlin
 package example.order.contract
 
-import io.kontrakt.contract.machine.Unestablished
-
-class OrderMachine private constructor(
-    states: States,
-    transitions: Transitions,
-) {
-    class Draft private constructor()
-    class Submitted private constructor()
-    class Closed private constructor()
-
-    class EstablishDraft private constructor(
-        source: Unestablished,
-        target: Draft,
-    )
-
-    class SubmitDraft private constructor(
-        source: Draft,
-        target: Submitted,
-    )
-
-    class CloseSubmitted private constructor(
-        source: Submitted,
-        target: Closed,
-    )
-
-    class States private constructor(
-        draft: Draft,
-        submitted: Submitted,
-        closed: Closed,
-    )
-
-    class Transitions private constructor(
-        establishDraft: EstablishDraft,
-        submitDraft: SubmitDraft,
-        closeSubmitted: CloseSubmitted,
-    )
+enum class OrderState {
+    Draft,
+    Submitted,
+    Closed,
 }
 ```
 
-A Machine has exactly the two fixed manifest coordinates. All handles and membership carriers are direct entries at the
-same level. State handles have private constructors without coordinates; Transition handles have private constructors
-with exactly `source` and `target`. Membership carriers select the direct declarations rather than enclosing them.
+```java
+package example.order.contract;
 
-Direct declarations may not contain behavior, initialization, type parameters, nested Contract declarations or
-authority-bearing inheritance, interfaces or annotations. Recursive groups and generic role wrappers are excluded.
-Source evidence requires no constructor object or runtime collection.
+public enum OrderState {
+    Draft,
+    Submitted,
+    Closed
+}
+```
 
-`Unestablished` resolves to the exact Kontrakt intrinsic. In this profile only the source coordinate of a first
-Transition admits it; it is not a user State, Fact field, Operation parameter or external presentation value.
+Neither declaration establishes a State. The Machine's explicit membership and IDL role grant qualify each Entry under
+Section 5.2. The same carrier may be selected by distinct Machines; their State identities remain separate. Host Enum
+identity, ordinal and declaration order supply no movement authority.
 
-The Java mirror, possible Kotlin revisions and proposed observation relation remain OPEN. No observation role or scope
-follows from the example.
+A proposed Machine surface retains explicit vocabulary and movement membership. Endpoints refer to resolved State
+Entries or the intrinsic origin source. The following example denotes the intended relation, not a new Java, Kotlin or
+IDL grammar:
+
+```text
+State vocabulary
+    OrderState.Draft
+    OrderState.Submitted
+    OrderState.Closed
+
+approved movements
+    Unestablished -> OrderState.Draft
+    OrderState.Draft -> OrderState.Submitted
+    OrderState.Submitted -> OrderState.Closed
+```
+
+The exact Java and Kotlin Transition and Machine carriers remain OPEN. Neither language may require a less expressive
+contract or a workaround based on executable registration. The frontend interprets selected declarations under ADR-0079
+and the owning 1D law; it need not instantiate Enums or execute user code to recover their meaning. ADR-0085's internal
+type architecture remains Draft.
+
+State remains payload-free. A State carrier must not introduce user-defined behavior or hidden initialization as part of
+the Contract. The exact restrictions on host members and source expressions, and the SDK representation of
+`Unestablished`, require review with both authoring APIs. The origin is not an ordinary State Entry (Section 7.4).
 
 ### 17.3. Resolved Meaning and Provenance
 
 Resolution identifies nominal declarations, membership occurrences and endpoints under their applicable Authority and
-Version candidate coordinates. An unresolved target is not explicit absence. Collisions that prevent unique resolution
-remain governed by the common HIR law.
+Version candidate coordinates. Resolving an Enum Entry identifies its source declaration; the Machine-qualified State
+Candidate also requires the admitted membership relation. An unqualified host reference cannot substitute for that
+Candidate. An unresolved target is not explicit absence. Collisions that prevent unique resolution remain governed by
+the common HIR law.
 
 Acquisition order, non-determining declaration spelling and incidental implementation details such as host ordinals or
 allocation history must not determine movement meaning. File layout carries no movement meaning. Admitted presentations
@@ -881,9 +940,10 @@ proposed determinants describe logical meaning rather than physical records.
 
 **State Definition Meaning**
 
-Identifies a nominal, payload-free condition in its declared Machine scope, not an actual current condition. At
-resolution time the scope is a nominal relation and requires no Established Machine Definition. Necessity is judged over
-the complete applicable movement and admitted observation relations (Section 19.1).
+Identifies a nominal, payload-free condition qualified by its declared Machine scope, not an actual current condition.
+Two Machines using the same carrier Entry yield distinct State Candidates. At resolution time the scope is a nominal
+relation and requires no Established Machine Definition. Necessity is judged over the complete applicable movement and
+admitted observation relations (Section 19.1).
 
 **Transition Definition Meaning**
 
@@ -922,20 +982,21 @@ actual application requirements.
 
 ### 18.3. IDL Binding Candidates
 
-A movement Binding Candidate records selection rather than modifying Definition meaning. It preserves:
+A Binding Candidate records the declared use rather than modifying Definition meaning. It preserves:
 
-- The selecting Interface and Interaction, including Operation correspondence.
-- The selection role and its declared occurrence.
-- The Machine and Transition Candidate references with applicable Version coordinates.
-- Any admitted qualifier determining the boundary or subject relation.
+- The selecting scope and semantic subject, including Interaction and Operation correspondence where applicable.
+- The selection role and declared occurrence.
+- The exact resolved Machine and member Candidate references with applicable Version coordinates.
+- Any admitted qualifier determining the use boundary or subject relation.
 
-The selected Definitions remain independently referenceable; endpoints belong to the Transition. If observation Binding
-is admitted, its Candidate identifies the consuming role and required State meaning, not an actual condition, permission
-or basis result.
+For a State use, the member reference identifies the Machine-qualified condition, not a globally identified carrier
+Entry. If an approved movement is expressly selected, the Binding identifies that Transition; if it is determined from a
+State use, the Binding must preserve the determinants required by that law. No actual condition or permission is
+established by HIR.
 
-The observation-only and movement-boundary roles and qualifiers remain OPEN. The provisional movement selection has
-exactly one Machine and one Transition. Explicit absence means absence of the selected role, not an unresolved target or
-null Transition Candidate.
+The precise role and qualifier vocabulary, cardinalities and source restriction law remain OPEN. Explicit absence means
+non-selection of the applicable role, not a failed resolution. A complete binding-domain observation must justify any
+claim to a unique meaning under Section 8.
 
 ### 18.4. Information Retention and Cardinality
 
@@ -953,13 +1014,14 @@ host parameter order may be retained as provenance but do not determine movement
 
 Identity and equality follow ADR-0063 and ADR-0071. Each comparison preserves the complete meaning of its subject:
 
-- State: nominal condition and authority scope.
+- State: nominal condition and Machine authority scope, including the qualified declaration correspondence.
 - Transition: nominal identity, scope and directed endpoint relation.
 - Machine: vocabulary and movement relation, including member identities and meaning.
 - Binding: selecting subject, role, target correspondence and meaning-determining qualifiers.
 
 Candidate equality preserves declared multiplicity and completed conflicts. Legal set equality cannot erase an unlawful
-declaration. Equivalent content does not merge nominal Definitions or distinct Versioned Definitions.
+declaration. Equivalent content does not merge nominal Definitions or distinct Versioned Definitions. A shared carrier
+Entry does not merge State Candidates belonging to different Machines.
 
 Observation equality includes exposed reference correspondence. Different admitted source carriers converge only when
 their determinants, role grants and authoritative identity agree. Non-determining source evidence may remain with its
@@ -1079,17 +1141,18 @@ permitted absence
 The complete domain determines all member requirements; a fully resolved empty role instantiates none. Machine legality
 follows Section 7.2. Reusing one Established Definition for distinct legal uses does not merge their basis relations.
 
-For the provisional movement Binding and its dependent Composition:
+For the proposed State-use Binding and its dependent Composition, the requirements depend on the admitted role:
 
 ```text
 requirement coordinate
     selectedMachineDefinition
-    selectedTransitionDefinition
-    selectedOperationDefinition
+    selectedStateDefinition (for a State use)
+    selectedTransitionDefinition (if expressly selected)
+    selectedOperationDefinition (for an Operation-bound use)
 
 required meaning
-    the exact Established Definition corresponding to each selected
-    Machine, Transition and Operation role
+    the exact Established Definition corresponding to each
+    applicable selected role
 
 cardinality
     exactly one for each applicable role
@@ -1098,9 +1161,11 @@ permitted absence
     no
 ```
 
-Operation Definition is required by selection, not by Machine Definition. If Binding precedes full Composition under its
-owning law, those judgments remain distinct. A Composition-only prerequisite cannot become a Machine prerequisite. The
-final Binding decomposition remains OPEN pending the role and qualifier decisions.
+Operation Definition is required by an Operation-bound selection, not by Machine Definition. A Transition not expressly
+selected is determined under the admitted movement law; the corresponding Definition and membership must still be
+authoritative before movement judgment. If Binding precedes full Composition under its owning law, those judgments
+remain distinct. A Composition-only prerequisite cannot become a Machine prerequisite. The final Binding decomposition
+remains OPEN pending the role and qualifier decisions.
 
 ### 19.3. Resolution, Applicability and Complete Basis
 
@@ -1131,10 +1196,10 @@ Judgment retains the interpreted declaration even when rejecting it. Machine leg
 endpoint correspondence under its complete relation and admitted topology profile (Sections 6–7). No inferred movement
 repairs a missing relation.
 
-Interaction Composition requires the selected Transition to belong to the selected Machine and judges Operation and
-boundary correspondence, not the Operation algorithm. If observation is admitted, its complete requirements must be
-compatible with the offered observations under the owning laws. One satisfying example cannot prove general
-compatibility.
+Composition requires a State or Transition use to belong to the qualified Machine and judges its declared subject and
+boundary correspondence, not the Operation algorithm. A binding cannot authorize movement in another Machine that reuses
+its carrier. If observation is admitted, its complete requirements must be compatible with the offered observations
+under the owning laws. One satisfying example cannot prove general compatibility.
 
 Composition establishes lawful application obligations, not actual permission or State. Observation-control
 compatibility and boundary-specific requirements remain OPEN.
@@ -1179,9 +1244,10 @@ independent identity or result authority is unnecessary.
 Established Definitions preserve Section 18.1's determinants and the establishing Authority. Owning Authority Binding
 and Version Binding follow ADR-0063 Section 6 and ADR-0053.
 
-State retains nominal scope; Transition retains its endpoints through Established State Definition references or
-intrinsic origin. Machine retains complete authoritative membership through Established member references. Binding
-preserves the selected Definition identities and selection correspondence.
+State retains its Machine-qualified nominal scope and established declaration correspondence; Transition retains its
+endpoints through Established State Definition references or intrinsic origin. Machine retains complete authoritative
+membership through Established member references. Binding preserves the selected Definition identities and selection
+correspondence.
 
 Runtime values cannot reconstruct established meaning. Content equality, exact Definition reference equality and
 application identity remain distinct, including across Versions.
@@ -1236,22 +1302,23 @@ right to manage or reconstruct private material. Logical mediation requires no s
 Complete Definition projections expose the exact reference, Authority and Version with Section 20.2's determinants.
 Equality preserves the complete observation, including member or endpoint correspondence.
 
-A Binding projection exposes the selecting subject, role, target Definitions and admitted qualifiers; equality covers
-that relation. Binding neither asserts actual application nor grants movement permission. Explicit absence remains
-distinct from unavailability.
+A Binding projection exposes the selecting scope and subject, role, target Definitions and admitted qualifiers; equality
+covers that relation. A State use retains its Machine-qualified correspondence even when a carrier is shared. Binding
+neither asserts actual application nor grants movement permission. Explicit absence remains distinct from
+unavailability.
 
 ### 21.3. Direct and Fine-Grained Definition Observations
 
 The proposed definition observations are:
 
-| Projection                                 | Complete observation                                                                                                                              | Scope of equality                                             |
-|--------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
-| Established State Condition                | Exact State Definition and its declared nominal scope.                                                                                            | The exact reference and condition meaning.                    |
-| Established Transition Endpoints           | Exact Transition Definition, source condition and target Definition.                                                                              | The exact directed relation and its reference correspondence. |
-| Established Machine State Vocabulary       | The complete authoritative State membership.                                                                                                      | The exact Machine and entire membership relation.             |
-| Established Machine Transition Relation    | The complete authoritative Transition membership and available direct endpoint relations.                                                         | The exact Machine and complete exposed relation.              |
-| Established Selected Member                | One exact member and required meaning under its authoritative membership.                                                                         | The member correspondence and complete exposed meaning.       |
-| Established Interaction Movement Selection | The exact selected Machine and Transition, Operation correspondence and admitted boundary relation, or explicit absence under the applicable law. | The complete selected-role observation.                       |
+| Projection                              | Complete observation                                                                                                                                 | Scope of equality                                             |
+|-----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
+| Established State Condition             | Exact State Definition and its declared nominal scope.                                                                                               | The exact reference and condition meaning.                    |
+| Established Transition Endpoints        | Exact Transition Definition, source condition and target Definition.                                                                                 | The exact directed relation and its reference correspondence. |
+| Established Machine State Vocabulary    | The complete authoritative State membership.                                                                                                         | The exact Machine and entire membership relation.             |
+| Established Machine Transition Relation | The complete authoritative Transition membership and available direct endpoint relations.                                                            | The exact Machine and complete exposed relation.              |
+| Established Selected Member             | One exact member and required meaning under its authoritative membership.                                                                            | The member correspondence and complete exposed meaning.       |
+| Established State-Machine Use           | The qualified Machine and referenced State or Transition, selecting subject and admitted use relation, or explicit absence under the applicable law. | The complete selected-role observation.                       |
 
 One selected member establishes no coverage of the others. A complete relation includes the entire declared domain
 without exposing storage order when it is non-semantic. Consumers rely on established endpoint legality rather than
@@ -1360,8 +1427,9 @@ authority; equal data or earlier permission cannot authorize a different applica
 Reuse of a complete relation requires current domain coverage. Adding an outgoing Transition may leave a member
 observation valid while invalidating a claim to complete coverage, even if every previous member is unchanged.
 
-A changed selection may likewise affect application without altering the selected Definition. Consumers must preserve
-the direct relation and any negative or complete-coverage guarantee they require.
+A changed selection may likewise affect application without altering the selected Definition. Adding another eligible
+binding can invalidate a previously unique State resolution even if the selected carrier and its Entries are unchanged.
+Consumers must preserve the direct relation and any negative or complete-coverage guarantee they require.
 
 ### 23.3. Reuse of Derived Knowledge
 
@@ -1405,6 +1473,11 @@ Concurrent realization preserves Section 15's observation and establishment laws
 different winner without admitted ordering authority. Stale, corrupted or unauthorized material cannot become
 authoritative through optimization.
 
+Authority isolation applies across source resolution, Binding, actual application and observation. A State from a
+different Machine or application cannot discharge a requirement merely because its value or representation agrees. Reuse
+must also preserve the resolution domain (Section 23.2). Public or implementation-provided Enum values are not evidence
+of actual State establishment.
+
 Consumption needs no separate transfer, but its required subject, guarantee and coherence remain. Physical ownership,
 publication and lifetime must support them; implementation choices are outside this ADR.
 
@@ -1419,36 +1492,41 @@ basis, owning results and required observations.
 
 It must distinguish unlawful declaration from non-entry, refusal from physical failure, and partial result from complete
 establishment. It must preserve authority under stale observations, competition, repeated attempts and incompatible
-Worlds. Test generation, proof mechanisms and scheduling belong to separate designs.
+Worlds. Conformance must include same-name States, shared carriers with distinct Machine authority, multiple bindings
+and wrong-application substitution. A correct final State label is insufficient if the required subject or judgment
+attribution is wrong. Test generation, proof mechanisms and scheduling belong to separate designs.
 
 ## 25. Open Decisions
 
-The following questions require decisions before acceptance. The proposed laws do not supersede the existing Accepted
-ADR-0050.
+The following questions require decisions before acceptance. Agreed Machine-qualified State Identity and the basic Enum
+carrier are not open choices; their detailed binding, identity and source laws still require completion. The proposed
+laws do not supersede the existing Accepted ADR-0050.
 
-| Question                         | Scope requiring decision                                                                                                                                                                                                      |
-|----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| State necessity                  | Whether admitted observation and condition-dependent continuation can justify a State independently of outgoing movement, including distinct sink conditions (Section 5.1).                                                   |
-| Movement identity and topology   | Whether endpoint uniqueness, no self-transition and acyclic movement remain semantic restrictions or profile restrictions; how repetition and correction relate to new governed applications (Sections 6–7).                  |
-| Machine closure                  | Legality of empty or unusable movement surfaces; exact admission of several Machine surfaces and their explicit Composition (Section 7).                                                                                      |
-| Participation and selection      | Observation-only participation, its consumer roles and cardinality; precise IDL qualification; entry-side versus result-side selection and whether both may occur in one Interaction (Sections 8–10).                         |
-| Application subject and identity | Exact authored subject relation, positive creation/origin law, continuity, new application versus repeat application, and relation to World and Version (Sections 12 and 22).                                                 |
-| Required Basis                   | Exact declared predecessor-result requirements, their legal boundaries and the observation-control requirements admitted by each owning consumer (Sections 10 and 13).                                                        |
-| Independent judgment allocation  | Distinct State and Transition judgment laws and result attribution, including origin and observation-only cases (Sections 4.3 and 13.4).                                                                                      |
-| Movement result and occurrence   | Exact established outcome vocabulary, permission versus establishment material, separate occurrence existence and references, historical attribution and authoritative current condition projection (Sections 13, 16, 20–21). |
-| Contractual arbitration          | Exact lawful ordering determinants, ownership of conflict resolution and outcome of unresolved competition; cross-surface coordination (Sections 14–15).                                                                      |
-| Authoring and Definition closure | Final source surfaces and role grant; Definition/Basis arrangement and precise State necessity judgment ownership; binding qualifier and composition law (Sections 17–19).                                                    |
-| Version and Governance           | Version granularity, governed continuity or migration, existing application law and compatibility of different Worlds (Section 22).                                                                                           |
-| Outward meaning                  | Whether and how Publication or another explicitly authorized consumer can observe actual State, and exact public failure presentation under the owning law (Sections 9, 16 and 21).                                           |
+| Question                         | Scope requiring decision                                                                                                                                                                                                                                 |
+|----------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| State necessity                  | Whether admitted observation and condition-dependent continuation can justify a State independently of outgoing movement, including distinct sink conditions (Section 5.1).                                                                              |
+| Movement identity and topology   | Whether endpoint uniqueness, no self-transition and acyclic movement remain semantic restrictions or profile restrictions; how repetition and correction relate to new governed applications (Sections 6–7).                                             |
+| Machine closure                  | Legality of empty or unusable movement surfaces; admission and Composition of several Machine surfaces (Section 7).                                                                                                                                      |
+| Identity and scope qualification | Exact Machine-qualified State determinants; binding roles, reference disambiguation, and the distinction between shared Definitions, Bindings and applications (Sections 5, 8, 12 and 18–20). Carrier reuse across Machines is agreed.                   |
+| State use and selection          | Meaning of a State reference at each admitted position, required or established condition, preservation and observation; precise IDL qualification, source restriction and movement determination; cardinality and boundary composition (Sections 8–10). |
+| Application subject and identity | Exact authored subject relation, positive creation/origin law, continuity, new application versus repeat application, and relation to World and Version (Sections 12 and 22).                                                                            |
+| Required Basis                   | Exact declared predecessor-result requirements, their legal boundaries and the observation-control requirements admitted by each owning consumer (Sections 10 and 13).                                                                                   |
+| Independent judgment allocation  | Distinct State and Transition judgment laws and result attribution, including origin and observation-only cases (Sections 4.3 and 13.4).                                                                                                                 |
+| Movement result and occurrence   | Exact established outcome vocabulary, permission versus establishment material, separate occurrence existence and references, historical attribution and authoritative current condition projection (Sections 13, 16, 20–21).                            |
+| Contractual arbitration          | Exact lawful ordering determinants, ownership of conflict resolution and outcome of unresolved competition; cross-surface coordination (Sections 14–15).                                                                                                 |
+| Authoring and Definition closure | Equivalent Java and Kotlin Transition and Machine APIs, State carrier qualification, role grant, Definition/Basis arrangement and State necessity judgment ownership (Sections 17–19).                                                                   |
+| Version and Governance           | Version granularity, governed continuity or migration, existing application law and compatibility of different Worlds (Section 22).                                                                                                                      |
+| Outward meaning                  | Whether and how Publication or another explicitly authorized consumer can observe actual State, and exact public failure presentation under the owning law (Sections 9, 16 and 21).                                                                      |
 
 Unchosen implementation mechanisms are not open Contract decisions. The unresolved meanings above affect legality or
 required observations and prevent this draft from passing the 1D closure gate.
 
 ## 26. Consequences
 
-The three State-Machine Contracts retain independent declarative authority. Explicit relations, not pipeline progress or
-implementation behavior, connect them to the other axes. The proposed observation law would let an established condition
-constrain another Contract without requiring movement, subject to its owning consumer law.
+The three State-Machine Contracts retain independent declarative authority. Explicit relations connect them to the other
+axes; implementation progress supplies no control authority. Machine-qualified identity permits carrier reuse without
+sharing State authority. The proposed condition and observation laws would let an established State constrain or inform
+other work without movement, subject to the applicable owning law.
 
 Definition, Binding, actual judgment and target establishment remain distinct. The proposed protocols preserve their
 meaning without dictating realization. Joint establishment preserves each independent authority.
