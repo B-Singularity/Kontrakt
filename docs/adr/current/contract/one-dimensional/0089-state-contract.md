@@ -283,26 +283,34 @@ State Definition. This does not decide the legality of a subsequent Definition o
 
 ### 5.1. Established State as Required Basis
 
-This proposal admits an established condition as a semantic source for a Contract that explicitly requires it.
-Observation grants no Transition or authority to replace the current condition.
+An established condition can serve as a semantic source for a Contract that explicitly requires it. Its use follows
+the law of that Contract, not a separate State Use classification or a new State-owned requirement API.
 
-The consumer must identify the application and required condition, then obtain an observation applicable to
-its judgment and valid for its use. A State Definition asserts no actual establishment.
+A requirement must identify the Application and the condition it concerns. The actual observation must be applicable
+to the consumer's judgment and valid for its use (Section 9). Referencing a State Definition asserts no actual
+establishment, and observation grants no authority to replace the current condition.
 
 Each consumer retains its judgment law. Fact-local Invariant cannot acquire an external State dependency (ADR-0069);
-Admission retains its Input-owned observation law unless its ADR expressly admits another
-relation. This proposal creates no general State-query capability.
+Admission retains its Input-owned observation law unless its ADR expressly admits another relation.
+Other 1D Contracts likewise retain their own authority. Outward disclosure remains subject to Publication and Output.
+Operation Realization has the limited access described in Section 5.4, not a general State-query capability.
 
 ### 5.2. State-Preserving Control
 
-A State-preserving action could require an independent condition. Repeated partial fulfillment, for example,
-could require `Active` without establishing another State each time. Fact and Invariant still own the
-information and integrity.
+An action may proceed without requesting movement. Repeated partial fulfillment, for example, could require
+`Active` without establishing another State each time. Fact and Invariant still own the information and integrity.
 
-This illustrates condition-dependent control without a movement, not an implicit Operation permission matrix
-or self-transition. Observation alone must not be mistaken for such a control requirement. Its use position,
-consuming authority, validity boundary and outcome when the condition is unsatisfied remain OPEN. Until
-admitted by an owning law, the example is not an executable V1 Contract.
+This illustrates condition-dependent control, not an implicit Operation permission matrix or self-transition. An
+observation alone creates no such requirement. Nor does the absence of a movement request prove that other
+Interactions left the condition unchanged (ADR-0090 Section 9.3).
+
+State introduces no separate user-authored preservation or temporal obligation. Any independent requirement to
+maintain a condition, including a time-dependent one, belongs to the Contract that requires it. Kontrakt remains
+responsible for preserving judgment–use correspondence under Section 9.2.
+
+For the fulfillment example, the admitted use position and consuming authority must be determined by their owning
+laws. The required validity boundary and outcome when the condition is unsatisfied remain OPEN. Until admitted
+by those laws, the example is not an executable V1 Contract.
 
 ### 5.3. Control Relation and Applicability
 
@@ -315,6 +323,44 @@ ADR-0091 Section 8.
 
 An inferred implementation marker cannot satisfy the requirement. An established condition alone does not make
 independent Contracts applicable.
+
+State provides the exact nominal reference defined in Section 4.2. It introduces no separate requirement language
+for combinations of conditions. Where such a relation is needed, its admissibility and meaning belong to the
+consuming Contract or Composition. Use positions, including entry and result boundaries, follow the owning
+Interaction and Machine laws. Kontrakt can derive their classification under Section 4.6.
+
+### 5.4. State-Machine Access from Operation Realization
+
+Users write ordinary business algorithms in Operation Realization. A branch may depend on a local calculation
+or a business result without either becoming a State. For example, a payment action can choose the declared
+approval, review or rejection Transition from its processing result. The result retains its own authority under
+Section 4.4 and ADR-0088.
+
+Through the Machine selected by IDL and the applicable Interaction, Realization may:
+
+- Read the current establishment condition of the applicable Application.
+- Test whether a particular declared State is currently established.
+- Request an explicitly declared Transition, including from a branch of the business algorithm.
+
+Both forms of observation are read-only. Their meaning follows Sections 9 and 10. An unavailable observation
+must not be treated as a negative State test. A movement request designates a Transition rather than directly
+assigning its target State; the user's branch selects a request, not its judgment or outcome.
+
+Kontrakt owns actual condition management and resolves interference between competing uses and movements under
+ADR-0091 Section 10. Realization consumes the lawfully obtained observation or movement outcome without having
+to implement its own synchronization or conflict-resolution protocol for the Machine. This does not authorize
+an arbitrary winner or promise that a request succeeds. Observations and dependent uses must preserve the
+correspondence in Section 9.2. External effects remain subject to ADR-0091 Section 11.3.
+
+This access is part of the qualified Machine-use relation, not an additional Operation parameter or factual
+result surface. Operation's information supply and result laws remain those of ADR-0088 Sections 6 and 7.
+No direct State setter or user-owned State management authority is introduced.
+
+**Deferred details.** State observation and condition-test interfaces, their result meanings and required validity
+are completed under Section 10. Transition owns request semantics, including the admissible call surface, the
+establishment boundary, repeated requests and unsuccessful outcomes (ADR-0090). Machine and Interaction
+Composition determine the applicable selection and coordination laws. None of these deferred details is fixed
+by the access forms above.
 
 ## 6. Authoring and Source Qualification
 
@@ -369,8 +415,9 @@ runtime selection of a State declaration.
 
 ### 6.3. Nominal Source References
 
-A State reference must resolve directly to an admitted Entry under the qualification law of Section 4.2. Import
-syntax and other direct nominal references may designate that same declaration.
+A State reference in a Contract declaration must resolve directly to an admitted Entry under the qualification
+law of Section 4.2. Import syntax and other direct nominal references may designate that same declaration.
+This source restriction is distinct from the admitted runtime observation in Section 5.4.
 
 | Source expression                  | Admissibility                                           |
 |------------------------------------|---------------------------------------------------------|
@@ -502,9 +549,13 @@ correspondence, not merely a label. It does not prove validity for a new judgmen
 
 The remaining State-owned decisions concern:
 
-- Admitted State use positions and their required bases (Section 5).
+- State-specific Required Basis and Applicability for admitted uses and actual judgments (Sections 5 and 8).
+  Selection of use positions belongs to the owning Contracts; Section 5.4 settles the access forms available to
+  Operation Realization, not their detailed protocol.
 - Resolved HIR and Established Material, including their distinct reference and Projection meaning and equality laws
   (Sections 7 and 10). These laws must preserve the distinction between equality and current consumption validity.
+  Complete the read-only condition observation and exact State test, including their result and availability meaning
+  for Operation Realization (Section 5.4).
 - Definition Establishment and actual judgments, including entry conditions and negative-result attribution (Section 8).
 - Current establishment condition and change, including the need for separate State Occurrence material (Sections 8–10).
 - SDK representation of the intrinsic origin (Section 6.3).
@@ -515,15 +566,18 @@ composition, remaining Version questions and outward disclosure belong to their 
 Section 20. The State Version ownership law itself follows Section 4.2.
 
 Applicability must be established before introducing a separate semantic unit; the remaining worklist does not adopt
-all proposed materials, protocols, judgments or features. State meaning, classification, Definition determinants and
-carrier restrictions have been agreed in this Draft. The remaining HIR and Establishment laws are not thereby agreed.
+all proposed materials, protocols, judgments or features. State meaning, classification, Definition determinants,
+carrier restrictions and the use boundary in Section 5 have been agreed in this Draft. This agreement does not
+settle the remaining HIR, Establishment or observation protocol laws.
 
 Companion Drafts and What Contract Is Section 12.10 still require alignment with the State necessity decision.
-ADR-0091 also requires the Version alignment identified in Section 4.2. This Draft neither supersedes Accepted
-ADR-0050 nor changes the other documents.
+ADR-0091 also requires the Version alignment identified in Section 4.2. ADR-0088, ADR-0090 and ADR-0091 must
+be aligned with the Operation Realization access boundary in Section 5.4 when their relevant laws are revised.
+This Draft neither supersedes Accepted ADR-0050 nor changes the other documents.
 
 ## 12. Consequences
 
 A State declaration can be reused through several lawful references without acquiring a second identity or
 requiring repeated state-management code. State meaning remains independent of Fact, Operation results and
-realization progress. The unresolved use and judgment laws must be settled before 1D closure.
+realization progress. Operation Realization can use the selected Machine as described in Section 5.4 without
+reimplementing its management. The unresolved protocol and judgment laws must be settled before 1D closure.
