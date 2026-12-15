@@ -361,11 +361,10 @@ This access is part of the qualified Machine-use relation, not an additional Ope
 result surface. Operation's information supply and result laws remain those of ADR-0088 Sections 6 and 7.
 No direct State setter or user-owned State management authority is introduced.
 
-**Deferred details.** State observation and condition-test interfaces, their result meanings and required validity
-are completed under Section 10. Transition owns request semantics, including the admissible call surface, the
-establishment boundary, repeated requests and unsuccessful outcomes (ADR-0090). Machine and Interaction
-Composition determine the applicable selection and coordination laws. None of these deferred details is fixed
-by the access forms above.
+The observation and State test laws are defined in Section 10. Their SDK interfaces remain realization decisions.
+Transition owns request semantics, including the admissible call surface, the establishment boundary, repeated
+requests and unsuccessful outcomes (ADR-0090). Machine and Interaction Composition determine the applicable
+selection and coordination laws.
 
 ## 6. Authoring and Source Qualification
 
@@ -442,7 +441,8 @@ Apply ADR-0079 to unsupported expressions, unresolved or ambiguous references, a
 A prohibited carrier element or reference expression is a source-legality problem, not an actual State judgment.
 Definition refusal remains distinct from an unsuccessful source interpretation (Section 8).
 
-`Unestablished` is not an ordinary State Entry (ADR-0091 Section 5.4). Its SDK representation remains open.
+`Unestablished` is not an ordinary State Entry (ADR-0091 Section 5.4). Its observation meaning is defined in
+Section 10.2; its exact SDK type and physical representation remain open.
 
 ## 7. Resolved State HIR
 
@@ -780,7 +780,8 @@ not fulfill an instantiated requirement.
 The required coverage is one complete authoritative condition of the exact Application at the required boundary (Section
 9). State need not enumerate the Machine's vocabulary, Movement relation, other Applications or History to
 obtain that condition. A legal producer observation may supply the required meaning without a separate persistent
-State Occurrence or Observation Material; the necessity of independent Occurrence material remains OPEN (Section 10).
+State Occurrence or Observation Material. Exact establishment correspondence and the remaining Occurrence decision
+follow Section 10.3.
 
 #### 8.6.3. Basis Binding, Applicability and Complete Basis
 
@@ -861,8 +862,8 @@ results follow ADR-0074 (Proposed); an indeterminate result must not be represen
 
 Active-boundary completion follows ADR-0057 Section 4.3.3 and ADR-0069 Sections 16–17, 21. Failure does not suppress
 another independently reachable judgment; a judgment whose prerequisite is not satisfied cannot enter. No synthetic
-State result is created for non-entry. Separate Occurrence material and its historical observation laws remain OPEN
-(Section 10).
+State result is created for non-entry. Each actual judgment retains its exact application, Basis and result attribution
+without establishing independent State Judgment Occurrence material (Section 10.3).
 
 #### 8.6.6. Completion and Composition Boundary
 
@@ -936,9 +937,10 @@ State have distinct attributed conditions; different Machine Versions remain dis
 is unchanged. An observation preserves the exact Application and applicable meaning as well as the condition.
 
 Condition equality does not identify the same establishment event or establish Current Validity for another use.
-Earlier truthful observations retain their historical meaning even when the condition changes. Separate Occurrence
-identity and historical material are addressed under Section 10. No timestamp, revision or physical handle is
-introduced as a condition determinant. Equality and consumption validity follow ADR-0075.
+Earlier truthful observations retain their historical meaning even when the condition changes (Section 9.9).
+Exact establishment correspondence is distinct from condition equality and judgment attribution (Section 10.3).
+No timestamp, revision or physical handle is introduced as a condition determinant. Equality and consumption
+validity follow ADR-0075.
 
 ### 9.3. Actual Establishment and Replacement
 
@@ -1047,42 +1049,342 @@ The consuming law must preserve the following distinctions where relevant:
 
 Unavailable and untrusted observations prevent lawful consumption. Neither means origin, a default State,
 source-mismatch refusal or a negative State test. They create no third condition. Treatment follows the owning
-Failure and Result laws (Section 8.6.5). Detailed observation and test results, availability and current consumption
-validity are addressed under Section 10.
+Failure and Result laws (Section 8.6.5). Section 10 defines the corresponding observation, test and consumption laws.
+
+### 9.9. Historical Condition and Establishment Relations
+
+An actual establishment has historical meaning under the exact Application, Definition, Version Binding and World
+that applied at its establishment boundary. An observation of a condition at another boundary preserves the exact
+condition of that Application at that boundary. These relations must distinguish the original establishment from
+later observations of it. Replacement, a change of applicable meaning or the loss of current consumption validity
+does not rewrite earlier established meaning or truthful observations (ADR-0063 Sections 7.6–7.7 and 9).
+
+Historical attribution requires an exact establishment, judgment or observation relation, as appropriate to the
+meaning observed. The current condition cannot substitute for an earlier condition. A timestamp or a matching
+State name, condition or Version does not by itself identify the historical boundary. Section 10.3 governs the
+necessity of independent Occurrence material and the preservation of exact establishment correspondence.
+
+A successful Movement identifies the source and the condition actually established by that Movement. Two observations
+of an Application at different boundaries establish only the conditions observed; their comparison does not identify
+one intervening Movement, its source and target, the number of movements or the absence of intervening change.
+Equal conditions need not belong to the same establishment. Such conclusions require sufficient established relations
+or currently valid Derived Knowledge, including any necessary coverage and continuity.
+
+**Fault-time and intermediate observations.** Where a judgment, Failure or Diagnostic Evidence requires the condition
+at a particular boundary, the condition must be observed or recovered through a lawful relation to that boundary.
+A later observation cannot be attributed to the earlier failure merely because its condition agrees with an earlier
+value. State does not require every Failure to retain a condition observation; the requesting authority determines
+its evidence requirements. If the necessary historical relation is unavailable, the missing meaning must not be
+inferred or fabricated.
+
+An intermediate condition has historical meaning only if it actually established. A proposed target, partial Change
+Proposal or private realization condition is not an established intermediate State. Indivisible Establishment and
+prior-result preservation follow Section 9.6. Historical meaning does not require every intermediate condition to
+remain observable or to be disclosed.
+
+### 9.10. Historical Observation and Derived Knowledge
+
+State duration is not a State Definition determinant or an independent State-owned material. A consumer may derive
+continuous duration from the exact entry and exit boundaries of one Application's condition and lawful comparable
+time information. A duration up to an observation boundary likewise requires evidence that the condition has remained
+established throughout the measured interval. Repeated equal condition observations alone do not establish this
+continuity. Multiple visits to the same State must not be treated as one uninterrupted establishment without
+sufficient evidence.
+
+State difference concerns the equality or inequality of the exact conditions observed. A direct source–target
+relation requires the corresponding successful Movement. State names and declaration ordinals establish no distance,
+progress or ordering. Graph distance, reachability, stability and other derived relations remain Derived Knowledge
+under Section 4.6. A temporal requirement, including a minimum duration or a required Movement by a given boundary,
+retains the law and authority of the Contract that imposes it.
+
+Historical observations follow Section 10.6. Retention and physical realization are distinct from historical
+establishment (Section 10.3).
 
 ## 10. Established Material and Legal Consumption
 
+The Established Semantic Protocol follows ADR-0063 Section 11 and ADR-0075. State defines the meaning, completeness
+and equality of its observations. A consumer selects the observations it requires; it does not create a new State
+meaning or acquire State authority by observing it. The common observation law does not require a common physical
+API for Definition-side and actual condition observations.
+
 ### 10.1. Established State Definition and Protocol
 
-Section 8 defines the independently referenceable Established State Definition, its exact `StateDefinitionRef`,
-meaning, equality and World placement. The complete Definition projection must expose that meaning and its
-Authority and Version qualification. The proposed Established State Condition projection concerns Definition
-meaning, not evidence of actual establishment. Its independent necessity and the detailed Established Protocol
-laws, including Projection completeness, equality and availability, remain OPEN.
+The State-owned typed Established Definition reference is `StateDefinitionRef` (Section 8.3). The Candidate reference
+belongs to the Resolved HIR Protocol (Section 7) and is not an Established reference. State consumes Machine and
+Application references under the Machine's owning law. It introduces no independent coordinate, Binding, Current
+Condition or Judgment Result reference domain. Occurrence references are governed by Section 10.3.
 
-Current-condition authority is distinct from historical movement attribution; a separate State Occurrence is not
-required merely because a State is current. The common material, World and protocol laws are in ADR-0091 Sections
-15.1–15.4 and 16.1–16.3, subject to alignment with Sections 7 and 8 of this Draft.
+**Established State Definition Projection.** Exposes the exact `StateDefinitionRef`, its complete local Definition
+Meaning (Nominal Condition Meaning and Nominal Machine Scope), Owning Authority Binding, Version Binding and the
+direct established relations required by Section 8.3. Declaration correspondence is preserved as part of that meaning
+and identity. The projection is complete for one State Definition without recursively embedding the Machine, its
+vocabulary, its Movement relation or any actual condition. It establishes neither a current State nor a new State
+Definition.
+
+**Direct Established Relation Projection.** Exposes the already-established Authority and Version relations and the
+exact established declaration correspondence where observable under their owning laws. It introduces no new reference
+domain or inverse ownership relation. Machine membership, Transition endpoints, selection and admitted use relations
+retain the authority of their owning Contracts. A reverse index may re-express an existing established relation set
+under ADR-0063 Section 11.4; it must not invent new State-owned relations or imply complete coverage without evidence.
+
+The complete Definition projection suffices for the declared nominal condition and scope. No independent Definition-
+level Established State Condition, State identity, scope, Version or provenance projection is required. The owning
+provenance law remains applicable. The actual condition and the narrow State test are distinct observations (Section
+10.2); historical observation follows Section 10.6. A separate Established Occurrence Projection is applicable only
+if an independent Occurrence meaning is adopted under Section 10.3.
 
 ### 10.2. Current Establishment Condition Observation
 
-Exposes one authoritative condition for the exact Application, qualified to the required use under Section 9.
-It distinguishes positive origin from an established State and preserves the meaning and equality distinctions of
-Section 9.2. Observation equality does not prove Current Validity for a new judgment. The complete observation
-and State test Protocol, including precise result, availability and validity laws, remains OPEN.
+**Current Establishment Condition Projection.** Exposes one complete authoritative condition of the exact Machine
+Application at the required observation boundary. The observation preserves its applicable Definition, Authority,
+Version Binding and World correspondence under Section 9.2. A successful observation has one of the following
+condition meanings:
+
+```text
+Unestablished
+Established(State)
+```
+
+`Established(State)` identifies the exact `StateDefinitionRef` within the applicable Machine. `Unestablished` is the
+positive intrinsic origin, not an ordinary State Entry or the absence of an observation. Applicable relations may
+supply their exact meaning without copying it into the observation. The projection is an authority-specific Established
+Projection under ADR-0063 Section 11.3; it needs no separate `CurrentConditionRef`. Its completeness covers the one
+condition, not the Machine's complete vocabulary, history or other Applications. It neither establishes permission
+for Movement nor guarantees that the condition remains current for a later use.
+
+**Exact State Test.** A narrow read-only observation of whether an exact declared State is currently established in
+the exact Application. The requested State must belong to the applicable Machine, and the use and condition observation
+must be lawful. The test returns the following meaning when successful:
+
+| Current condition                   | Test result for the requested State |
+|-------------------------------------|-------------------------------------|
+| `Established(requested State)`      | `true`                              |
+| `Established(other admitted State)` | `false`                             |
+| `Unestablished`                     | `false`                             |
+
+This test is not Machine membership observation or a State Judgment. A successful negative test is not `Refused`;
+it does not establish Contract Failure. A wrong-Machine reference or unavailable condition cannot supply a successful
+Boolean result. A complete condition observation may supply the test, or a narrower physical observation may do so
+when it preserves the same guarantee. The test creates no new Established material or independent reference.
+
+The successful condition alternatives must remain distinguishable from access failure in the SDK. An origin value
+must not be introduced as a user State Entry, and a single absence sentinel must not erase the distinction between
+origin and unsuccessful observation. The precise SDK type, encoding and failure-handling interface belong to their
+owning design. State observation and test remain read-only under Section 5.4.
+
+### 10.3. Actual State Material and Occurrence Boundary
+
+Current Establishment Condition and the results of Actual State Judgment (Section 8.6) have authoritative actual
+meaning. They are not Definition Membership in the Canonical Contract World. Their placement preserves exact
+Application, applicable Definition, Version Binding, World and result attribution under ADR-0063 Sections 4.4 and 10.5.
+Physical backing may be shared with other material without transferring authority or changing these relations.
+
+**Exact actual attribution.** A distinct semantic application must remain distinguishable from another application
+where the owning law preserves the distinction (ADR-0063 Sections 4.4.1, 4.5 and 6.5). State must distinguish:
+
+- The State Definition and the Machine Application to which the condition belongs.
+- The actual establishment that produced the condition, including first establishment or replacement.
+- Each actual State Judgment application and the result that belongs to it.
+
+One establishment may be the subject of several independent judgments, including judgments without Movement. Equal
+conditions do not collapse distinct establishments; equal judgment results do not collapse distinct applications.
+A physical retry, repeated observation or repeated delivery does not by itself establish a new occurrence. A
+restoration that preserves continuity under Section 9.7 preserves the original establishment rather than inventing
+a new one. Physical Pipeline, Worker or arrival identity is not an additional State meaning determinant.
+
+A consumer must obtain the exact attribution its law requires. Where a Composition requires distinct results, repeated
+consumption of one result cannot satisfy that distinction. Where provenance or distinctness is not required, State
+introduces no producer counting, joining or waiting semantics. Cross-Pipeline consumption uses the lawful Contract
+surfaces under ADR-0055 and the Machine and Composition laws; sharing a Machine Definition does not itself permit
+sharing an Application or its authority. Exact attribution does not establish current validity, joint observation or
+idempotent application of an effect.
+
+**State Judgment Occurrence.** No independent Established State Judgment Occurrence Material or reference is required
+for the judgment and use relations established in Section 8.6. The exact application, Required Basis, applicability
+and result remain attributable through their owning relations. The result must remain legally observable for consumers
+that require it. No independent State Judgment Occurrence Projection is introduced. A later design that gives the
+judgment an independent occurrence-owned result meaning must establish its necessity under ADR-0063 rather than infer
+it from a repeated result value or a new physical consumer.
+
+**State establishment correspondence.** The exact actual establishment must be distinguishable wherever the owning
+relation or later consumption requires that distinction. An observation of the same Application and State is not by
+itself evidence of the same establishment. Where applicable, exact established Movement and target-establishment
+relations may identify the State establishment without an independent State Occurrence domain. They must identify the
+actual successful result rather than a request, Permission, attempted Movement or unsuccessful joint outcome. They
+must preserve exact attribution, immutable historical meaning and continuity through lawful restoration, and make the
+required observation available through its lawful consumption boundary.
+
+The independent State Establishment Occurrence decision remains OPEN, dependent on the Movement and Machine material
+and reference laws (ADR-0090 Section 8.7 and ADR-0091 Sections 8–10 and 15). An existing authoritative material and
+exact
+established relation suffice when they expose the required establishment meaning without loss. If a later Contract
+requires an occurrence-specific State result that those relations cannot supply, the State-owned independent
+Occurrence Material must be defined under ADR-0063 Sections 4.4.1 and 6.5. Its subject, complete meaning, determining
+Basis, result, identity, reference, attribution, equality and projection must be settled together with those owning
+laws. This Draft neither adopts an independent `StateOccurrenceRef` nor declares that exact establishment identity is
+unnecessary. It does not assume that Self-directed Movement, cyclic Movement or governed migration has already been
+settled by the Companion Drafts.
+
+**Retention.** Establishment and availability are independent (ADR-0063 Section 9.4). Current and historical meanings,
+including exact result attribution, must remain legally observable for as long as the applicable consumption law
+requires them. Loss of retained material does not prove that a State never established or that an Application is
+`Unestablished`. State imposes no universal history, retention period, subscription or persistence service. Exact
+attribution and lawful observation may be realized through shared relations, local representation, qualified reuse
+or other equivalent means; no record per occurrence, global counter or materialization of every observation is required.
+
+### 10.4. Projection Meaning, Completeness and Equality
+
+Each projection is complete for its declared observation, not for every relation reachable from its subject. Omitted
+meaning is not semantic absence. The following comparisons specialize the common projection laws without redefining
+the underlying Definition and condition equality of Sections 8.4 and 9.2.
+
+| Observation                       | Semantic Equality                                                                                                        |
+|-----------------------------------|--------------------------------------------------------------------------------------------------------------------------|
+| Established State Definition      | Exact Definition reference, complete local meaning, Authority and Version bindings, and required direct relations agree. |
+| Current Establishment Condition   | The exact Application, applicable meaning and condition agree under Section 9.2.                                         |
+| Exact State Test                  | The exact Application and applicable meaning, requested State and observed Boolean meaning agree.                        |
+| Direct Established Relation       | The exact source, relation and target agree under the owning relation law.                                               |
+| Historical State Observation      | The exact historical attribution and requested observed meaning agree.                                                   |
+| Established Occurrence Projection | Applicable only under Section 10.3; equality follows the adopted Occurrence law.                                         |
+
+The State test can have equal projected meaning for different complete conditions. For example, `Closed` and `Cancelled`
+can both give a negative test for `Active` in the same qualified Application. This equality does not make their complete
+conditions equal, establish the same historical attribution or prove that an earlier result is currently usable.
+
+Every observation must correspond to its requested subject and reference kind. A State name, host identity, ordinal,
+physical address, fingerprint, cache key or local handle is insufficient by itself. A local representation is lawful
+only when its correspondence to the exact semantic reference is established. Neither an unresolved Candidate nor an
+incompatible Version, Application or World may substitute for the requested authoritative meaning.
+
+### 10.5. Observation Sufficiency and Coverage
+
+An exact Current Establishment Condition observation covers the one authoritative condition of the requested
+Application. A State test covers only the requested State's current establishment and its lawful applicability to
+that Application. A positive test excludes other current State conditions at that boundary under Section 9.1; it does
+not enumerate the Machine vocabulary. A negative test excludes the requested current condition but need not expose
+which other condition is established. It does not establish absence of the State declaration or of an applicable use.
+
+Absence of a declared State requires sufficient Machine membership coverage. Absence of an applicable State use
+requires sufficient coverage of the owning selection relation. Historical non-establishment requires sufficient
+historical coverage, and unreachability requires qualified Derived Knowledge of the relevant Movement relation.
+Neither a failed lookup nor incomplete observation proves any of these claims. The producer must establish the
+negative-space closure required by the exact observation; State does not acquire Machine's membership or closure
+authority (ADR-0075 and ADR-0077).
+
+Partial and selective observation is lawful when complete for the declared projection. It may not be represented as
+a complete collection or complete history. A Complete Definition observation requires all of that Definition's own
+meaning, not the complete Machine. The relevant Machine and Transition relations are consumed under their owning
+protocols when a consumer requires their coverage.
+
+### 10.6. Historical State Observation
+
+A historical observation exposes the requested condition, establishment or judgment meaning through its exact
+established relations (Sections 9.9–9.10 and 10.3). It preserves the Application, applicable Definition and World,
+including Version qualification, and the historical boundary and attribution required by that observation. It may
+use a lawful Movement, Judgment or other established relation; no independent Historical State Reference or universal
+history service is introduced.
+
+The projection is complete for the requested historical meaning only. A current condition lookup cannot supply a
+specific earlier establishment without the necessary historical relation. If a required historical observation is
+not available, its absence must not be presented as evidence that the historical establishment did not occur.
+If an independent State Establishment Occurrence is adopted, its projection must expose the complete occurrence-owned
+meaning under ADR-0063 Section 11.3. The conditional catalog entry confers no authority before that law is established.
+
+### 10.7. Legal Use Validity and Coherence
+
+Legal observation and legal dependent use follow ADR-0075. The observation must preserve the exact subject and meaning
+at its observation boundary. A subsequent consumer must establish Current Validity for the meaning it requires at
+its use boundary. Where required, this includes exact establishment correspondence, judgment attribution, coverage,
+Applicable Definition, Version Binding and World under the owning relations. It is not a new ambient State Context.
+Historical accuracy remains distinct from eligibility for current use.
+
+The obligation to preserve a condition or a particular establishment extends to the boundary required by the owning
+use law. Recording an observation requires accuracy at its observed boundary; an actual dependent Movement requires
+Judgment–Use Correspondence (Section 9.5). A requirement of uninterrupted continuity needs the corresponding
+establishment or continuity evidence. Neither a successful State test nor the mere retention of an earlier result
+guarantees the correctness of subsequent use. No general obligation to freeze State throughout every Operation is
+introduced.
+
+**Coherent Observation.** Where a consumer requires several related meanings, their observations must form a coherent
+logical view under ADR-0075 Section 15. Individually authoritative conditions or occurrence identities cannot justify
+a combination that no required joint establishment ever exposed. Kontrakt-controlled mediation must supply the
+necessary coherence; the consumer is not responsible for reconciling incompatible observations. The requirement is
+limited to the relations and coverage needed by the consuming law, not a global snapshot of every Machine or a
+matching numeric generation. The joint establishment boundary follows Section 9.6 and the owning Composition law.
+
+**Validity and change.** Replacement or re-establishment can invalidate a prior observation's dependent use even if
+its projected value agrees. A change of Application, Definition, Version, World, required membership, coverage or
+other determining relation requires qualification of the affected consumption. A newly introduced member or Movement
+may invalidate a previously sufficient closure observation even if its old members have not changed. Changes outside
+the exact meaning and dependencies required by a consumer need not invalidate that consumer's result. Physical
+backing relocation or compiler-generation change alone does not decide semantic validity, and lifetime remains a
+separate realization obligation.
+
+Projection equality and Current Validity are independent. Narrow observations, shared backing, qualified reuse,
+static discharge and fused observations may be used when their complete meaning, exact attribution, sufficient
+coverage and required use validity are preserved. A rejected reuse attempt may be replaced by the clean lawful
+formation path; an optimization or matching cache key cannot establish missing authority. No State-specific cache,
+consistency-level selection or synchronization protocol is introduced.
+
+### 10.8. Observation Outcome, Availability and Failure
+
+The successful meanings in Section 10.2 and lawful absence of an applicable relation in its owning law are distinct
+from the availability of their representation. The distinctions in Section 9.8 also apply to historical and Definition
+observations. Non-retention, non-materialization, unsupported realization, unavailable backing, stale or corrupt
+material and untrusted provenance do not establish a new State condition or a negative State test. A past observation
+may still be historically accurate even when it cannot qualify for current use.
+
+An observation that cannot supply its required authority, completeness or validity must not be delivered as successful.
+It must not be converted to `Unestablished`, `false` or a State-owned `Refused` result. Where the compiler cannot
+fulfill a required legal Protocol observation, the owning unsuccessful-result law applies (ADR-0074, Proposed;
+ADR-0063 Section 11.6). A judgment unable to obtain its Complete Basis does not enter (Section 8.6). Observation
+failure does not revoke a State or rewrite a previously established result. A cache miss or non-materialization is
+not itself such a failure when the required observation can still be supplied lawfully.
+
+### 10.9. Consumption Authority and Trust
+
+A consumer selects existing legal observations appropriate to its work. Machine Establishment and Transition consume
+exact Definition meaning and admitted relations. State Judgment consumes its Required Basis under Section 8.6;
+Composition consumes exact owning results and required establishment relations. Operation Realization consumes the
+read-only observations of Section 5.4. Verifier, PBT, Execution Formation and other compiler products use the applicable
+protocol observations without establishing consumer-specific State Definitions. Diagnostic, Publication and Output
+consume only the meaning that their owning laws require and admit.
+
+State observations do not grant unrestricted access to other Applications. Access in Operation Realization remains
+within the lawful Machine-use relation. A positive State test cannot grant Movement Permission, select an undeclared
+Transition, authorize direct mutation or transfer a judgment or Application's authority. Requesting a Transition
+remains distinct from observing State. Observation also grants no authority to disclose the observed material or
+its historical relations; disclosure follows the owning Diagnostic, Publication and Output laws.
+
+Host, retained, restored or external representations require lawful qualification before supplying authoritative
+meaning. An Enum value, database field, serialized record, revision, storage key or successfully decoded representation
+cannot by itself establish the exact Application, condition or its validity. The qualification must preserve the
+reference kind, Machine and Application correspondence, applicable Version and World, and any required establishment
+and judgment attribution. Integrity, authenticity or provenance trust, representation compatibility and semantic
+currentness remain distinct under ADR-0075 Section 19. One physical check may serve several obligations only if it
+preserves their separate meanings. Restoration follows Section 9.7; an invalid or untrusted observation follows
+Section 10.8.
+
+Derived Knowledge, including classification, reachability, conflict analysis and predicate stability, belongs to
+its analysis producer (Section 4.6). It is not an Established State projection merely because it uses State meaning.
+Its consumer must establish sufficient determining relations, coverage and Current Validity. It may support lawful
+specialization or discharge without assuming State authority or establishing an actual condition. Direct relation
+observation and re-indexing do not imply transitive closure or generic navigation (ADR-0063 Sections 11.4–11.5).
+
+The logical protocol does not prescribe objects, query nodes, cache entries, physical read counts, storage locations
+or execution order. Fused reads, local State codes and selective materialization are permitted only when they preserve
+the same legal observations and consumption guarantees. Physical representation, verification and optimization remain
+separate responsibilities under ADR-0075.
 
 ## 11. Open Decisions
 
-The remaining State-owned decisions concern:
-
-- Historical meaning and the necessity, identity and attribution of separate State Occurrence material (Sections
-  8.6–10). The existence of a State Judgment or actual establishment does not itself require separate retained
-  Occurrence material.
-- Established State Protocol, including the necessary Projection catalog, meaning, completeness, equality and
-  availability (Section 10). Equality must remain distinct from current consumption validity. Complete the
-  read-only condition observation and exact State test, including their result and availability meaning for
-  Operation Realization (Section 5.4).
-- SDK representation of the intrinsic origin (Section 6.3).
+The remaining State-owned semantic decision is the necessity of independent State Establishment Occurrence material
+and its corresponding reference and projection laws (Section 10.3). Exact actual establishment correspondence and
+independent judgment attribution are required regardless of that decision. Independent State Judgment Occurrence
+material is not required by the agreed judgment and use laws. The independent State Establishment Occurrence decision
+is blocked on the Movement and Machine material, identity and exact target-establishment relations in ADR-0090 and
+ADR-0091. If adopted, its complete Occurrence specification and Projection must be settled before State closure.
+The precise SDK representation of intrinsic origin and observation failure remains with the SDK design (Section 10.2).
 
 Composite, hierarchical and parallel State structures remain deferred under Section 4.7. Whole World coordination
 must first establish whether existing Contracts suffice. Selection of admitted use positions, the exact validity
@@ -1090,12 +1392,11 @@ boundary for each use, Application formation and continuity, Movement request se
 ordering and arbitration, remaining Version questions and outward disclosure belong to their respective authorities
 and ADR-0091 Section 20. The State Version ownership and qualification laws follow Sections 4.2, 7 and 8.
 
-Applicability must be established before introducing a separate semantic unit; the remaining worklist does not adopt
-all proposed materials, protocols, judgments or features. State meaning, classification, Definition determinants,
-carrier restrictions, the use boundary in Section 5, Resolved State HIR (Section 7), Definition Establishment (Sections
-8.1–8.5), Actual State Judgment including Required Basis and results (Section 8.6), and Current
-Establishment Condition and change (Section 9) have been agreed in this Draft. This agreement does not settle
-Occurrence material or the detailed Established State Protocol.
+State meaning, classification, Definition determinants, carrier restrictions, State use, Resolved State HIR,
+Definition Establishment, Actual State Judgment, Current Establishment Condition and change, historical meaning,
+actual material placement and the Established Semantic Protocol have been agreed in this Draft, subject to the
+conditional Occurrence decision in Section 10.3. Applicability must be established before introducing another semantic
+unit. Agreement on the current laws is not a completed 1D closure or a decision about the remaining owning laws.
 
 Companion Drafts and What Contract Is Section 12.10 still require alignment with the State necessity decision.
 ADR-0091 also requires the Version alignment identified in Section 4.2. ADR-0088, ADR-0090 and ADR-0091 must
@@ -1104,8 +1405,15 @@ ADR-0091 Sections 13–16 also require alignment with the State-owned HIR and De
 Sections 7 and 8, including the Candidate Projection catalog. ADR-0090 Sections 8–9 and ADR-0091 Sections 4, 8–10,
 15–16 require alignment with Sections 8.6 and 9, particularly State-owned source-mismatch refusal, the separate
 State Judgment result, the required current condition and the distinction between judgment and joint outcome.
-The remaining Transition and Machine-owned decisions, including Movement Required Basis and arbitration, are not
-settled by this Draft. This Draft neither supersedes Accepted ADR-0050 nor changes the other documents.
+
+ADR-0090 Section 8.7 and ADR-0091 Sections 8–10 and 15 must establish the exact actual material and reference relations
+needed by Section 10.3 before the independent State Establishment Occurrence decision can be closed. ADR-0091 Sections
+15–18 require alignment with the State Protocol catalog, including the complete Definition projection in place of a
+separate Definition-level Established State Condition projection, the actual condition observation, exact State test,
+historical observation and conditional Occurrence projection. Machine membership and Application authority remain
+Machine-owned. The remaining Transition and Machine-owned decisions, including Movement Required Basis, topology and
+arbitration, are not settled by this Draft. This Draft neither supersedes Accepted ADR-0050 nor changes the other
+documents.
 
 ## 12. Consequences
 
@@ -1113,5 +1421,8 @@ A State declaration can be reused through several lawful references without acqu
 requiring repeated state-management code. State meaning remains independent of Fact, Operation results and
 realization progress. Operation Realization can use the selected Machine as described in Section 5.4 without
 reimplementing its management. Actual State Judgment and condition establishment preserve independent authority and
-judgment–use correspondence without prescribing coordination machinery. The remaining Occurrence and Established
-Protocol laws must be settled before 1D closure.
+judgment–use correspondence without prescribing coordination machinery. Exact historical establishment and judgment
+attribution are preserved without conflating them with current condition equality. The Established Semantic Protocol
+exposes these meanings under their own observation and validity laws without requiring redundant reference domains
+or physical records. The remaining State Establishment Occurrence decision and its dependent owning relations must
+be settled before 1D closure.
