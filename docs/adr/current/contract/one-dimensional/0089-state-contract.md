@@ -41,50 +41,45 @@ Draft
 
 ## 1. Context
 
-State expresses a named condition of an explicit machine with independent contractual meaning. A Contract may use
-that condition for movement, condition-dependent continuation or admitted observation. Such uses do not confer State
-meaning or establish the condition. State defines neither the action that produces it nor the mechanism that maintains
-it.
+State names a condition with independent contractual meaning. Its possible uses are described in Section 4.1.
+State defines neither the action that produces the condition nor the mechanism that maintains it.
 
-State Transition declares movement; Explicit State Machine Manifest closes the applicable vocabulary and
-relation. The three authorities remain independent within the State-Machine Axis. Kontrakt derives control
-from their declared relations rather than asking user realizations to implement a second state machine.
+Within the State-Machine Axis, State Transition declares movement and Explicit State Machine Manifest closes the
+vocabulary and relation. Kontrakt derives control from these Contracts rather than asking user realizations to
+implement a second state machine.
 
 ## 2. Problem
 
-A carrier Entry names a declaration, not the condition of an actual application. Treating a host Enum value,
-Fact or judgment result as authoritative State would confuse declaration, establishment and observation. The
-same carrier may also be reused in distinct Machines, so a correct label alone cannot establish the correct
-subject.
+A carrier Entry names a declaration, not the condition of an actual Application. Treating a host Enum value,
+Fact or judgment result as authoritative State would confuse declaration with establishment. Observation of such
+material cannot establish the actual condition either.
 
-The Contract must preserve these distinctions and express only the additional machine meaning that the user
-intends. Kontrakt already knows the meanings established by other Contracts and the progress of its
-implementation; these require no duplicate user State declaration. The State Contract must distinguish
-independently meaningful conditions from such duplicate declarations.
+Even an identical Entry may participate in different Machines. A State reference must therefore identify its
+contractual subject rather than just its label. At the same time, the user should not have to redeclare conditions
+whose meaning Kontrakt already knows from other Contracts or its own realization.
 
 ## 3. Decision Drivers
 
-Preserve explicit, Machine-qualified authority while allowing concise State references. The authored condition
-must have independent meaning, and its lawful use must preserve the exact subject and current validity. Java
-and Kotlin are equal authoring targets. Neither an SDK representation nor an execution strategy determines the
-Contract.
+Keep State authority explicit and Machine-qualified without requiring verbose references. Each condition must have
+independent contractual meaning, and lawful use must preserve its subject and current validity. Java and Kotlin
+have equal standing as authoring targets; neither SDK representation nor execution strategy determines the Contract.
 
 ## 4. State Meaning, Identity and Authority
 
 ### 4.1. State Meaning
 
-State names an independently meaningful, declared condition of a Machine. Its meaning does not depend on the existence
-of a Transition or a difference in movement legality. State and State Transition remain independent Contracts.
+State names an independently meaningful, declared condition of a Machine. It does not derive its meaning from the
+existence of a Transition or a difference in movement legality.
 
-Movement, condition-dependent continuation and admitted observation are possible uses of a State. A condition may
-have independent observational meaning even if no movement originates from it. For example, `Completed` and
-`Cancelled` may remain distinct conditions even when neither has an outgoing Transition. The ability to retrieve a
-label does not by itself establish an independent contractual distinction.
+A Contract may use State for movement, condition-dependent continuation or admitted observation. For example,
+`Completed` and `Cancelled` can remain distinct conditions even when neither has an outgoing Transition.
+Retrieving a label alone does not establish an independent contractual distinction. None of these uses establishes
+an actual State by itself.
 
-A necessity analysis may identify declarations that add no independent distinction to the applicable Contract meaning.
-Kontrakt must qualify such a conclusion to the analyzed relation and its coverage. Lack of an observed use is not
-proof that none exists. Unnecessary State declarations may be diagnosed; unnecessary duplication alone is not a
-Definition Establishment refusal criterion. Independent structural and semantic legality requirements still apply.
+Necessity analysis may identify declarations that add no independent distinction to the applicable Contract meaning.
+Such a conclusion must be qualified to the analyzed relation and its coverage: failure to observe a use is not proof
+that none exists. Kontrakt may diagnose unnecessary declarations, but duplication alone is not a Definition
+Establishment refusal criterion. Independent structural and semantic legality requirements still apply.
 
 Coverage concerns the distinctions required within the declared Contract scope, not every possible situation of the
 real machine. The completeness of the declared vocabulary and the sufficiency of particular use or establishment
@@ -92,22 +87,111 @@ relations are distinct questions. This law introduces neither arbitrary predicat
 
 ### 4.2. Identity and Membership
 
-State identity is Machine-qualified. A State identifies one nominal condition within its Machine authority.
-Its carrier declaration identifies the authored member, not a global contractual condition.
+**Authority and scope**
 
-Distinct Machines may reuse the same Enum carrier or Entry. Each establishes its own State meaning. Sharing a
-carrier, an Entry, a name or an identical movement relation does not identify their State Definitions.
-Conversely, several lawful references to the same State Definition do not create new Definitions merely
-because different Operations use them.
+State is an independent 1D Contract within the State-Machine Axis. It owns the meaning of a declared condition
+and the judgment concerning that condition. Transition owns directed movement and its legality. Machine owns the
+membership and closure of their relation, without replacing either judgment.
 
-Membership follows the complete declared relation in ADR-0091 Section 5. The nominal Machine scope qualifies
-State candidates before Machine Definition Establishment; no cyclic establishment prerequisite is introduced.
-Definition identity, the IDL Binding through which it is used and the identity of an actual Machine
-application remain distinct (ADR-0091 Sections 6 and 8; Section 9).
+A Machine is a reusable Contract in its own right: the combination of State and Transition declarations forms a
+complete control surface. Reuse at this boundary avoids assembling an oversized collection of reusable members
+merely to serve unrelated control requirements. A carrier may be shared across Machines, but each Machine has
+its own State and Transition Definitions. Lawful reuse of a Machine does not create another Definition for each use.
 
-This law does not require a new global identifier scheme. The exact identity determinants and reference
-representation follow Section 7, ADR-0090 Section 6 and ADR-0091 Sections 13 and 15. Version qualification
-follows ADR-0091 Section 17.
+| Scope                                | Significance to State                                                  |
+|--------------------------------------|------------------------------------------------------------------------|
+| Machine                              | Nominal authority within which the State is defined.                   |
+| Interface, Operation and Interaction | Contexts of selection or use, not owners of State Definition meaning.  |
+| Application                          | Subject of actual condition establishment and observation (Section 9). |
+
+Membership follows ADR-0091 Section 5. A nominal Machine scope can qualify a declaration before Machine Definition
+Establishment. This creates no cyclic establishment prerequisite. IDL Binding and actual Application remain
+separate from Definition identity (ADR-0091 Sections 6 and 8).
+
+**Definition Meaning**
+
+A State Definition expresses exactly one nominal condition. Its complete meaning has two determinants:
+
+- **Nominal Condition Meaning.** Identifies the condition through its resolved declaration correspondence. In the
+  current authoring surface, this means the exact qualified Enum Entry, not just the Entry's name (Section 6).
+- **Nominal Machine Scope.** Identifies the Machine authority to which that condition belongs. Only the nominal
+  scope participates here; Machine's full Definition Meaning is not a determinant of State.
+
+For example, the same `Lifecycle.Open` Entry selected by `OrderMachine` and `AccountMachine` gives two State
+Definitions. Changing a Transition within `OrderMachine` need not change the meaning of its `Open` condition.
+
+Neither determinant may be missing. Completeness requires a resolved declaration and nominal membership, not an
+already Established Machine Definition or an actual condition. A State Definition has no payload or nested
+coordinates. Declaration order has no semantic significance.
+
+The following information belongs to other semantic relations rather than State Definition Meaning:
+
+| Information                                           | Owning boundary                                      |
+|-------------------------------------------------------|------------------------------------------------------|
+| Full State vocabulary and Transition relation         | Machine and Transition                               |
+| IDL Binding and selection context                     | IDL and the applicable selection law                 |
+| Application and current condition                     | Actual establishment and observation                 |
+| Required Basis and judgment result                    | Applicable use or judgment                           |
+| Policy and Governance relations                       | Their respective Contracts                           |
+| Classification and derived equivalence                | Derived Knowledge (Section 4.6)                      |
+| Source provenance and physical carrier representation | Source and representation laws (Section 6; ADR-0071) |
+
+**Identity and equality**
+
+State identity consists of the nominal Machine authority and an authority-local State coordinate. That coordinate
+is the resolved qualified declaration, not an unqualified name, host object identity or physical class name in
+isolation. Distinct carrier declarations may therefore distinguish two Entries with the same spelling within a
+Machine. Equivalent Java and Kotlin authoring must preserve the same semantic declaration correspondence.
+
+| Comparison                             | Law                                                           |
+|----------------------------------------|---------------------------------------------------------------|
+| Nominal Identity Equality              | Same nominal Machine authority and resolved State coordinate. |
+| Definition Meaning Equality            | Both complete determinants of Definition Meaning are equal.   |
+| Versioned Definition Identity Equality | Nominal identity and exact Machine Version coincide.          |
+
+Identical movement or observation behavior cannot establish Definition equality across Machines. Behavioral and
+observational equivalence are narrower derived relations; they do not replace the comparisons above. Reference
+and Projection equality for HIR and Established Material are completed at their respective boundaries (Sections
+7 and 10), independently of current validity under ADR-0075.
+
+**Reference qualification**
+
+A State may be identified by an explicit Machine-qualified reference or by a shorter reference when the admitted
+selection context determines a unique qualified declaration. An IDL binding can supply that context without a
+repeated Machine name (ADR-0091 Section 6).
+
+Resolution must not select a target through global name search, shared carrier identity, the current condition or
+an arbitrary choice among candidates. Correct qualification identifies the subject; it does not confer permission
+to consume a foreign State. Cross-scope use requires an independently lawful relation.
+
+**Definition shape and integrity**
+
+| Concern                      | Law                                                                                                            |
+|------------------------------|----------------------------------------------------------------------------------------------------------------|
+| Presence and absence         | Definition presence is distinct from actual establishment. Missing Definition material is not `Unestablished`. |
+| Cardinality and multiplicity | One Definition expresses one nominal condition; it may have multiple lawful references.                        |
+| Uniqueness                   | One qualified nominal coordinate cannot have conflicting Definition Meanings.                                  |
+| Merge                        | Distinct nominal Definitions cannot be merged by semantic similarity.                                          |
+| Immutability                 | Established Definition Meaning cannot be changed in place.                                                     |
+
+Repeated references create no new Definition. Repeated membership declarations and collisions in the complete
+Machine relation remain subject to Machine's owning judgment (ADR-0091 Section 5.3). No global identifier scheme
+or particular reference representation is required.
+
+**Version**
+
+State owns no independent Version. ADR-0053 Section 3.2 places its meaning within the Version of the complete
+Machine Contract. Exact Version qualification is separate from nominal Machine scope in Definition Meaning.
+
+| Change                                                                                                 | Version consequence                                                                   |
+|--------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
+| Change to a State's nominal meaning                                                                    | A new Machine Version is required when continuing the same authority.                 |
+| Addition or removal of a State, or a change to the declared Transition relation                        | Requires a new Machine Version, even if other State Definition Meanings remain equal. |
+| Change only to an Operation's use, derived classification or meaning-preserving carrier representation | Does not by itself require a new Machine Version.                                     |
+
+A new Machine Version distinguishes Versioned State Definitions even where their meaning is unchanged. Application
+continuity and replacement remain subject to the owning laws; versioning does not authorize automatic migration.
+The independent Member Version question in ADR-0091 Section 17 must be aligned with ADR-0053 when that Draft is revised.
 
 ### 4.3. State and Information
 
@@ -125,12 +209,12 @@ A Contract result retains its own meaning even if it determines continuation. Ko
 corresponding pipeline situation without requiring a user-declared State. A pipeline position therefore
 introduces no automatic State Contract.
 
-An independently declared condition may require another Contract's result as a basis for its lawful establishment or
-for an admitted use. Consumption follows that producer's protocol without reinterpreting its judgment. A derived
-observation of established material does not itself establish a State. If the condition has independent State meaning,
-it must be explicitly declared and lawfully established under its applicable Contract relations. Result-dependent and
-failure-dependent conditions do not require distinct State types. The precise use and basis laws remain subject to
-Section 5 and ADR-0091 Section 7.
+An independently declared condition may require another Contract's result as a basis for lawful establishment or an
+admitted use. Consumption follows the producer's protocol without reinterpreting its judgment. A derived observation
+of established material does not establish a State; a condition with independent State meaning must be explicitly
+declared and lawfully established under its applicable Contract relations. Result-dependent and failure-dependent
+conditions follow the classification law of Section 4.6. The precise use and basis laws remain subject to Section 5
+and ADR-0091 Section 7.
 
 ### 4.5. State and Realization Conditions
 
@@ -187,11 +271,10 @@ can be internal knowledge without an additional user declaration.
 Within one Application the current establishment condition follows Section 9.1. Conditions belonging to distinct
 Applications may coexist; their coexistence does not create a composite State or grant cross-Application authority.
 
-No separate composite, hierarchical or parallel State structure, or user-declared State Group, is adopted by this
-revision. Whether an additional contractual relation is necessary will be examined in the Whole World discussion,
-including Pipeline dependencies and coordination under the applicable Policy and Governance laws. This deferral is not
-a decision to prohibit all future forms of composition. Existing Contracts retain their independent authority; no State
-or Transition authority is obtained through containment or ancestry.
+Separate composite, hierarchical or parallel State structures and user-declared State Groups remain deferred. Whole
+World discussion must determine whether existing Contracts suffice for Pipeline dependencies and coordination under
+Policy and Governance. This does not prohibit future forms of composition. Existing Contracts retain their independent
+authority; containment or ancestry grants neither State nor Transition authority.
 
 The State vocabulary is declared and closed within its applicable Definition. Execution cannot invent an additional
 State Definition. This does not decide the legality of a subsequent Definition or World change under its owning laws.
@@ -235,10 +318,12 @@ independent Contracts applicable.
 
 ## 6. Authoring and Source Qualification
 
-Both Java and Kotlin must have a natural authoring API with equivalent Contract meaning. Enum Entries are the
-basic carrier for State. Separate host classes are not required for individual conditions.
+### 6.1. Declarative Carrier
 
-For example, the following declarations express the same kind of closed vocabulary:
+Java and Kotlin express State through Enum Entries. Both authoring surfaces must be natural to their language and
+converge on the same Contract meaning. No separate State class, Marker Interface, Annotation or registration function
+is required for an Entry. This is the admitted carrier for the current authoring surface; additional surfaces can
+be considered later if they preserve the same meaning.
 
 ```kotlin
 package example.order.contract
@@ -260,24 +345,61 @@ public enum OrderState {
 }
 ```
 
-Neither declaration establishes a State. The Machine's explicit membership and IDL role grant qualify each
-Entry under Section 4.2. The same carrier may be selected by distinct Machines; their State identities remain
-separate. Host Enum identity, ordinal and declaration order supply no movement authority.
+These declarations provide the same kind of nominal vocabulary. Explicit Machine membership qualifies each Entry
+under Section 4.2; IDL Binding selects the applicable Machine. Neither the declaration nor selection establishes
+an actual condition. A host Enum's identity, ordinal or declaration order confers no movement authority.
 
-State remains payload-free. A State carrier must not introduce user-defined behavior or hidden initialization
-as part of the Contract. The exact restrictions on host members and source expressions, and the SDK
-representation of `Unestablished`, require review with both authoring APIs. The origin is not an ordinary
-State Entry (ADR-0091 Section 5.4).
+### 6.2. Pure Declarative Carrier Law
+
+A State carrier declares conditions, not behavior or information. Its admissible user-authored content is limited
+to the Enum Entries and source elements permitted by the common qualification laws.
+
+| Host element                                                     | Admissibility                                   |
+|------------------------------------------------------------------|-------------------------------------------------|
+| Enum Entry declarations                                          | Permitted.                                      |
+| Members generated by the host language                           | Permitted; they do not determine State meaning. |
+| User-defined payload, properties or fields                       | Prohibited.                                     |
+| User-defined constructors or initializers                        | Prohibited.                                     |
+| User-defined methods or Entry-specific class bodies              | Prohibited.                                     |
+| User-declared interface implementation or behavioral inheritance | Prohibited.                                     |
+| Annotations without Contract meaning                             | Subject to the common Source Qualification law. |
+
+No user code may be executed to acquire the carrier's Contract meaning. Language-generated members do not authorize
+runtime selection of a State declaration.
+
+### 6.3. Nominal Source References
+
+A State reference must resolve directly to an admitted Entry under the qualification law of Section 4.2. Import
+syntax and other direct nominal references may designate that same declaration.
+
+| Source expression                  | Admissibility                                           |
+|------------------------------------|---------------------------------------------------------|
+| `OrderState.Draft`                 | Permitted.                                              |
+| Direct reference through an import | Permitted when it resolves to the same Entry.           |
+| `OrderState.values()[0]`           | Prohibited.                                             |
+| `OrderState.valueOf(name)`         | Prohibited.                                             |
+| A function returning an Entry      | Prohibited as a means of selecting a State declaration. |
+| Ordinal-based selection            | Prohibited.                                             |
+
+Source Qualification must establish the exact carrier and Entry declarations, their membership and the correspondence
+required by Definition identity. It must also have sufficient evidence to determine compliance with Section 6.2.
+Declaration provenance follows the common Source Qualification and HIR laws (ADR-0079 and ADR-0071); it is not a
+Definition determinant.
+
+Apply ADR-0079 to unsupported expressions, unresolved or ambiguous references, and unsuccessful source qualification.
+A prohibited carrier element or reference expression is a source-legality problem, not an actual State judgment.
+Definition refusal remains distinct from an unsuccessful source interpretation (Section 8).
+
+`Unestablished` is not an ordinary State Entry (ADR-0091 Section 5.4). Its SDK representation remains open.
 
 ## 7. Resolved State HIR
 
 ### 7.1. Resolved State Definition Meaning
 
-Identifies a nominal, payload-free condition qualified by its declared Machine scope, not an actual current
-condition. Two Machines using the same carrier Entry yield distinct State Candidates. At resolution time the
-scope is a nominal relation and requires no Established Machine Definition. The applicable relations may support
-necessity analysis under
-Section 4.1; such analysis does not confer Definition authority or make State meaning depend on movement.
+A State Definition Candidate expresses the Definition Meaning in Section 4.2, not an actual current condition.
+Two Machines using the same Entry yield distinct Candidates. Nominal scope at resolution time requires no Established
+Machine Definition. Resolved relations may support necessity analysis under Section 4.1; this neither confers
+Definition authority nor makes State meaning depend on movement.
 
 ### 7.2. Candidate Reference and Protocol
 
@@ -286,10 +408,10 @@ nominal Identity and Version coordinates. The complete Candidate projection expo
 Meaning. A fine-grained State Candidate Identity and Scope observation identifies the exact Candidate and its
 nominal Machine authority relation.
 
-State equality preserves the qualified declaration correspondence, not merely the carrier Entry. Resolution,
-information retention, Seal and Candidate Protocol requirements shared by the three authorities follow
-ADR-0091 Sections 13.2, 13.4, 13.5, 13.6, 13.7 and 13.8. A Candidate cannot satisfy an Established Definition
-or actual-condition requirement.
+State equality preserves the qualified declaration correspondence (Section 4.2), not merely the carrier Entry.
+Shared resolution, information retention, Seal and Candidate Protocol laws follow ADR-0091 Sections 13.2 and 13.4–13.8.
+A Candidate cannot
+satisfy an Established Definition or actual-condition requirement.
 
 ## 8. State Definition Establishment
 
@@ -301,13 +423,12 @@ actual condition, movement Occurrence or Established Machine Definition merely t
 
 ### 8.2. State Definition and Actual Judgment
 
-State Definition Establishment judges the admitted nominal condition, scope and payload-free meaning of its
-own complete Candidate. Success establishes that Definition, not an actual condition. Refusal belongs to
-State; missing prerequisites prevent entry. Necessity analysis under Section 4.1 is distinct from State Definition
-legality.
-It does not introduce a refusal merely because a declaration adds no independent distinction. The higher-scope proposal
-in ADR-0091 Section 14.1 must be
-aligned with this decision when that Draft is revised.
+State Definition Establishment judges its own complete Candidate against the admitted nominal condition, scope
+and payload-free meaning. Success establishes the Definition, not an actual condition. Refusal belongs to State;
+missing prerequisites prevent entry.
+
+Necessity analysis does not supply a Definition refusal criterion (Section 4.1). The higher-scope proposal in
+ADR-0091 Section 14.1 must be aligned with this decision when that Draft is revised.
 
 At an actual movement boundary, the proposed State judgment concerns the required establishment condition of
 the exact application. State and Transition judgments remain independent under ADR-0069 Section 17.
@@ -379,24 +500,27 @@ correspondence, not merely a label. It does not prove validity for a new judgmen
 
 ## 11. Open Decisions
 
-The admitted State use positions and their required bases still require definition. The exact State judgments, entry
-conditions and negative-result attribution remain open, as does the need for a separate State Occurrence. The basic
-Enum Entry carrier and Machine-qualified identity are agreed; detailed source restrictions and determinants remain open.
+The remaining State-owned decisions concern:
 
-Complete the Definition, Resolved HIR and Established Material laws at their respective semantic boundaries. This
-includes their Identity, Reference, Meaning and Projection equality laws, where applicable, and the distinction between
-equality and validity for current consumption. Behavioral or observational equivalence derived for a narrower analysis
-does not identify two State Definitions. No new equality scheme is adopted here.
+- Admitted State use positions and their required bases (Section 5).
+- Resolved HIR and Established Material, including their distinct reference and Projection meaning and equality laws
+  (Sections 7 and 10). These laws must preserve the distinction between equality and current consumption validity.
+- Definition Establishment and actual judgments, including entry conditions and negative-result attribution (Section 8).
+- Current establishment condition and change, including the need for separate State Occurrence material (Sections 8–10).
+- SDK representation of the intrinsic origin (Section 6.3).
 
-Composite, hierarchical and parallel State structures are deferred under Section 4.7. Whole World coordination must
-first establish whether existing Contracts suffice. Cross-authority selection, Application subject and continuity,
-composition, Version and outward disclosure questions remain subject to the owning laws and ADR-0091 Section 20.
+Composite, hierarchical and parallel State structures remain deferred under Section 4.7. Whole World coordination
+must first establish whether existing Contracts suffice. Cross-authority selection, Application subject and continuity,
+composition, remaining Version questions and outward disclosure belong to their respective authorities and ADR-0091
+Section 20. The State Version ownership law itself follows Section 4.2.
 
-The remaining State worklist identifies the questions necessary for 1D closure; it does not adopt every proposed
-material, protocol, judgment or feature. Determine applicability before adding a separate semantic unit. The State
-necessity and classification decisions in Section 4 are no longer open. The corresponding statements in the companion
-Drafts and What Contract Is Section 12.10 require separate alignment; this revision changes neither those documents
-nor the Accepted ADR-0050.
+Applicability must be established before introducing a separate semantic unit; the remaining worklist does not adopt
+all proposed materials, protocols, judgments or features. State meaning, classification, Definition determinants and
+carrier restrictions have been agreed in this Draft. The remaining HIR and Establishment laws are not thereby agreed.
+
+Companion Drafts and What Contract Is Section 12.10 still require alignment with the State necessity decision.
+ADR-0091 also requires the Version alignment identified in Section 4.2. This Draft neither supersedes Accepted
+ADR-0050 nor changes the other documents.
 
 ## 12. Consequences
 
