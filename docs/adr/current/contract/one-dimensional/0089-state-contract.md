@@ -54,8 +54,9 @@ A carrier Entry names a declaration, not the condition of an actual Application.
 Fact or judgment result as authoritative State would confuse declaration with establishment. Observation of such
 material cannot establish the actual condition either.
 
-Even an identical Entry may participate in different Machines. A State reference must therefore identify its
-contractual subject rather than just its label. At the same time, the user should not have to redeclare conditions
+Machine is the declaration and reuse unit, combining its State vocabulary and Transition relation. A State
+reference must identify its subject within that Machine rather than just its label, including when a carrier is shared.
+At the same time, the user should not have to redeclare conditions
 whose meaning Kontrakt already knows from other Contracts or its own realization.
 
 ## 3. Decision Drivers
@@ -93,10 +94,12 @@ State is an independent 1D Contract within the State-Machine Axis. It owns the m
 and the judgment concerning that condition. Transition owns directed movement and its legality. Machine owns the
 membership and closure of their relation, without replacing either judgment.
 
-A Machine is a reusable Contract in its own right: the combination of State and Transition declarations forms a
-complete control surface. Reuse at this boundary avoids assembling an oversized collection of reusable members
-merely to serve unrelated control requirements. A carrier may be shared across Machines, but each Machine has
-its own State and Transition Definitions. Lawful reuse of a Machine does not create another Definition for each use.
+A Machine is a reusable Contract in its own right. The State and Transition declarations form its complete
+control surface, which is declared, selected, reused and versioned as a unit. Individual members retain their
+own meaning and judgment authority. Reuse at the Machine boundary avoids assembling independently reusable
+members merely to serve unrelated control requirements. A carrier may be shared across Machines, but each
+Machine has its own State and Transition Definitions. Lawful reuse of a Machine does not create another
+Definition for each use.
 
 | Scope                                | Significance to State                                                  |
 |--------------------------------------|------------------------------------------------------------------------|
@@ -150,9 +153,9 @@ Machine. Equivalent Java and Kotlin authoring must preserve the same semantic de
 | Versioned Definition Identity Equality | Nominal identity and exact Machine Version coincide.          |
 
 Identical movement or observation behavior cannot establish Definition equality across Machines. Behavioral and
-observational equivalence are narrower derived relations; they do not replace the comparisons above. Reference
-and Projection equality for HIR and Established Material are completed at their respective boundaries (Sections
-7 and 10), independently of current validity under ADR-0075.
+observational equivalence are narrower derived relations; they do not replace the comparisons above. Reference and
+Projection equality follow their respective observation boundaries (Sections 7, 8 and 10),
+independently of current validity under ADR-0075.
 
 **Reference qualification**
 
@@ -180,8 +183,10 @@ or particular reference representation is required.
 
 **Version**
 
-State owns no independent Version. ADR-0053 Section 3.2 places its meaning within the Version of the complete
-Machine Contract. Exact Version qualification is separate from nominal Machine scope in Definition Meaning.
+State owns no independent Version declaration. ADR-0053 Section 3.2 places its meaning within the Version of
+the complete Machine Contract. Version retains its independent Contract responsibility: exact Version qualification
+is required for State identity and remains separate from nominal Machine scope in Definition Meaning. HIR preserves
+the resolved Version candidate coordinate (Section 7); Establishment uses the authoritative Version Binding (Section 8).
 
 | Change                                                                                                 | Version consequence                                                                   |
 |--------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
@@ -443,39 +448,277 @@ Definition refusal remains distinct from an unsuccessful source interpretation (
 
 ### 7.1. Resolved State Definition Meaning
 
-A State Definition Candidate expresses the Definition Meaning in Section 4.2, not an actual current condition.
-Two Machines using the same Entry yield distinct Candidates. Nominal scope at resolution time requires no Established
-Machine Definition. Resolved relations may support necessity analysis under Section 4.1; this neither confers
-Definition authority nor makes State meaning depend on movement.
+A State Definition Candidate expresses one nominal condition within its Machine. It preserves both determinants of
+Section 4.2: the resolved Nominal Condition Meaning and Nominal Machine Scope. The exact resolved Machine Version
+candidate coordinate qualifies that meaning under ADR-0071 Section 4.6 and ADR-0053. It is not a third determinant
+or an authoritative Version Binding.
 
-### 7.2. Candidate Reference and Protocol
+Machine is the declaration and reuse unit. Its complete membership and Transition relation are not part of an
+individual State Candidate. The nominal scope and Version coordinate can be resolved without establishing the
+Machine Definition or requiring its complete Candidate meaning as a determinant. This distinction avoids a cyclic
+completion requirement while preserving Machine's ownership of the complete relation.
 
-`StateDefinitionCandidateRef` identifies the exact resolved State Candidate, including its Machine-qualified
-nominal Identity and Version coordinates. The complete Candidate projection exposes its State Definition
-Meaning. A fine-grained State Candidate Identity and Scope observation identifies the exact Candidate and its
-nominal Machine authority relation.
+Source Qualification and information preservation follow Section 6, ADR-0079 and ADR-0071. State introduces no
+additional permitted information loss. Provenance remains separate from Definition Meaning. Resolved relations may
+support necessity analysis under Section 4.1, but the resulting knowledge neither determines State meaning nor
+confers authority.
 
-State equality preserves the qualified declaration correspondence (Section 4.2), not merely the carrier Entry.
-Shared resolution, information retention, Seal and Candidate Protocol laws follow ADR-0091 Sections 13.2 and 13.4–13.8.
-A Candidate cannot
-satisfy an Established Definition or actual-condition requirement.
+### 7.2. Candidate Reference and Shape
+
+`StateDefinitionCandidateRef` identifies one exact current State Definition Candidate. Under ADR-0071 Section 4.5,
+its semantic coordinates are:
+
+```text
+StateDefinitionCandidateRef
+    Resolved Version Candidate Coordinate
+        → exact Machine Authority / Version Identity
+    Authority-Local State Coordinate
+        → resolved qualified declaration correspondence
+```
+
+The authority within the Version coordinate must agree with the nominal Machine scope. The local coordinate must
+correspond to the resolved nominal condition. These relations preserve the identity law of Section 4.2 without
+introducing redundant semantic fields. Exact correspondence to the current Candidate is a guarantee of the Reference,
+not another identity determinant. The Reference need not require a separate Machine Scope subject or an observation of
+the complete Machine Candidate. The applicable Machine and HIR protocols own the resolution of its scope and Version.
+
+State owns no separate Candidate Reference domain for its condition, carrier entry, Version or subordinate
+coordinate. Carrier declaration references remain with the relevant interpretation law. Physical reference encoding,
+local indexing and sharing of Machine qualification are implementation choices.
+
+| Concern                     | Law                                                                                                                                                                                       |
+|-----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Reference Equality          | Both references identify the same exact current Candidate in the State Definition Candidate domain.                                                                                       |
+| Candidate Semantic Equality | Both complete resolved determinants of Section 4.2 are equal. Version qualification is compared separately under the identity law.                                                        |
+| Presence and absence        | A State Candidate must express its entire condition and scope. There is no State-owned Explicit Absence Candidate; missing or unresolved material is not `Unestablished`.                 |
+| Cardinality and order       | One Candidate expresses one nominal condition. Declaration order has no semantic significance.                                                                                            |
+| Collision and merge         | Preserve completed conflicting declarations and their attribution for the owning judgment. Do not invent an exact target for an ambiguous reference or merge distinct nominal identities. |
+| Coverage                    | A complete Candidate covers its own meaning and qualification, not the complete Machine vocabulary.                                                                                       |
+
+Repeated references to one declaration need not create another Candidate. Repeated membership occurrences must remain
+observable in the Machine-owned relation, including completed unlawful repetitions. Neither State Candidate equality
+nor individual coverage decides that relation's legality. Shared carrier declarations, where admitted under Section
+4.2, do not merge distinct Machine-qualified identities. Identical backing does not change any of these laws.
+
+### 7.3. Binding and Use Placement
+
+Machine owns the IDL Binding that selects the complete Machine Contract. State introduces no independent IDL Binding
+Candidate, Binding Candidate Reference or Binding Candidate Projection. References to a State within Machine membership,
+Transition endpoints or another admitted use belong to the corresponding relation owner. These references preserve
+State's identity without transferring ownership of its meaning.
+
+Section 5 governs the admitted use boundary. A consumer-owned declaration retains its own resolved requirements and
+references; State does not copy them into its Definition Candidate. Actual Required Basis instances, Basis Binding,
+Applicability and judgment results arise under the owning Establishment law, not from HIR references (ADR-0071 Sections
+4.6–4.7). Definition-time requirements follow Section 8.1.
+
+### 7.4. Resolved State HIR Candidate Protocol
+
+State owns one Typed Candidate Reference domain, `StateDefinitionCandidateRef`, and one complete State Definition
+Candidate Projection. Under ADR-0071 Section 8.9, that Projection supplies the entire meaning required for State
+Definition Establishment:
+
+| Observation                           | Meaning                                                                      |
+|---------------------------------------|------------------------------------------------------------------------------|
+| Candidate Reference                   | The exact State Definition Candidate.                                        |
+| Nominal Condition Meaning             | The complete resolved declaration correspondence.                            |
+| Nominal Machine Scope                 | The exact nominal authority under which the condition is defined.            |
+| Resolved Version Candidate Coordinate | The exact Machine Authority and Version Identity resolved under Version law. |
+
+For example, a legal observation may expose the following logical information:
+
+```text
+State Definition Candidate Projection
+    StateDefinitionCandidateRef S
+    Nominal Condition Meaning
+        → example.order.contract.OrderState.Draft
+    Nominal Machine Scope
+        → OrderMachine
+    Resolved Version Candidate Coordinate
+        → OrderMachine / Stable
+```
+
+All observations must correspond to `S`. The example requires neither independent storage for overlapping information
+nor retention of the authored spelling as semantic meaning. The Projection does not expose Machine-wide membership,
+actual State, an Established Definition or a judgment result.
+
+**Completeness, availability and equality**
+
+A complete Projection preserves every required observation and its exact direct correspondence. It is legally available
+only from a coherent Visible HIR subject under ADR-0071. An unavailable observation cannot be replaced with semantic
+absence or a partial Candidate. Projection Equality compares the entire exposed meaning, including Version qualification
+and exact subject and reference correspondence. Candidate Semantic Equality alone does not establish it. Across
+generations, comparison requires exact correspondence and current reference validity; equality is not current
+consumption eligibility (ADR-0075).
+
+No additional State Candidate Identity and Scope Projection is required: its proposed observation is already supplied
+by the complete Projection. A separate fine-grained Projection may be considered when a distinct legal consumption
+requirement is established; none is adopted here. This does not prohibit a direct or specialized observation of existing
+meaning under ADR-0071, or require a separate record, Query node or material copy. Machine-owned membership and selected
+member observations retain their respective ownership and coverage.
+
+### 7.5. State HIR Seal and Establishment Handoff
+
+State Candidate visibility requires:
+
+- completed Source Qualification under Section 6 and exact resolution of the nominal condition and Machine scope;
+- the resolved Machine Version candidate coordinate required by Version law;
+- preservation of the complete Definition Meaning, with exact and valid direct references; and
+- a complete, coherent Definition Candidate Projection under Section 7.4.
+
+An unresolved, unsupported or missing required element prevents completion. A source-legality violation cannot be
+repaired by erasing information. Otherwise complete but unlawful resolved meaning remains available for its owning
+legality judgment. In particular, a completed unlawful Machine membership relation is not repaired or rejected by
+changing the individual State Candidate. Seal establishes resolution and integrity, not Contract authority or
+membership legality.
+
+Independent sealed Candidates may be visible under ADR-0071 despite unrelated completion failure, provided their own
+observations remain coherent and the compiler domain remains trustworthy. This does not establish complete Machine
+coverage. Recovery, visibility, reference lifetime, Protocol evolution and unsuccessful replacement follow ADR-0071.
+
+The handoff must preserve both determinants and all required qualification and correspondence, so Establishment can
+consume the complete Projection without returning to source, host representation or unrelated compiler material to
+reconstruct meaning. A Candidate Reference cannot satisfy an Established Definition or actual-condition requirement.
+Section 8 defines legal entry and the authoritative result.
 
 ## 8. State Definition Establishment
 
-### 8.1. State Definition Basis
+### 8.1. Definition Judgment Entry and Basis
 
-The proposed basis arrangement distinguishes nominal Machine scope from an Established Machine Definition.
-State Establishment consumes its complete visible Candidate under Authority and Version law. It requires no
-actual condition, movement Occurrence or Established Machine Definition merely to establish the declaration.
+State owns a Definition Judgment over one exact State Definition Candidate. Legal entry requires the complete Visible
+Candidate under Section 7, legal observation through its complete Projection and the exact Authority and Version
+prerequisite under ADR-0063 Sections 6.2–6.4 and ADR-0053. The applicable Version law establishes or supplies the exact
+Version Binding corresponding to the resolved Version candidate coordinate; State does not reselect Version. The
+Authority of that binding must correspond to the Candidate's nominal Machine scope.
 
-### 8.2. State Definition and Actual Judgment
+An Established Machine Definition is not a prerequisite. State does not require complete Machine membership,
+an Established IDL Binding, an actual condition or a movement Occurrence to establish its Definition. This independence
+does not authorize acquisition of unselected source, use in an unrelated Machine or actual State establishment.
 
-State Definition Establishment judges its own complete Candidate against the admitted nominal condition, scope
-and payload-free meaning. Success establishes the Definition, not an actual condition. Refusal belongs to State;
-missing prerequisites prevent entry.
+State owns no Definition-time Required Basis Law. Definition-time Required Basis instances, Basis Resolution, Basis
+Binding, Complete Basis and a separate Definition Applicability or arbitration judgment are `NOT-APPLICABLE`. The
+Version prerequisite and legal consumption of the HIR observation remain required. Compiler interpretation dependencies
+are not Contract Required Basis (ADR-0063). Actual State judgments and their Basis and Applicability laws remain
+separate (Section 8.6).
 
-Necessity analysis does not supply a Definition refusal criterion (Section 4.1). The higher-scope proposal in
-ADR-0091 Section 14.1 must be aligned with this decision when that Draft is revised.
+### 8.2. Definition Judgment and Result
+
+State Definition Judgment applies Section 4.2's meaning and integrity laws to the complete Candidate. It determines
+whether the Candidate expresses the admitted nominal condition within its exact Machine scope, without payload or
+additional Definition meaning. Completed interpretation and Source Qualification results are consumed, not judged
+again. The judgment owns neither Machine membership legality nor Transition legality, and necessity analysis is not
+a refusal criterion (Section 4.1).
+
+State owns the following results:
+
+```text
+complete resolved State Definition Candidate
++ satisfaction of State Definition law
+    -> Established State Definition
+
+complete resolved State Definition Candidate
++ established violation of State Definition law
+    -> State Definition Refusal
+```
+
+The entire Definition is the minimum successful establishment unit. Partial evaluation cannot confer authority on an
+incomplete Definition. Success establishes no actual condition. Refusal establishes no substitute or partial
+Definition and does not revoke independent Established Definitions or Version Bindings.
+
+**Entry failure and attribution**
+
+A failed or unavailable prerequisite prevents entry without creating a second State refusal. Source Qualification,
+resolution, HIR Seal and Version conflicts retain their respective attribution. Machine membership and closure
+violations belong to Machine; Transition legality belongs to Transition. State-owned refusal requires an entered
+judgment that establishes a violation of State Definition law. The higher-scope necessity criterion proposed in
+ADR-0091 Section 14.1 must be aligned with Section 4.1 when that Draft is revised.
+
+Compiler-side unsuccessful results follow ADR-0074 (Proposed). If machinery failure leaves the exact authority-owned
+result indeterminate, neither success nor refusal may be fabricated. Independent work may continue only under the
+entry, trust and continuation laws of ADR-0063 Section 4.7.2, ADR-0057 and ADR-0074.
+
+### 8.3. Established State Definition Material and Reference
+
+Success establishes one complete Established State Definition, independently referenceable even when its physical
+representation is shared with the Machine.
+
+**Identity.** `StateDefinitionRef` identifies the exact authoritative Definition under its Owning Authority Binding,
+Version Binding and authority-local State coordinate (ADR-0063 Sections 6.2–6.4). State requires the local coordinate
+because the Machine Authority and Version own several independently addressable Definitions. The semantic shape is:
+
+```text
+StateDefinitionRef
+    Version Binding
+        → exact Machine Authority / Version Identity
+    Authority-Local State Coordinate
+        → established declaration correspondence
+```
+
+The Owning Authority Binding must be directly recoverable. It may be observed through the exact authority relation
+already represented by the Version Binding without duplicating information; it must not be inferred from physical
+containment, Machine membership, a host declaration or another compiler product. The Version Binding retains its
+independent Version authority. No State-owned Version or subordinate coordinate reference domain is introduced.
+
+**Meaning.** Preserves the two complete determinants in Section 4.2, with their exact established declaration and
+nominal Machine authority correspondence. Establishment does not add factual information, actual condition, movement
+law or a new determinant. Identity qualification and Definition Meaning remain distinct even when the same semantic
+information supplies both observations.
+
+`StateDefinitionRef` is distinct from `StateDefinitionCandidateRef`. An authoritative Reference becomes legally
+observable only when the complete Definition and its required identity relations are coherently established. Shared
+immutable backing cannot transfer authority or permit promotion by retyping a Candidate Reference.
+
+Distinct Candidates may correspond to the same authoritative State Definition after lawful Establishment or currently
+qualified reuse, when their exact identity and meaning agree. A successful judgment establishes one Definition;
+there is no enduring one-to-one Candidate-to-Definition requirement. Established meaning must remain interpretable
+without retaining HIR or the compiler-owned correspondence to its original Candidate. Provenance remains separately
+owned under ADR-0063 and ADR-0071.
+
+State preserves its direct Authority, Version and declaration relations. Machine membership, Transition endpoints,
+IDL selection and consumer uses retain their respective owners; the State Definition need not retain inverse relations
+to every consumer or require an Established Machine Reference merely to express its nominal scope.
+
+### 8.4. Established Definition Equality and Integrity
+
+Established Reference Equality identifies the same exact authoritative State Definition under the identity law of
+Section 4.2. Established Semantic Equality compares both complete determinants of Definition Meaning. Versioned
+Definition Identity Equality additionally requires the exact Machine Version to agree. An observation that includes
+Version qualification must preserve it in its own equality law (Section 10). Neither physical representation nor
+behavioral equivalence replaces any of these comparisons.
+
+Successful Establishment preserves the Candidate's complete Definition Meaning. For example, a Transition change in
+a new Machine Version may leave a State's nominal meaning equal while distinguishing its Versioned Definition identity.
+Established meaning is immutable, and a distinct nominal condition cannot be merged with another merely because their
+uses are equivalent. Current consumption validity remains governed by ADR-0075, independently of equality.
+
+Version conflicts and history follow ADR-0053. In particular, equality of one State's meaning does not establish
+agreement of the complete Machine Version. State's independent judgment does not replace the Machine-wide Version
+meaning or its history obligations.
+
+### 8.5. World Placement, Visibility and History
+
+Established State Definitions are independent members of the Canonical Contract World under ADR-0063. Their direct
+relations must remain observable with exact attribution under Section 8.3. Membership and Binding relations are supplied
+by their owners. State introduces no independent Binding Establishment, Established State Binding Material, Binding
+Reference or Binding placement in the World (Section 7.3).
+
+Independent complete State Definitions may become visible when the closure required by a legal consumer is complete
+and coherent (ADR-0063 Section 10.7). Failure of another State, Transition or Machine judgment does not revoke an
+independently established Definition. A consumer requiring the complete Established Machine cannot enter on the
+strength of individual State Definitions alone. Partial World coverage may be legal; partial State Definition
+meaning is not. The World must not expose incompatible authoritative relations as a coherent observation.
+
+Semantic Establishment, coherent World visibility and durable Version-history publication are separate boundaries.
+Later compiler or World failure does not rewrite an already-established State Definition in the current compilation.
+A compilation that fails to reach the successful history-publication boundary creates no new durable Version record
+merely because an intermediate Definition succeeded. Retained material from such work cannot transfer authority into a
+later invocation without current qualification and lawful authority (ADR-0063 Sections 6.9, 10.7–10.8; ADR-0053).
+
+These laws prescribe neither a physical publication order nor a transaction, cache, scheduling or memory layout.
+Equivalent computations may share backing or execute in batches while retaining independent judgment results and
+exact, coherent observations. A physical winner cannot resolve a semantic identity or Version conflict.
+
+### 8.6. Actual State Judgment Boundary
 
 At an actual movement boundary, the proposed State judgment concerns the required establishment condition of
 the exact application. State and Transition judgments remain independent under ADR-0069 Section 17.
@@ -529,15 +772,15 @@ source-mismatch refusal. Treatment follows the owning Failure and Result laws.
 
 ### 10.1. Established State Definition and Protocol
 
-`StateDefinitionRef` identifies the exact Established State Definition. Its complete projection exposes the
-established nominal condition, Machine qualification, declaration correspondence, Authority and Version. The
-Established State Condition projection is a Definition observation, not evidence of actual establishment.
-Equality preserves the exact reference and condition meaning.
+Section 8 defines the independently referenceable Established State Definition, its exact `StateDefinitionRef`,
+meaning, equality and World placement. The complete Definition projection must expose that meaning and its
+Authority and Version qualification. The proposed Established State Condition projection concerns Definition
+meaning, not evidence of actual establishment. Its independent necessity and the detailed Established Protocol
+laws, including Projection completeness, equality and availability, remain OPEN.
 
-The Definition remains independently referenceable even if its physical representation is shared with the
-Machine. Current-condition authority is distinct from historical movement attribution; a separate State
-Occurrence is not required merely because a State is current. The common material, World and protocol laws are
-in ADR-0091 Sections 15.1, 15.2, 15.3, 15.4, 16.1, 16.2 and 16.3.
+Current-condition authority is distinct from historical movement attribution; a separate State Occurrence is not
+required merely because a State is current. The common material, World and protocol laws are in ADR-0091 Sections
+15.1–15.4 and 16.1–16.3, subject to alignment with Sections 7 and 8 of this Draft.
 
 ### 10.2. Current Establishment Condition Observation
 
@@ -549,35 +792,40 @@ correspondence, not merely a label. It does not prove validity for a new judgmen
 
 The remaining State-owned decisions concern:
 
-- State-specific Required Basis and Applicability for admitted uses and actual judgments (Sections 5 and 8).
+- State-specific Required Basis and Applicability for admitted uses and actual judgments (Sections 5 and 8.6).
   Selection of use positions belongs to the owning Contracts; Section 5.4 settles the access forms available to
   Operation Realization, not their detailed protocol.
-- Resolved HIR and Established Material, including their distinct reference and Projection meaning and equality laws
-  (Sections 7 and 10). These laws must preserve the distinction between equality and current consumption validity.
-  Complete the read-only condition observation and exact State test, including their result and availability meaning
-  for Operation Realization (Section 5.4).
-- Definition Establishment and actual judgments, including entry conditions and negative-result attribution (Section 8).
-- Current establishment condition and change, including the need for separate State Occurrence material (Sections 8–10).
+- Current establishment condition and change (Section 9), and actual State judgments, including entry conditions
+  and negative-result attribution (Section 8.6).
+- Historical meaning and the need for separate State Occurrence material (Sections 8.6–10).
+- Established State Protocol, including the necessary Projection catalog, meaning, completeness, equality and
+  availability (Section 10). Equality must remain distinct from current consumption validity. Complete the
+  read-only condition observation and exact State test, including their result and availability meaning for
+  Operation Realization (Section 5.4).
 - SDK representation of the intrinsic origin (Section 6.3).
 
 Composite, hierarchical and parallel State structures remain deferred under Section 4.7. Whole World coordination
 must first establish whether existing Contracts suffice. Cross-authority selection, Application subject and continuity,
 composition, remaining Version questions and outward disclosure belong to their respective authorities and ADR-0091
-Section 20. The State Version ownership law itself follows Section 4.2.
+Section 20. The State Version ownership and qualification laws follow Sections 4.2, 7 and 8.
 
 Applicability must be established before introducing a separate semantic unit; the remaining worklist does not adopt
 all proposed materials, protocols, judgments or features. State meaning, classification, Definition determinants,
-carrier restrictions and the use boundary in Section 5 have been agreed in this Draft. This agreement does not
-settle the remaining HIR, Establishment or observation protocol laws.
+carrier restrictions, the use boundary in Section 5, Resolved State HIR (Section 7) and Definition Establishment
+(Sections 8.1–8.5) have been agreed in this Draft. This agreement does not settle actual State judgments, current
+condition and change, Occurrence material or the detailed Established State Protocol.
 
 Companion Drafts and What Contract Is Section 12.10 still require alignment with the State necessity decision.
 ADR-0091 also requires the Version alignment identified in Section 4.2. ADR-0088, ADR-0090 and ADR-0091 must
 be aligned with the Operation Realization access boundary in Section 5.4 when their relevant laws are revised.
-This Draft neither supersedes Accepted ADR-0050 nor changes the other documents.
+ADR-0091 Sections 13–16 also require alignment with the State-owned HIR and Definition Establishment laws in
+Sections 7 and 8, including the Candidate Projection catalog. This Draft neither supersedes Accepted ADR-0050
+nor changes the other documents.
 
 ## 12. Consequences
 
 A State declaration can be reused through several lawful references without acquiring a second identity or
 requiring repeated state-management code. State meaning remains independent of Fact, Operation results and
 realization progress. Operation Realization can use the selected Machine as described in Section 5.4 without
-reimplementing its management. The unresolved protocol and judgment laws must be settled before 1D closure.
+reimplementing its management. The remaining actual-condition, judgment, Occurrence and Established Protocol laws must
+be settled before 1D closure.
