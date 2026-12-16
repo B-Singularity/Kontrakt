@@ -75,8 +75,7 @@ Retrieving a label alone does not establish an independent contractual distincti
 an actual State by itself.
 
 Necessity analysis may identify declarations that add no independent distinction. Kontrakt may diagnose them.
-Duplication alone cannot justify Definition Establishment refusal, and independent structural and semantic
-requirements still apply.
+Duplication alone does not invalidate a State Definition. Independent structural and semantic requirements still apply.
 
 Qualify each conclusion to the analyzed relation and its coverage. An unobserved use may still exist. Coverage
 concerns the distinctions required within the declared Contract scope, which need not describe every real
@@ -115,6 +114,19 @@ Each State Definition has exactly two determinants.
 - **Nominal Machine Scope.** Identifies the Machine authority to which the condition belongs. The Machine's full
   Definition Meaning lies outside this determinant.
 
+For the declaration in Section 6.1, the condition named `Draft` has the following meaning in `OrderMachine`.
+
+```text
+State Definition Meaning
+    Nominal Condition Meaning
+        → example.order.contract.OrderState.Draft
+    Nominal Machine Scope
+        → OrderMachine
+```
+
+The qualified name denotes the resolved Enum declaration and the exact Entry declared within it. Its spelling
+alone cannot establish that correspondence.
+
 For example, the same `Lifecycle.Open` Entry selected by `OrderMachine` and `AccountMachine` gives two State
 Definitions. Changing a Transition within `OrderMachine` need not change the meaning of its `Open` condition.
 
@@ -123,15 +135,17 @@ Definition has no payload or nested coordinates, and declaration order has no se
 
 The following relations fall outside State Definition Meaning.
 
-| Information                                           | Owning boundary                                         |
-|-------------------------------------------------------|---------------------------------------------------------|
-| Full State vocabulary and Transition relation         | Machine and Transition                                  |
-| IDL Binding and selection context                     | IDL and the applicable selection law                    |
-| Application and current condition                     | Actual establishment and observation                    |
-| Required Basis and judgment result                    | Applicable use or judgment                              |
-| Policy and Governance relations                       | Their respective Contracts                              |
-| Classification and derived equivalence                | Derived Knowledge (Section 4.6)                         |
-| Source provenance and physical carrier representation | Source and representation laws (Section 6 and ADR-0071) |
+| Information                                                        | Owning boundary                                                         |
+|--------------------------------------------------------------------|-------------------------------------------------------------------------|
+| Complete vocabulary and incoming and outgoing Transition relations | Machine owns membership and closure. Transition owns directed movement. |
+| Exact Machine Version                                              | Version qualifies identity under ADR-0053.                              |
+| Initial or terminal status                                         | Origin follows Section 9.1. Sink classification follows Section 4.6.    |
+| IDL Binding and selection context                                  | IDL and the applicable selection law                                    |
+| Application and current condition                                  | Actual establishment and observation                                    |
+| Required Basis and judgment result                                 | Applicable use or judgment                                              |
+| Policy and Governance relations                                    | Their respective Contracts                                              |
+| Classification and derived equivalence                             | Derived Knowledge (Section 4.6)                                         |
+| Source provenance and physical carrier representation              | Source and representation laws (Section 6 and ADR-0071)                 |
 
 **Identity and equality**
 
@@ -176,19 +190,36 @@ is required.
 
 **Version**
 
-Under ADR-0053 Section 3.2, the independent Version Contract qualifies State identity through the exact Version
-of the complete Machine. State has no separate Version declaration. This qualification is distinct from Nominal
-Machine Scope. HIR preserves the resolved Version candidate coordinate (Section 7), and Establishment uses the
-authoritative Version Binding (Section 8).
+Each Machine declares exactly one Version for its complete State vocabulary and Transition relation. State and
+Transition retain their own Definitions and judgments. Neither declares, selects or maintains a separate Version
+history. ADR-0053 Sections 3–4 govern resolution, agreement and immutable history for the Machine as a whole.
 
-| Change                                                                                                 | Version consequence                                                                   |
-|--------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
-| Change to a State's nominal meaning                                                                    | A new Machine Version is required when continuing the same authority.                 |
-| Addition or removal of a State, or a change to the declared Transition relation                        | Requires a new Machine Version, even if other State Definition Meanings remain equal. |
-| Change only to an Operation's use, derived classification or meaning-preserving carrier representation | Does not by itself require a new Machine Version.                                     |
+The following changes assume continuity of the Machine Authority.
 
-A new Machine Version distinguishes Versioned State Definitions even when their meaning is unchanged. Versioning
-grants no automatic migration. The owning laws govern Application continuity and replacement (Section 9.7).
+| Change                                                                                                 | Version consequence                                                               |
+|--------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| Change to a State's nominal meaning                                                                    | A new Machine Version is required when continuing the same authority.             |
+| Addition or removal of a State or Transition, or a change to a Transition name, source or target       | Requires a new Machine Version even when every surviving State keeps its meaning. |
+| Change only to an Operation's use, derived classification or meaning-preserving carrier representation | Does not by itself require a new Machine Version.                                 |
+
+Compare `OrderState.Draft` in `OrderMachine / Stable` with the cases below. Each row changes only the stated
+relation and preserves all other determinants wherever possible.
+
+| Comparison                                                                | Nominal identity | Definition Meaning | Versioned Definition identity |
+|---------------------------------------------------------------------------|------------------|--------------------|-------------------------------|
+| Another Operation or Application uses the same Definition                 | Same             | Same               | Same                          |
+| An import or a change in Entry order preserves declaration correspondence | Same             | Same               | Same                          |
+| `OrderMachine / Revised` adds a direct Movement from `Draft` to `Closed`  | Same             | Same               | Different                     |
+| The selected Entry is `OrderState.Submitted`                              | Different        | Different          | Different                     |
+| Another Machine admits the same Entry                                     | Different        | Different          | Different                     |
+
+In the current nominal model the first two comparisons use the same declaration and scope. They answer distinct
+questions about which condition is named and what the Definition means. The third also identifies the revision.
+Even a change to the Version Identity alone distinguishes Versions. Equal labels under different authorities
+establish no Version Agreement.
+
+Actual Movement and Application creation do not revise the Machine. A new Version grants no automatic migration
+and leaves earlier judgments attributable to their original meaning (Sections 9.7 and 9.9).
 
 ### 4.3. State and Information
 
@@ -407,7 +438,12 @@ Definition Meaning (ADR-0079 and ADR-0071).
 
 Apply ADR-0079 to unsupported expressions, unresolved or ambiguous references, and unsuccessful source qualification.
 A prohibited carrier element or reference expression is a source-legality problem, not an actual State judgment.
-Definition refusal remains distinct from an unsuccessful source interpretation (Section 8).
+If qualification fails, the affected Definition Judgment cannot enter (Section 8.1).
+
+Resolving `OrderState.Draft` identifies the Entry in Section 6.1. The declared membership relation supplies
+`OrderMachine` as its nominal scope. Resolving that Machine's Version Claim supplies `OrderMachine / Stable`.
+These observations suffice to identify the Candidate without deciding whether the entire membership is lawful.
+The example assumes the declared relations in ADR-0091 Section 12.2 and specifies no Machine or Transition syntax.
 
 Section 9.1 defines `Unestablished` and its exclusion from the State vocabulary. Section 10.2 covers its
 observation and SDK representation.
@@ -463,6 +499,13 @@ Repeated references may share a Candidate. Machine must still expose each member
 completed unlawful repetitions, for its own legality judgment. Neither equality nor individual coverage decides
 that judgment. Shared carriers or backing cannot merge Machine-qualified identities or change these laws.
 
+If `OrderState.Draft` and `ReviewState.Draft` are both declared in one Machine, their exact declarations can
+identify distinct Candidates. Where `Draft` alone is ambiguous, that use cannot resolve to either Candidate by
+preference. The independently resolved declarations remain distinguishable.
+
+Across HIR generations, each reference must resolve to its exact current target. Neither a previous reference
+nor an unchanged local handle proves that correspondence (ADR-0071 Section 4.5).
+
 ### 7.3. Binding and Use Placement
 
 Machine owns the IDL Binding that selects the complete Machine Contract. State adds no IDL Binding Candidate,
@@ -475,10 +518,46 @@ its own resolved requirements and references outside the State Definition Candid
 Actual Required Basis instances, Basis Binding, Applicability and judgment results arise during Establishment
 under their owning laws (ADR-0071 Sections 4.6–4.7). Section 8.1 addresses Definition-time requirements.
 
+**One State used by two Transitions.** In `OrderMachine / Stable`, all members use the Machine's resolved
+Version candidate coordinate. The following symbols denote logical observations in this example only. They
+introduce no stored identifiers, record layout or declaration order.
+
+```text
+Resolved Version Candidate Coordinate
+    → OrderMachine / Stable
+
+Machine Candidate State Membership
+    S1 → OrderState.Draft
+    S2 → OrderState.Submitted
+    S3 → OrderState.Closed
+
+Machine Candidate Transition Membership
+    T1 → Create
+    T2 → Submit
+    T3 → Close
+```
+
+| Transition Candidate | Source                             | Target |
+|----------------------|------------------------------------|--------|
+| `T1`                 | Intrinsic Origin (`Unestablished`) | `S1`   |
+| `T2`                 | `S1`                               | `S2`   |
+| `T3`                 | `S2`                               | `S3`   |
+
+`S1` through `S3` denote State Definition Candidates. `T1` through `T3` denote Transition Definition Candidates.
+Each member reference uses the shared Machine qualification and its own authority-local coordinate. Transition
+owns the directed endpoint observations (ADR-0090 Section 6). Origin supplies no State Candidate.
+
+`S2` occurs once in State membership, once as the target of `Submit` and once as the source of `Close`.
+One Candidate can serve all three relations without retaining inverse endpoint lists. By contrast, a declared
+membership of `S1, S1, S2, S3` has four occurrences. Reducing it to three would conceal a duplicate from Machine
+judgment even if both occurrences resolve to the same `S1`.
+
 ### 7.4. Resolved State HIR Candidate Protocol
 
-State owns one complete State Definition Candidate Projection. It supplies all meaning required for Definition
-Establishment under ADR-0071 Section 8.9.
+The State HIR Protocol pairs one typed reference domain, `StateDefinitionCandidateRef`, with one complete
+State Definition Candidate Projection. Under ADR-0071 Section 8.9, Establishment can obtain the entire Candidate
+through the following observations. The local coordinate identifies the member within its Machine and creates
+no subordinate Candidate.
 
 | Observation                           | Meaning                                                                      |
 |---------------------------------------|------------------------------------------------------------------------------|
@@ -491,7 +570,7 @@ For example, a legal observation of `OrderState.Draft` may expose this informati
 
 ```text
 State Definition Candidate Projection
-    StateDefinitionCandidateRef S
+    StateDefinitionCandidateRef S1
     Nominal Condition Meaning
         → example.order.contract.OrderState.Draft
     Nominal Machine Scope
@@ -500,7 +579,7 @@ State Definition Candidate Projection
         → OrderMachine / Stable
 ```
 
-Every observation must correspond to `S`. Overlapping information need not be stored twice, and the authored
+Every observation must correspond to `S1`. Overlapping information need not be stored twice, and the authored
 spelling need not be retained as semantic meaning. The Projection excludes Machine-wide membership, actual
 State, Established Definitions and judgment results.
 
@@ -520,6 +599,11 @@ Scope Projection is required. A distinct legal consumption need could justify a 
 None is adopted here. ADR-0071 permits direct or specialized observation of existing meaning without a separate
 record, Query node or copy. Machine-owned membership and selected member observations retain their respective
 ownership and coverage.
+
+For `OrderMachine / Revised` in Section 4.2, `Draft` retains Candidate Semantic Equality with the earlier
+condition. Its Candidate Reference and complete Projection differ because both identify the exact Version.
+A compiler may reuse valid Version-independent interpretation or verification work. It must establish the new
+qualification and cannot substitute an earlier authoritative reference or Binding (ADR-0075).
 
 ### 7.5. State HIR Seal and Establishment Handoff
 
@@ -546,6 +630,14 @@ must be able to consume the complete Projection without reconstructing meaning f
 or unrelated compiler material. A Candidate Reference cannot satisfy an Established Definition or
 actual-condition requirement.
 
+| Situation                                                                                | HIR and handoff consequence                                                                                               |
+|------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| Required Entry, scope or Version coordinate unresolved                                   | The affected Candidate cannot become visible.                                                                             |
+| Repeated membership fully resolved                                                       | Preserve every occurrence for Machine judgment. The State Candidate may be complete.                                      |
+| An unrelated Transition cannot resolve                                                   | An independent State Candidate may remain visible under the conditions above. Complete Machine coverage remains unproved. |
+| `S1` is visible but the authoritative Binding for `OrderMachine / Stable` is unavailable | The Candidate can remain complete. Its Definition Judgment cannot enter.                                                  |
+| No actual Application exists                                                             | This alone prevents neither HIR completion nor Definition Establishment.                                                  |
+
 ## 8. State Definition Establishment
 
 ### 8.1. Definition Judgment Entry and Basis
@@ -567,36 +659,43 @@ Section 8.6 defines the separate Basis and Applicability laws for actual judgmen
 
 ### 8.2. Definition Judgment and Result
 
-State applies Section 4.2 to determine whether the complete Candidate expresses the admitted nominal condition
-within its exact Machine scope, without payload or additional Definition meaning. It consumes completed
-interpretation and Source Qualification results without judging them again. Necessity analysis supplies no
-refusal criterion (Section 4.1).
-
-State owns both outcomes below.
+State owns the judgment that establishes one nominal condition under the exact Machine Authority and Version.
+It preserves the two determinants in Section 4.2 and establishes their authoritative identity and direct
+relations. This boundary is required even when the compiler can discharge every check from existing results.
 
 ```text
-complete resolved State Definition Candidate
-+ satisfaction of State Definition law
-    -> Established State Definition
-
-complete resolved State Definition Candidate
-+ established violation of State Definition law
-    -> State Definition Refusal
+complete visible State Definition Candidate
++ exact Owning Authority
++ corresponding authoritative Machine Version Binding
+    → Established State Definition
 ```
 
-Partial evaluation cannot confer authority on an incomplete Definition. Success establishes no actual condition.
-Refusal supplies no substitute or partial Definition and revokes neither independent Established Definitions nor
-Version Bindings.
+Under the current declarative carrier law, `Established State Definition` is the sole State-owned Definition
+result. Source Qualification already excludes payload and behavior. The complete Projection supplies exactly
+one resolved condition and its scope. No further independent State violation remains for a lawfully entered
+Definition Judgment to establish. Consequently this law defines no `State Definition Refusal`.
+
+If a future State law admits a complete Candidate that can violate an independent Definition obligation, that
+law must specify the violation, its required observations and the resulting attribution before adding a negative
+result. Actual condition mismatch already has its own result under Section 8.6.5.
 
 **Entry failure and attribution**
 
-Only an entered judgment can establish a State Definition violation. Failed or unavailable prerequisites prevent
-entry without a second refusal. Source Qualification, resolution, HIR Seal and Version conflicts retain their
-own attribution. Machine judges membership and closure violations. Transition judges movement legality.
+| Case                                                              | Responsibility and consequence                                                                                                                                                                     |
+|-------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Prohibited carrier or ambiguous reference                         | Source Qualification or resolution retains the failure. The affected judgment cannot enter.                                                                                                        |
+| Incomplete or invalid HIR handoff                                 | The responsible compiler boundary retains the failure. State cannot reconstruct the missing meaning.                                                                                               |
+| Missing or conflicting Version prerequisite                       | Version law governs the conflict. Entry requires the exact Binding.                                                                                                                                |
+| Duplicate membership, incomplete closure or unlawful movement     | Machine and Transition judge their respective relations. An independent State Definition can still be lawful.                                                                                      |
+| Conflicting meanings attributed to one exact Versioned Definition | Preserve the uniqueness rule in Section 4.2. Apply the violated reference, identity or Version law under ADR-0063 Section 6 and ADR-0053. No competing meaning gains authority by selection order. |
 
-Compiler-side unsuccessful results follow ADR-0074 (Proposed). If machinery failure leaves the exact authority-owned
-result indeterminate, neither success nor refusal may be fabricated. Independent work may continue only under the
-entry, trust and continuation laws of ADR-0063 Section 4.7.2, ADR-0057 and ADR-0074.
+No prerequisite failure creates a second result. Partial evaluation grants no authority. Successful Definition
+Establishment establishes no actual condition. An unsuccessful attempt supplies no substitute and revokes no
+independent Established Definition or Version Binding.
+
+Compiler-side unsuccessful results follow ADR-0074 (Proposed). A machinery failure or loss of trust that leaves
+the outcome indeterminate permits no fabricated result. Independent work may continue only under the entry,
+trust and continuation laws of ADR-0063 Section 4.7.2, ADR-0057 and ADR-0074.
 
 ### 8.3. Established State Definition Material and Reference
 
@@ -624,6 +723,29 @@ subordinate coordinate reference domain of its own.
 declaration and nominal Machine authority correspondence. It adds no factual information, actual condition,
 movement law or other determinant. Identity qualification remains distinct from Definition Meaning even where
 the observations share information.
+
+**Complete material.** Suppose the Version law supplies the Binding for `OrderMachine / Stable`. The Machine
+and its members use that same semantic Binding. Establishing `S1` in Section 7.4 yields the following material.
+
+```text
+Established State Definition
+    StateDefinitionRef D1
+    Owning Authority Binding
+        → OrderMachine
+    Version Binding
+        → OrderMachine / Stable
+    Nominal Condition Meaning
+        → example.order.contract.OrderState.Draft
+    Nominal Machine Scope
+        → OrderMachine
+    Direct established relations
+        → the bound Authority and Version above
+        → the established correspondence to OrderState.Draft
+```
+
+The same law yields `D2` for `Submitted` and `D3` for `Closed` from `S2` and `S3` respectively. These symbols
+identify the results in this example. The establishing relation explains how `S1` corresponds to `D1` without
+making `S1` part of the established identity.
 
 A `StateDefinitionRef` becomes legally observable only when the complete Definition and its identity relations
 are coherently established. Retyping a `StateDefinitionCandidateRef` cannot confer authority, even with shared
@@ -732,32 +854,68 @@ to the exact correspondence and open decision in Section 10.3.
 
 #### 8.6.3. Basis Binding, Applicability and Complete Basis
 
-Under ADR-0063 Section 8.2, Basis Resolution and Binding relate the exact `currentCondition` requirement to its
-authoritative source for that Application. A Binding cannot be redirected to a different observation. Subsequent
-consumption must establish or lawfully reuse the appropriate relation.
+**Legal Source Domain.** Resolve `currentCondition` only against the authoritative condition of the exact
+Machine Application under its applicable Definition, Version and lawful World correspondence. Another
+Application is outside the domain even when it shares the Machine and the current State. Another Pipeline
+requires an admitted relation to this same Application (Section 10.3). The requested State never filters the
+source. Such a filter would hide precisely the mismatches State must judge.
 
-Applicable Context contains only the meaning required by the owning Applicability Law (ADR-0063 Section 7.1). The
-exact dependent application and its established relations determine the required Application, Definition, Version,
-World and use boundary. No additional Context is required when these relations and the Basis Binding fully determine
-applicability. If an applicable owning law requires additional context, it must be available before that judgment
-enters. This does not introduce an ambient State Context or implementation revision coordinate.
+**Basis Binding.** Under ADR-0063 Section 8.2, the Binding connects this requirement to the exact established
+source observed for the required boundary. An Application identifier alone would leave the source free to
+change after judgment. A Binding is immutable. A later use must establish or lawfully reuse its own exact
+relation. Historical material alone cannot supply a current source without current qualification.
 
-Applicability judges whether the bound source can supply the authoritative condition for this use with the
-required guarantee and current validity (ADR-0075 and Sections 9.2, 9.5 and 10.7). An entered judgment
-establishes `Applicable` or `Inapplicable` under ADR-0063 Sections 7.2–7.3. Satisfaction is a later judgment.
-For example, a lawful observation of `Closed` may be Applicable Basis for a requirement of `Active`. Even
-`Active` cannot substitute if it comes from another Application or an incompatible Definition, Version or World.
+For example, assume an admitted submission requires `Draft` for Application `A1` in World `W1`. At boundary
+`b1` the authorized producer supplies its condition. The symbols below identify relations for this example
+without introducing reference domains.
 
-Complete Basis requires exactly one Applicable Basis for `currentCondition` (ADR-0063 Section 8.4). The
-Application has one authoritative condition at that boundary. Repeated observations or physical references to
-the same source do not increase semantic cardinality. Historical observations require current qualification for
-current use.
+```text
+State Judgment Application J1
+    Machine Application
+        → A1 under OrderMachine / Stable in W1
+    required condition
+        → Established(D1)
+    use boundary
+        → submission source judgment at b1
 
-Conflicting authoritative claims cannot establish Complete Basis by arbitrary selection. State adds no Basis
-arbitration. ADR-0091 Section 10 governs arbitration between competing Movements.
+Required Basis R1
+    → currentCondition of J1
 
-Missing required input prevents Applicability entry. An `Inapplicable` result or otherwise incomplete Basis
-prevents State Judgment entry. Neither establishes refusal.
+Established source C1
+    → authoritative condition of A1 at b1
+    → Established(D1)
+
+Basis Binding B1
+    requirement
+        → R1
+    source
+        → C1
+```
+
+A second judgment `J2` may consume `C1` at the same boundary when its own law permits that use. Its Binding
+relates `J2.currentCondition` to `C1`. Sharing a read neither merges the requirements nor transfers an
+Applicability result between uses (ADR-0063 Section 8.11).
+
+**Applicability.** Entry requires the exact Binding, dependent application, owning law and complete Applicable
+Context (ADR-0063 Sections 7.1–7.4 and 7.8). The application and its established relations identify the
+subject, Definition, Version, World and use boundary. Include only independently determining information
+still needed by the law. No ambient State Context or implementation revision is required.
+
+An entered judgment determines whether this source provides the observation guarantee and Current Validity
+required by this use, including any required establishment correspondence or continuity (Sections 9.2, 9.5
+and 10.7). A proven shortfall yields `Inapplicable`. Missing required input prevents entry. If a failure
+interrupts evaluation before the outcome is known, neither result may be inferred. The source connection can
+remain exact even when a change in context invalidates its previous Applicability result.
+
+**Complete Basis.** Exactly one Applicable Basis must exist in the legal domain (ADR-0063 Section 8.4).
+Finding one match suffices only when the applicable relation also proves uniqueness. The authoritative
+single-condition guarantee of Section 9.1 can supply that proof without scanning every observation or History.
+Repeated reads, copies and handles for the same exact source count once. Equal State values alone cannot
+justify collapsing distinct sources or establishments.
+
+If conflicting claims prevent proof of uniqueness, Complete Basis is unavailable. An integrity or trust
+violation retains its own attribution. State provides no arbitration by arrival, revision, Worker or match
+with the requested State. ADR-0091 Section 10 governs competition between Movements.
 
 #### 8.6.4. Relation Preparation and CRI Boundary
 
@@ -786,9 +944,24 @@ arbitrary predicate or additional requirement language applies (Section 5.3).
 | `Satisfied` | The applicable Current Establishment Condition satisfies the required condition.    |
 | `Refused`   | An entered State Judgment establishes that the required condition is not satisfied. |
 
-For `Established(Active)`, an Applicable Basis of `Established(Active)` gives `Satisfied`. Both
-`Established(Closed)` and `Unestablished` give `Refused`. A requirement of `Unestablished` succeeds only at
-origin. Neither result establishes a target or grants Transition Permission.
+For `J1` in Section 8.6.3, `B1` is Applicable if it provides the required guarantee. With uniqueness
+established, `C1` supplies Complete Basis and the comparison yields `Satisfied`. The alternatives below
+hold the requirement of `Draft` fixed and assume all unrelated prerequisites are met.
+
+| Evidence offered for `A1`                                                        | Basis Binding                    | Applicability                | State Judgment |
+|----------------------------------------------------------------------------------|----------------------------------|------------------------------|----------------|
+| Current `Draft` at `b1`, including repeated reads of `C1`                        | One exact relation               | `Applicable`                 | `Satisfied`    |
+| Current `Submitted` or `Closed`                                                  | Bound                            | `Applicable`                 | `Refused`      |
+| Lawfully observed `Unestablished`                                                | Bound                            | `Applicable`                 | `Refused`      |
+| Only `A2` supplies `Draft`                                                       | Unresolved                       | No entry                     | No entry       |
+| Only an incompatible Definition, Version or unrelated World supplies a condition | Unresolved                       | No entry                     | No entry       |
+| No lawful current source, including history alone without current qualification  | Unresolved                       | No entry                     | No entry       |
+| Exact source connected but required context missing                              | Bound                            | No entry                     | No entry       |
+| Established connection, with a proven shortfall in the required guarantee        | Bound                            | `Inapplicable`               | No entry       |
+| Conflicting claims leave uniqueness unproved                                     | Preserve lawful connections only | Assess each eligible Binding | No entry       |
+
+A requirement of `Unestablished` succeeds only at origin. Neither judgment result establishes a target or
+grants Transition Permission. Section 9.5 covers loss of validity after a result has been established.
 
 **Entry failure and attribution**
 
@@ -873,6 +1046,14 @@ Equality identifies neither a particular establishment nor an independent judgme
 establish Current Validity for another use (Section 10.7 and ADR-0075). Timestamps, revisions and physical
 handles are outside the determinants.
 
+**Two Applications.** Suppose `A1` and `A2` both use `OrderMachine / Stable` in `W1`. Both may identify
+`D1` as their current State. The Definition is shared, while the attributed conditions differ. If `A1` later
+moves to `D2`, that Movement alone says nothing about `A2`.
+
+If a topology permits a return from `Submitted` to `Draft`, observations of `A1` before departure and after
+return can have equal condition meaning. They cannot prove uninterrupted residence in `Draft` or identify
+one establishment. This example leaves cycle admissibility to ADR-0090 and ADR-0091.
+
 ### 9.3. Actual Establishment and Replacement
 
 A successful Movement from Intrinsic Origin establishes the Application's first State. Each subsequent
@@ -912,14 +1093,32 @@ judgment or change. The exact Application, applicable Definition and World, cond
 remain in lawful correspondence with the use through its required boundary, including Actual Establishment where
 applicable (ADR-0069 Section 16, ADR-0090 Section 8.5 and ADR-0075).
 
-Two competing Movements may both lawfully observe `Active` in one Application before either establishes. If one
-changes the condition, the other's earlier `Satisfied` result or Permission alone cannot justify its target.
-Even a return to `Active` cannot prove that the same Application persists, the earlier observation remains valid
-or the other required Basis still applies.
+**Competing Movements.** Use the `Revised` Machine from Section 4.2, with its own Version-qualified
+Definitions. Suppose both requests lawfully obtain `Satisfied` and Permission from the same `Draft` condition.
 
-Once its Basis is invalid, an earlier `Satisfied` result loses its force for the dependent use without becoming
-`Refused`. The owning laws determine whether correspondence can still be established and govern any renewed
-observation, judgment or application. Physical retries alone confer no new authority or result.
+| Boundary                                       | Submit                  | Close                                                                  |
+|------------------------------------------------|-------------------------|------------------------------------------------------------------------|
+| Source judgment                                | Observes `Draft`        | Observes `Draft`                                                       |
+| First successful establishment in this example | Establishes `Submitted` | Retains the earlier judgment and Permission                            |
+| Dependent use after the change                 | `Submitted` is current  | The earlier `Draft` observation can no longer justify `Draft → Closed` |
+
+The order illustrates one outcome and grants no priority. The earlier observation remains true at its boundary.
+Its `Satisfied` result does not become `Refused`. If the owning law admits a new judgment for the same
+`Draft` requirement and `Submitted` supplies Complete Basis, that new judgment yields `Refused`. A separate
+`Submitted → Closed` declaration cannot silently replace the requested Movement.
+
+**Revalidation and rejudgment.** Revalidation establishes whether prior observations and results still meet the
+use guarantee. Only affected dependencies need renewed justification. Even a return to the same value cannot
+by itself prove Application continuity, exact establishment correspondence or validity of other required Basis.
+Conversely, an unrelated change need not trigger recomputation.
+
+If the guarantee is lost, the dependent use cannot proceed on that result. Rejudgment requires lawful entry
+under the applicable owning laws. A physical retry of internal work alone creates no new authority, application
+or judgment result. State grants no permission to rerun user Operation Realization automatically.
+
+For a Change Proposal combining a Movement with a Fact change, an unchanged State does not validate a changed
+Fact basis. The affected Fact and Invariant obligations and the coherence of all required results must still
+hold at the joint boundary (Section 9.6).
 
 ADR-0091 Section 10 and Composition govern interference, ordering and arbitration. Declaration order, worker
 scheduling and a physical race winner confer no implicit priority. State prescribes neither universal retries
@@ -1047,6 +1246,18 @@ inverse ownership. The relations in Section 7.3 keep their owners. A reverse ind
 relation set. Neither observation nor re-indexing creates State-owned relations, proves complete coverage
 without evidence or implies transitive closure or generic navigation (ADR-0063 Sections 11.4–11.5).
 
+For `D1` in Section 8.3, the two Projections answer different requests.
+
+| Requested observation                     | Meaning supplied                                                                           |
+|-------------------------------------------|--------------------------------------------------------------------------------------------|
+| Complete Definition of `D1`               | All material shown in Section 8.3, including both determinants and exact direct relations. |
+| Direct Authority relation of `D1`         | `D1` is owned under `OrderMachine`.                                                        |
+| Direct Version relation of `D1`           | `D1` uses the Binding for `OrderMachine / Stable`.                                         |
+| Direct declaration correspondence of `D1` | `D1` identifies the declared `example.order.contract.OrderState.Draft` within that scope.  |
+
+A direct relation answers only the selected question. A consumer checking the whole vocabulary must obtain
+Machine membership from its owner.
+
 ### 10.2. Current Establishment Condition Observation
 
 **Current Establishment Condition Projection.** This authority-specific Established Projection under ADR-0063
@@ -1061,6 +1272,31 @@ for later use.
 **Exact State Test.** This narrow read-only observation asks whether one exact declared State is current in that
 Application. The State must belong to the applicable Machine. Both the use and condition observation must be
 lawful.
+
+For `J1` at `b1` in Section 8.6.3, a complete read and a narrower test can use the same observation.
+
+```text
+Current Establishment Condition Projection
+    Machine Application
+        → A1
+    applicable Machine Definition
+        → OrderMachine / Stable
+    World
+        → W1
+    observation boundary
+        → b1
+    condition
+        → Established(D1)
+
+Exact State Test
+    requested State
+        → D2 for A1 under the same qualification at b1
+    result
+        → false
+```
+
+The full observation identifies `Draft`. The test alone tells the caller only whether `Submitted` holds.
+The boundary qualifies the observation and adds no timestamp to condition equality.
 
 | Current condition                   | Test result for the requested State |
 |-------------------------------------|-------------------------------------|
@@ -1195,6 +1431,25 @@ preserve the Application, applicable Definition, Version, World, boundary and at
 introduces no independent Historical State Reference. Section 10.3 governs retention. Section 10.5 specifies the
 coverage needed to establish historical absence.
 
+Suppose `A1` subsequently moves to `Submitted` at `b2`. A diagnostic authorized to inspect the source
+judgment at `b1` may obtain the following observation through the preserved judgment and Binding relations.
+
+```text
+Historical State Observation
+    subject
+        → A1 under OrderMachine / Stable in W1
+    observed boundary
+        → b1
+    condition
+        → Established(D1) through B1
+    judgment attribution
+        → J1 required Established(D1) and returned Satisfied
+```
+
+Reading `D2` at `b2` cannot reconstruct that judgment. A request identifying the Movement that first
+established `D1` also needs the corresponding establishment relation. The later observation of `D1` by `J1`
+does not supply that provenance on its own.
+
 Only adoption of an independent State Establishment Occurrence under Section 10.3 would activate the Established
 Occurrence Projection. It would have to expose the complete occurrence-owned meaning under ADR-0063 Section
 11.3. The conditional catalog entry confers no authority in advance.
@@ -1300,18 +1555,19 @@ ADR-0091 Section 20.
 - Admitted use positions, their exact validity boundaries and outward disclosure.
 - Application formation and continuity.
 - Movement requests, Movement Required Basis, topology, composition, contractual ordering and arbitration.
-- Remaining Version questions within the ownership and qualification laws of Sections 4.2, 7 and 8.
+- Governed continuity, migration and compatibility across Versions and Worlds.
 
 **Required alignment.** The following work remains with the indicated documents.
 
-| Document or section                                                                  | Alignment required                                                                                                                                                                                                                              |
-|--------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| What Contract Is Section 12.10 and Companion Drafts, including ADR-0091 Section 14.1 | Align the higher-scope necessity criterion and scope of refusal with Sections 4.1 and 8.2.                                                                                                                                                      |
-| ADR-0091 Section 17                                                                  | Align the independent Member Version question with ADR-0053 and Section 4.2.                                                                                                                                                                    |
-| ADR-0088, ADR-0090 and ADR-0091                                                      | Operation Realization access (Section 5.4).                                                                                                                                                                                                     |
-| ADR-0091 Sections 13–16                                                              | State HIR, Candidate Projection catalog and Definition Establishment (Sections 7–8).                                                                                                                                                            |
-| ADR-0090 Sections 8–9 and ADR-0091 Sections 4, 8–10 and 15–16                        | Required current condition, State-owned source-mismatch refusal, separate State Judgment result and joint outcome (Sections 8.6 and 9).                                                                                                         |
-| ADR-0091 Sections 15–18                                                              | Use the complete Definition Projection in place of a separate Definition-level Established State Condition Projection. Align current condition, Exact State Test, historical observation and conditional Occurrence Projection with Section 10. |
+| Document or section                                           | Alignment required                                                                                                                                                                                                                              |
+|---------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| What Contract Is Section 12.10 and ADR-0091 Section 14.1      | Align State necessity with Section 4.1.                                                                                                                                                                                                         |
+| ADR-0091 Sections 14.1 and 14.7                               | Preserve the State Definition Judgment and distinguish its sole result from actual condition refusal (Sections 8.2 and 8.6.5).                                                                                                                  |
+| ADR-0090 Sections 6–7 and ADR-0091 Sections 13, 15, 17 and 20 | Apply the single Machine Version to both member kinds and remove the open Member Version question (ADR-0053 and Section 4.2).                                                                                                                   |
+| ADR-0088, ADR-0090 and ADR-0091                               | Operation Realization access (Section 5.4).                                                                                                                                                                                                     |
+| ADR-0091 Sections 13–16                                       | State HIR, Candidate Projection catalog and Definition Establishment (Sections 7–8).                                                                                                                                                            |
+| ADR-0090 Sections 8–9 and ADR-0091 Sections 4, 8–10 and 15–16 | Required current condition, State-owned source-mismatch refusal, separate State Judgment result and joint outcome (Sections 8.6 and 9).                                                                                                         |
+| ADR-0091 Sections 15–18                                       | Use the complete Definition Projection in place of a separate Definition-level Established State Condition Projection. Align current condition, Exact State Test, historical observation and conditional Occurrence Projection with Section 10. |
 
 Agreement on State leaves 1D closure and the other authorities' decisions open. This Draft leaves Accepted
 ADR-0050 in force and changes no other document.
