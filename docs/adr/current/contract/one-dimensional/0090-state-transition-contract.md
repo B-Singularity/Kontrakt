@@ -301,6 +301,158 @@ in retained signatures. Removing Kontrakt leaves the DSL as a specification. An 
 must supply the behavior if the Operation is to run. Retaining a method signature alone preserves none
 of the movement guarantees (ADR-0046 Section 14).
 
+### 5.4. Explicit Requests across Implementation Boundaries
+
+The author chooses where to request a movement. An Operation may call the generated method directly or
+pass access to the same Machine Application to a helper or service. Extracting the call into another
+function preserves the request when the Interaction, Application and applicable Binding stay the same.
+The function boundary creates no additional movement authority. Entry into another Interaction requires
+the Binding applicable there, even when both Interactions select the same Machine.
+
+Kontrakt must resolve the requested Transition from the generated method's correspondence to the
+declaration. It must not infer a Transition or an obligation from a helper's name, the implementation's
+call graph, a returned Fact or the branch taken. A request cannot dispatch a callback to choose the next
+movement or implicitly invoke a successor. Each subsequent request in the implementation has its own
+explicit call.
+
+A caller may request a movement without first reading State or enumerating the Machine's States. The
+implementation may handle only the cases relevant to its task. If no branch requests a movement, there
+is no request to judge. Whether the Interaction may complete without that movement depends on its
+declared obligations (Section 11). A prior observation cannot reserve a movement or discharge the
+source requirement at establishment (Section 8.5).
+
+### 5.5. From Interface Selection to a Request
+
+Consider an order already in `Draft`. The customer submits a reference with the order number. The
+Operation returns a receipt for the order. The following excerpts use the Machine in Section 5.1.
+They show the relationship between declarations and omit independent Version declarations and
+unrelated selections. The example assumes an admitted use of `Submit` for this Interaction.
+
+**Interface selection**
+
+```text
+interface OrderContract {
+    facts : invariants {
+        OrderCommand : ValidOrderCommand
+        OrderRecorded
+    }
+
+    operation submitOrder(command: OrderCommand): OrderRecorded {
+        manifest {
+            flow:
+                input             OrderInput
+                canonicalization  OrderCanonicalization
+                admission         OrderAdmission
+                lowering          OrderLowering
+                publication       OrderPublication
+                output            OrderOutput
+
+            movement:
+                machine           OrderMachine
+        }
+    }
+}
+```
+
+**Input, Canonicalization and Admission**
+
+The example assumes the selected Catalog admits the exact Unicode NFC law for the customer reference.
+The spelling follows the Canonicalization authoring design. Admission checks the order number and
+the reference presented to its judgment.
+
+```kotlin
+data class OrderInput(val number: Long, val reference: String)
+
+class OrderCanonicalization private constructor(
+    reference: UnicodeNfc
+)
+
+class OrderAdmission {
+    fun validNumber(number: Long): Boolean = number > 0L
+    fun hasReference(reference: String): Boolean = reference.isNotEmpty()
+}
+```
+
+**Lowering, Facts and Invariant**
+
+```text
+lowering OrderLowering {
+    number    -> command:OrderCommand.orderId
+    reference -> command:OrderCommand.customerReference
+}
+```
+
+```kotlin
+data class OrderCommand(val orderId: Long, val customerReference: String)
+data class OrderRecorded(val orderId: Long)
+
+class ValidOrderCommand {
+    fun preserved(command: OrderCommand): Boolean =
+        command.orderId > 0L && command.customerReference.isNotEmpty()
+}
+```
+
+**Publication and Output**
+
+```text
+publication OrderPublication {
+    orderId -> number
+}
+```
+
+```kotlin
+data class OrderOutput(val number: Long)
+```
+
+**State and Machine**
+
+The host supplies the reusable vocabulary from ADR-0089 Section 6.1.
+
+```kotlin
+package example.order.contract
+
+enum class OrderState {
+    Draft,
+    Submitted,
+    Closed
+}
+```
+
+The Machine DSL in Section 5.1 selects these Entries and declares `Submit : Draft -> Submitted`.
+Only the Machine selection appears in the movement region above. Lowering supplies `command.orderId`.
+That mapping alone cannot identify the applicable Machine Application.
+
+**Generated interfaces and implementation**
+
+The external caller supplies `OrderInput`. The author implements the second interface. Both signatures
+follow from the same Interface declaration under ADR-0046 Section 12.
+
+```kotlin
+interface OrderContract {
+    fun submitOrder(input: OrderInput): OrderOutput
+}
+
+interface OrderOperation {
+    fun submitOrder(command: OrderCommand): OrderRecorded
+}
+```
+
+Within `submitOrder`, the author can replace the direct call in Section 5.3 with the following call.
+
+```kotlin
+val outcome = requestSubmission(orderMachine)
+```
+
+The helper receives the same bound access. Its parameter is local to the implementation.
+
+```kotlin
+private fun requestSubmission(machine: OrderMachine) = machine.submit()
+```
+
+The excerpts stop at the request. If completion requires `Submitted` to have been established, the
+implementation cannot satisfy that obligation by returning `OrderRecorded(command.orderId)`. Conversely,
+successful movement alone supplies no receipt. Publication still requires the declared Operation result.
+
 ## 6. Resolved Transition HIR
 
 ### 6.1. Resolved Transition Definition Meaning
@@ -495,6 +647,13 @@ does not satisfy the source requirement; it establishes no replacement condition
 Whole movement outcome differs from permission. Separate State and Transition result vocabulary and
 attribution remain OPEN. Another Contract's unsuccessful application is not movement refusal.
 
+**What a caller may rely on.** Any outcome supplied for a request is immutable and attributable to that
+request. If it reports successful establishment, its source and target describe the movement that took
+place. A later movement cannot change that result. For example, after `Close` succeeds, the result of
+`Submit` still identifies `Submitted` as its target. It cannot establish that the order is still there.
+A declared target may be identified on failure only as the requested target. A caller cannot recover
+the outcome of an earlier request by reading the current State.
+
 ### 9.2. Failure Attribution and Non-entry
 
 ADR-0057, ADR-0063 and ADR-0071 distinguish the following cases:
@@ -570,8 +729,10 @@ independently observable material. Their catalog and reference domains remain OP
 | Subject                            | Decision still required                                                                                                                                                                   |
 |------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Movement selection and obligations | Determine admitted uses, source restrictions and when a permitted movement must establish. Address repeated requests and their boundaries.                                                |
+| Request handling                   | Decide when an outcome is available, how an unsuccessful or indeterminate request affects later calls, and which obligations must hold before Operation completion and outward reliance.  |
 | Judgment and outcomes              | Complete the Required Basis and independent judgment laws, result vocabulary, attribution and Occurrence decisions in Sections 8–10.                                                      |
 | Machine authoring and access       | ADR-0091 must settle the DSL grammar, host naming and access to the exact Application. The request outcome and its availability depend on the movement result law.                        |
+| Machine API                        | ADR-0091 owns the host access surface, including any support for current-condition observations, eligibility queries and branching, together with Application lifetime and sharing.       |
 | Composition and continuity         | Specify how declared positions and dependencies establish the scope of the cycle check across Interactions. Define continuation, governed repetition and new Applications under ADR-0091. |
 | Coordination                       | Arbitration and cross-Machine composition remain open under ADR-0091 Section 20.                                                                                                          |
 
