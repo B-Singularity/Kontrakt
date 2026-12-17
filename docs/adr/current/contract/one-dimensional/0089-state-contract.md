@@ -702,12 +702,12 @@ trust and continuation laws of ADR-0063 Section 4.7.2, ADR-0057 and ADR-0074.
 Each successful judgment establishes one complete State Definition. It remains independently referenceable even
 when it shares physical representation with the Machine.
 
-**Identity.** `StateDefinitionRef` identifies the exact authoritative Definition under its Owning Authority
+**Identity.** `EstablishedStateDefinitionRef` identifies the exact authoritative Definition under its Owning Authority
 Binding, Version Binding and authority-local State coordinate (ADR-0063 Sections 6.2–6.4). The local coordinate
 distinguishes Definitions under the same Machine Authority and Version.
 
 ```text
-StateDefinitionRef
+EstablishedStateDefinitionRef
     Version Binding
         → exact Machine Authority / Version Identity
     Authority-Local State Coordinate
@@ -729,7 +729,7 @@ and its members use that same semantic Binding. Establishing `S1` in Section 7.4
 
 ```text
 Established State Definition
-    StateDefinitionRef D1
+    EstablishedStateDefinitionRef D1
     Owning Authority Binding
         → OrderMachine
     Version Binding
@@ -747,7 +747,8 @@ The same law yields `D2` for `Submitted` and `D3` for `Closed` from `S2` and `S3
 identify the results in this example. The establishing relation explains how `S1` corresponds to `D1` without
 making `S1` part of the established identity.
 
-A `StateDefinitionRef` becomes legally observable only when the complete Definition and its identity relations
+A `EstablishedStateDefinitionRef` becomes legally observable only when the complete Definition and its identity
+relations
 are coherently established. Retyping a `StateDefinitionCandidateRef` cannot confer authority, even with shared
 immutable backing.
 
@@ -1028,7 +1029,7 @@ Two determinants supply the complete meaning of the Current Establishment Condit
 
 - The exact Machine Application, including its applicable Machine Definition, Owning Authority, Version Binding
   and World correspondence under their owning laws.
-- The condition alternative. For `Established(State)`, this includes the exact `StateDefinitionRef` of the
+- The condition alternative. For `Established(State)`, this includes the exact `EstablishedStateDefinitionRef` of the
   established condition within that Machine.
 
 The Application's lawful relations qualify both alternatives, including `Unestablished`, which has no State
@@ -1227,11 +1228,12 @@ State authority. Definition and actual condition observations need not share a p
 
 ### 10.1. Established State Definition and Protocol
 
-State owns the typed Established Definition reference `StateDefinitionRef` (Section 8.3). It consumes Machine
+State owns the typed Established Definition reference `EstablishedStateDefinitionRef` (Section 8.3). It consumes Machine
 and Application references under Machine law. State introduces no independent coordinate, Binding, Current
 Condition or Judgment Result reference domain. Section 10.3 governs Occurrence references.
 
-**Established State Definition Projection.** Exposes the exact `StateDefinitionRef`, both local determinants in
+**Established State Definition Projection.** Exposes the exact `EstablishedStateDefinitionRef`, both local determinants
+in
 Section 4.2, Owning Authority Binding, Version Binding and the required direct established relations.
 Declaration correspondence belongs to both meaning and identity. Completeness covers one Definition without
 recursively embedding the Machine, its vocabulary, its Movement relation or any actual condition. Observation
