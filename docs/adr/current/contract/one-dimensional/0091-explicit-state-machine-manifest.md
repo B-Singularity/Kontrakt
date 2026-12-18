@@ -111,6 +111,9 @@ The Manifest owns the complete membership and directed relation of one Machine. 
 cross-authority constraints of ADR-0050. IDL, Operation, Composition, CRI, Failure, Diagnostic Evidence,
 Version, Governance and realization retain their respective responsibilities.
 
+Kontrakt's internal State Machine subsystem has its own contracts and implementation. Those contracts
+govern how the subsystem fulfills the obligations established by the participating 1D Contracts.
+
 The extraction introduces only the three 1D Contracts for State, State Transition and Machine. Existing
 authorities govern management, external observation and control, realization, verification and optimization
 where their laws apply. An uncovered responsibility may justify a separate ADR without introducing a new
@@ -312,9 +315,9 @@ delivery follows the handoff and cannot revise it (ADR-0058 Section 4.12 and ADR
 
 ### 7.4. Budget, Capacity, Policy and Governance
 
-Movement permission neither establishes Budget availability, Capacity admission nor Policy permission; their
-success likewise grants no movement authority. Any required joint establishment preserves each owner (Section
-9).
+Movement permission grants neither Budget availability nor Capacity admission. Neither resource
+judgment grants movement authority. Section 9 governs any joint obligation. Policy supplies no
+Operation-level permission judgment (ADR-0054 Section 3.7).
 
 Version and Governance govern World qualification and application continuity (Section 17). Policy defines the
 operating World and Governance determines its application. They provide a separate route for adapting the
@@ -358,7 +361,9 @@ Application identifier, storage key or lifecycle code.
 
 For each observation and movement request, Kontrakt resolves the applicable Machine through the
 Flow and the qualified Binding. The applicable Definition, Version and World determine how to interpret
-the condition (Section 17). An Application begins at Intrinsic Origin (Section 5.4).
+the condition (Section 17). Each Application has exactly one current condition at a time.
+It begins at Intrinsic Origin (Section 5.4). After the first successful movement, exactly one member
+State is current, even when the vocabulary draws Entries from several Enums.
 
 Consider two Flows with the same order number and the same Machine selected by their Interaction.
 Each has its own Application. They cannot share current State through equal arguments, Fact material,
@@ -383,13 +388,11 @@ failure at an earlier boundary. This lifetime rule introduces no durability, res
 
 ### 9.1. Scope of Joint Establishment
 
-Composition identifies the independently owned obligations that must hold together under the applicable
-Contracts. When a movement and a Fact change share an indivisible boundary, Kontrakt forms one internal
-Change Proposal. State and Transition judge the movement while Fact and Invariant judge the proposed
-information (ADR-0069 Sections 16–17). Users neither declare nor inspect this proposal.
-
-Either change can also occur independently. Other changes may participate only under their owning laws
-and an admitted Composition.
+Composition determines which changes must establish together under the participating Contracts.
+Movement and Fact change may occur independently. When both must establish together, Kontrakt
+forms one internal Change Proposal for the independent judgments in Section 7.2. Users neither
+declare nor inspect it. Other changes may participate only under their owning laws and an
+admitted Composition.
 
 The Transaction ADR will define transaction scope, atomicity, isolation and rollback. In particular,
 whether a transaction covers a Stage, a whole Flow or another boundary remains undecided. The lifetime
@@ -397,13 +400,16 @@ in Section 8 does not settle that choice.
 
 ### 9.2. Indivisibility and Observation
 
-A joint obligation succeeds in its entirety. Every required judgment must concern the same complete proposal
-and applicable basis; partial success authorizes no separate constituent establishment at that boundary.
+One indivisible establishment may include movements from several Machine Applications in the Flow (Section 10.6). Each
+Application can contribute at most one successful movement. A second movement
+would either reuse the displaced source or require the first target to have established already (ADR-0090 Section 8.6).
 
-For example, if `Active` to `Closed` requires a complete result Fact, integrity refusal prevents establishing
-`Closed`; movement failure likewise prevents partial establishment of that Fact. A consumer requiring the
-joint result must observe a coherent combination. The example imposes no Fact change on unrelated closing
-movements.
+Even across Applications, a movement that requires another movement's established target must
+follow it in a separate establishment (Section 7.7).
+
+Across all participants, every required judgment must apply to the same complete proposal at
+establishment (ADR-0090 Section 8.6). The rules for indivisibility and coherent observation in ADR-0089
+Sections 9.6 and 10.7 apply to the entire proposal.
 
 ### 9.3. Earlier Results and Later Obligations
 
@@ -443,18 +449,21 @@ If `Fill` and `Cancel` lead from `Active` to different targets, establishment of
 solely on the prior `Active` condition from justifying the other on the same Machine application. Neither
 movement gains priority from this restriction.
 
-### 10.3. Contractual Ordering and Arbitration
+### 10.3. Ordering of Accesses
 
-Required ordering must have an explicit contractual basis and scope. A partial order suffices when it
-preserves all required relations; independent observations need no global ordering.
+When the order of accesses affects a required observation, the governing Contracts must determine
+the necessary order and its scope. This applies to reads and movement requests on the same
+Machine Application as well as coordinated uses under Section 10.6. A partial order suffices.
+Composition checks the declared dependencies. The canonical machine plan must preserve their
+semantic order (ADR-0057 Section 4.3.3).
 
-When the order of competing requests changes an observable result, the governing Contracts must
-supply the basis for that distinction. Composition checks the admitted relations. Neither a repeatable
-tie-breaker nor the first physical completion supplies missing intent.
+For example, reading the current condition before a successful `Fill` can yield `Active`, while
+reading it afterwards yields `Filled`. The final State is the same in both cases. Even two requests
+for the same movement can differ in which request established the target (ADR-0090 Section 8.6).
 
-The Manifest assigns no default outcome to unresolved competition. Section 10.5 governs reordering
-when the required observations are equivalent. The applicable owners retain decisions about ordering
-and unresolved conflicts.
+If the required order is missing, the use is inadmissible. Kontrakt cannot supply it by choosing
+the first request to finish, imposing a fixed tie-breaker or declaring every request a business failure.
+Section 10.5 governs accesses that preserve the same observations in either order.
 
 ### 10.4. Coherent Observation Under Interference
 
@@ -493,9 +502,9 @@ often to request a declared Transition, directly or through a helper. A branch m
 Kontrakt cannot infer a missing call from the return value or run another Operation to reach a State (ADR-0090 Sections
 5.3–5.5).
 
-**Kontrakt.** Kontrakt provides qualified read access and explicit movement requests, maintains the
-current condition and enforces the judgments and establishment boundaries. The caller cannot assign
-a State or turn a failed request into successful Operation Completion by returning a value.
+**Kontrakt.** Kontrakt supplies the access defined in Section 12.5, maintains the current condition
+and enforces the judgments and establishment boundaries. The caller cannot assign a State or turn
+a failed request into successful Operation Completion by returning a value.
 
 The compiler derives the execution structure from the applicable obligations. It may reject a proven
 illegal use before execution. When legality depends on actual conditions, Kontrakt performs the required
@@ -534,26 +543,36 @@ supply missing meaning.
 
 ### 12.2. Machine Authoring Surface
 
-A proposed Machine surface retains explicit vocabulary and movement membership. Endpoints refer to resolved
-State Entries or the intrinsic origin source. The following example denotes the intended relation, not a new
-Java, Kotlin or IDL grammar:
+Java and Kotlin authors use the same declaration-only Machine DSL. The `states` section selects
+Enum Entries. Each named row in `transitions` declares a directed movement and makes it a member
+of the Machine. The following example uses the illustrative syntax of ADR-0090 Section 5.1.
 
 ```text
-State vocabulary
-    OrderState.Draft
-    OrderState.Submitted
-    OrderState.Closed
+import example.order.contract.OrderState
 
-approved movements
-    Unestablished -> OrderState.Draft
-    OrderState.Draft -> OrderState.Submitted
-    OrderState.Submitted -> OrderState.Closed
+machine OrderMachine {
+    version Stable
+
+    states {
+        OrderState.Draft
+        OrderState.Submitted
+        OrderState.Closed
+    }
+
+    transitions {
+        Create : Unestablished -> Draft
+        Submit : Draft         -> Submitted
+        Close  : Submitted     -> Closed
+    }
+}
 ```
 
-The exact Machine carriers and generated access APIs remain OPEN. Both Java and Kotlin must preserve
-the Transition declarations of ADR-0090 without executable registration. The frontend interprets
-selected declarations under ADR-0079 and the owning 1D law without needing to instantiate Enums or
-execute user code. ADR-0085's internal type architecture remains Draft.
+An import shortens a reference without selecting a member. A short endpoint name must resolve
+uniquely within the declared membership. The Interaction selects `OrderMachine` once under
+Section 6.1. No separate host declaration or executable registration is required for a Transition.
+
+The frontend interprets selected declarations under ADR-0079 and the owning 1D law without
+instantiating Enums or executing user code. ADR-0085's internal type architecture remains Draft.
 
 ### 12.3. Resolved Meaning and Provenance
 
@@ -573,6 +592,41 @@ ADR-0090 Section 6 and Section 13.
 This declarative surface admits no user movement body, guard, dispatcher, callback or independent executable
 predicate. It introduces no expression-evaluation sublanguage. An evaluated result supplied by another
 Contract retains that Contract's expression, totality, determinism and termination law.
+
+### 12.5. Generated Machine Access
+
+Kontrakt generates access from the selected Machine and supplies it for the applicable Interaction,
+Binding and Machine Application. The Operation's factual signature stays unchanged. The author may
+pass this access to a helper or service within the same qualified use (Section 8.2). Access cannot
+carry authority into another Flow or replace another Interaction's Binding.
+
+**Observation.** The caller may read the current condition or test for an exact member State (ADR-0089 Section 10.2). A
+read preserves the condition at the observation boundary. A later
+movement cannot change that observation. The test yields `false` at Intrinsic Origin. If the Entry is
+outside the Machine or the observation is unavailable, the test yields no valid Boolean answer.
+The author may branch on these observations using ordinary host-language control flow.
+
+**Movement.** Each generated movement method requests its exact declared Transition and returns
+no result value. For example, the following calls request `Submit` from Section 12.2.
+
+```kotlin
+orderMachine.submit()
+```
+
+```java
+orderMachine.submit();
+```
+
+A return from the call alone establishes neither success nor failure. For example, a request
+may still depend on a result Fact that the Operation has yet to supply. Kontrakt tracks each
+request internally and applies the completion and failure rules of ADR-0090 Sections 9.1 and 10.3.
+A later State observation cannot identify which request established that State.
+
+**Host representation.** The frontend and SDK determine host names and observation types, including
+the representation of Entries from different Enums. Generation must preserve exact member
+correspondence through name collisions and delegation. Retained declarations must remain usable
+without the Kontrakt runtime (ADR-0090 Sections 5.3 and 11.1). Realization determines how to supply
+access. This Contract requires no particular injection mechanism or runtime object.
 
 ## 13. Resolved Machine HIR and Common Candidate Protocol
 
@@ -1113,9 +1167,9 @@ question is limited to what remains unresolved after ADR-0089 and ADR-0090.
 | Identity and scope qualification | Binding roles, disambiguation and correspondence of qualified uses within a Flow (Sections 6, 8 and 13–15).                                            |
 | State use and selection          | Which positions admit a requirement, observation or movement, how IDL qualifies the source and how long each use requires preservation (Sections 6–7). |
 | Required Basis                   | Additional predecessor results, their suppliers and the boundaries where consumers may rely on them (Section 7.6 and ADR-0090 Section 8.2).            |
-| Coordination                     | Which declared obligations supply joint boundaries or ordering, and how the responsible authorities handle unresolved competition (Sections 9–10).     |
-| Authoring and Definition closure | Machine declarations in Java and Kotlin, generated access and delegation, role grants, Binding decomposition and required Basis (Sections 12–14).      |
-| Result access                    | Which request observations the host API exposes and how it preserves their established meaning (Sections 11 and 15–16, ADR-0090 Section 9).            |
+| Coordination                     | Which declared obligations supply joint boundaries or the order required by Section 10.3 across qualified uses (Sections 9–10).                        |
+| Authoring and Definition closure | Exact import, Version and membership syntax, role grants, Binding decomposition and required Basis (Sections 12–14).                                   |
+| Eligibility queries              | Whether to expose a separate query about a possible movement and what a caller could rely on before making a request (Section 12.5).                   |
 | Version and Governance           | Compatibility of Worlds and any permitted change affecting an active Flow (Section 17).                                                                |
 | Outward meaning                  | Authorized consumers of actual State and public presentation of failures under the owning laws (Sections 7 and 16).                                    |
 
