@@ -14,10 +14,9 @@ Extracted from the 2026-12-14 Draft of ADR-0050. That Draft revises ADR-0050, Ac
 superseded it. This extraction is a Draft, not a transfer of Accepted authority. It does not by itself authorize moving
 the Accepted ADR to the historical directory.
 
-The split separates State, State Transition and Explicit State Machine Manifest authority. ADR-0089 now
-governs State. This Draft records the agreed Transition identity, direction and authoring rules. References to
-ADR-0091 identify responsibilities shared with the Manifest design. Its remaining proposals carry no independent
-Accepted authority. OPEN marks decisions still requiring review.
+ADR-0089 governs State. This Draft defines the directed movement, its application and the observations
+that follow from its result. ADR-0091 retains Machine authority. Section 13 identifies the decisions
+that still affect acceptance and the alignment required across the State-Machine Axis.
 
 Existing pipeline situations need no duplicate user State declaration. The State Machine master worklist (2026-12-15)
 inventories questions for review and grants no Contract authority.
@@ -141,9 +140,10 @@ rule includes movements from Intrinsic Origin. Several Operations may use that o
 The first three cases require evidence about declarations together. Individual Transition judgment does
 not repeat the Machine's comparison. Section 6.2 preserves the evidence needed for that distinction.
 
-Where an admitted use requires movement but omits the Transition reference, its Binding and the complete
-relevant relation must determine the movement uniquely. A State observation cannot create a request or
-replace a named request with a different edge. Declaration order never resolves ambiguity.
+Only a use independently admitted by its owning law may omit a Transition reference. In that case
+the Binding and complete relevant relation must identify one movement. Declaration order cannot resolve
+ambiguity. Even a single outgoing edge creates no request in Operation Realization. The author chooses
+whether to call the generated method (Section 5.3). A State observation cannot redirect that call.
 
 ### 4.3. Movement Direction and Topology
 
@@ -555,7 +555,7 @@ Transition cannot select another Version. Entry also requires Complete Basis und
 A successful judgment establishes one whole **Established State Transition Definition**. The declared
 movement now has authoritative identity and direct relations to its declared endpoints. Under the
 current declaration law, no independent Definition violation remains after lawful entry. There is no
-separate State Transition Definition Refusal. Actual refusal has its own subject (Section 8.4).
+separate State Transition Definition Refusal. State owns source refusal (Section 8.4).
 
 | Case                                                                     | Responsibility                                                                                              |
 |--------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------|
@@ -668,9 +668,9 @@ A physical retry cannot authorize replay of user code. Following restoration, co
 evidence of the same request and the same applicable subject. Uncertainty proves neither continuation
 nor a new request. No user-supplied identifier, persistent log or execution counter is required.
 
-This draft proposes an independent logical Movement Occurrence when its owning judgment enters and produces an
-established result. Sections 8.4 and 8.7 address its relation to State judgments. The determining basis and
-outcome must remain attributable to the application, without requiring per-attempt records or history.
+The exact request remains identifiable before any judgment enters. Its completion determines whether
+there is an Established Movement Occurrence (Section 8.7). Section 9.1 governs what a caller may rely on
+while the request is outstanding.
 
 ### 8.2. Required Basis Law
 
@@ -702,9 +702,10 @@ For `Create` the requirement concerns `Unestablished`. For `Submit` it concerns 
 a State Judgment. The Definition of `Create` needs no source State Definition (Section 7.2).
 A read-only State test cannot supply either judgment.
 
-**Declared predecessor results.** A use that depends on another result must identify that result
-through an admitted Contract relation (Section 5.2 and ADR-0091 Section 7.6). The declaring law fixes
-which results may supply the requirement and which of those results permit the requested movement.
+**Declared predecessor results.** The source judgment is the only result that Transition itself
+requires under the current declaration law. A further requirement applies only where the producer
+permits supply and an explicit use and its Composition establish the dependency (ADR-0091 Section 7.6).
+The owning law must determine the required result and where it can be supplied.
 
 ```text
 requirement coordinate
@@ -749,8 +750,7 @@ leave uniqueness unproved, neither discovery order nor a preferred outcome can r
 
 Applicable Context includes only the relations determining this use. Missing required context prevents
 an Applicability judgment. A proven shortfall makes the Binding inapplicable. Neither case supplies a
-negative movement judgment. A result can be applicable as evidence even when its meaning does not
-permit the requested movement.
+negative movement judgment. Applicability as evidence alone cannot satisfy a requirement for success.
 
 CRI may prepare the declared correspondences and coverage evidence at compile time (ADR-0077 Section
 14.7). Runtime results remain with their producers. No earlier lookup, matching State label or generic
@@ -764,25 +764,19 @@ movement, including when it participates in an internal Change Proposal (ADR-006
 Transition neither repeats the source comparison nor evaluates the business algorithm.
 
 **Entry.** Entry requires the established member, a lawful use and Complete Basis under Sections 8.1–8.3.
-A State result of `Refused` belongs to State. It cannot supply the
-source satisfaction needed for Permission and creates no second refusal. An unavailable required result
-prevents dependent entry. A producer's failure remains governed by its own law and ADR-0057.
-If a use requires a successful predecessor result, a refusal cannot supply that success. The refusal
-remains with the producer. Transition does not issue a second refusal for the missing success.
+The source judgment must supply `Satisfied`. If State returns `Refused`, the dependent Transition
+Judgment does not enter. State retains the refusal. Likewise, when an admitted dependency requires
+another producer's success, its refusal cannot supply that success. An unavailable required result
+also prevents entry. Each producer retains its own failure under ADR-0057.
 
-**State Transition Judgment.** Given a satisfied source and the applicable predecessor results, apply
-the declared movement relation to this request. Only Transition owns the following results.
+**State Transition Judgment.** Once the source judgment has returned `Satisfied` and all other
+entry requirements hold, Transition applies the exact declared edge to the request. Its sole result
+is `Permitted`. Only the named target is eligible for establishment. The current law gives Transition
+no independent refusal condition. A missing prerequisite leaves this judgment unentered.
 
-| Result      | Meaning                                                                                               |
-|-------------|-------------------------------------------------------------------------------------------------------|
-| `Permitted` | The applicable results allow this declared move. Only its named target is eligible for establishment. |
-| `Refused`   | An applicable result falls outside the outcomes for which the declared relation permits this move.    |
-
-For example, suppose an admitted relation accepts two ordinary outcomes of one prior judgment as
-evidence, but permits a particular movement only for the first. The second supplies complete evidence
-and Transition refuses that movement. If the producer supplies no required result, Transition cannot
-make that decision. If no such restriction is declared, Transition cannot invent one. This example
-introduces no result type, guard or user-authored branch requirement.
+For example, Admission may prevent an Operation from running at all. If the Operation runs, an
+implementation branch may still skip `submit()`. Neither case creates a failed `Submit` request.
+The following cases concern requests that the author actually made.
 
 | Request and evidence                                                              | Consequence                                                                 |
 |-----------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
@@ -822,26 +816,102 @@ the first State; other movements replace the established source condition.
 Where Composition requires joint establishment, target visibility must preserve the indivisibility of ADR-0091
 Section 9.
 
+A first movement consumes the positive origin condition of the exact Application. Each later success
+replaces the applicable source at the establishment boundary. Only the complete establishment makes
+the target authoritative. A private intermediate value cannot supply a later source judgment.
+
+**Competing requests.** Two requests can obtain Permission from the same source. Once one replaces
+that source, neither a duplicate request nor a competing branch can use the displaced establishment
+to justify a second change. Even two requests naming the same target retain separate outcomes. Seeing
+the target after the first success cannot establish success for the second request.
+
+Revalidate the affected dependencies under ADR-0089 Section 9.5. A return to the same State at a later
+position supplies no proof of uninterrupted continuity. Conversely, changing a required Fact can
+invalidate joint use while the State stays the same. If the owning law admits a fresh judgment,
+preserve its own Basis and result alongside any earlier result still required. Revalidation alone
+cannot change an earlier `Satisfied` into `Refused`.
+
+Neither Permission nor a physical race selects a winner. Unresolved competition supplies no evidence
+of a particular outcome. Section 13 assigns responsibility for arbitration.
+
 ### 8.7. Occurrence Meaning and Attribution
 
-The proposed Established Movement Occurrence identifies the application, Versioned Definition, determining
-basis and outcome. Its basis retains the relevant source and independent result relations. Success identifies
-the established target; refusal records its owning negative meaning without establishing a target.
+A Movement Application has at most one **Established Movement Occurrence**. It has exactly one
+when the whole request has reliably completed with either outcome in Section 9.1. The request can
+complete unsuccessfully even when its dependent Transition Judgment never entered. A judgment or an
+attempt alone cannot create this Occurrence.
 
-Non-entry creates no synthetic Occurrence. Inconclusive execution or loss of trust cannot manufacture success
-or refusal. An earlier judgment may retain its own result even when the movement outcome is indeterminate.
+**Identity.** `EstablishedMovementOccurrenceRef` identifies the completed application. Distinct
+requests retain distinct references even when their Definitions, arguments and results agree.
+Restoring or delivering the same completed result cannot multiply its identity. Restoration
+requires the correspondence in Section 8.1. Losing that correspondence grants no authority to replay.
 
-Whole movement outcome differs from intermediate Permission. Whether any independently observable
-Occurrence material is needed beyond the relations in ADR-0089 Section 10.3 remains OPEN, including
-identity and reference requirements (ADR-0091 Section 15). No retention duration or physical event log
-is required.
+**Material.** Each `EstablishedMovementOccurrence` preserves the following meaning.
+
+| Relation    | Required meaning                                                                                                                                                         |
+|-------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Request     | The exact Movement Application and its applied `EstablishedStateTransitionDefinitionRef`.                                                                                |
+| Use         | Machine Application, Interaction and requesting Operation Application under the actual Binding.                                                                          |
+| Composition | The logical position, applicable dependencies and establishment boundary, including the exact joint proposal where required.                                             |
+| Grounds     | The determining Basis, applicable context and Basis Bindings at use, including the Version and World that qualify them.                                                  |
+| Judgments   | The actual entries and results that determine completion, with their exact subjects and attribution. Preserve any material shortfall without inventing an absent result. |
+| Completion  | One whole outcome and its corresponding attribution below.                                                                                                               |
+
+Operation Application identity is available before Operation Completion. Requiring a completed
+Operation Occurrence here would make the Operation wait on its own completion.
+
+For `Established`, preserve the actual source and the one Target Establishment. The Occurrence and
+that target relation identify this particular State establishment under ADR-0089 Section 10.3.
+For `Unsuccessful`, preserve every independently established cause and its owning relation. The
+declared target remains identifiable as requested. No Target Establishment belongs to this request.
+A prior Permission can remain attributable in either case.
+
+The reference and all occurrence-owned meaning determine full observation equality. The Occurrence
+resides outside the Canonical Contract World. The World supplies the applicable Definitions and
+established selection relations. Actual judgments, Permission, State establishment, request observation
+and delivery need no additional Occurrence families or references. Their exact relations must remain
+available through each required use, including judgments observable before completion. No event log,
+fixed retention duration or record per attempt is required.
 
 ## 9. Movement Results, Failure and Closure
 
 ### 9.1. Outcome Boundary
 
-Success establishes the declared target (Section 8.6). Source-mismatch refusal means that a lawful observation
-does not satisfy the source requirement; it establishes no replacement condition.
+**Completed Movement Outcome.** `Established` means the request established its declared target
+under Section 8.6. `Unsuccessful` means the request conclusively ended without establishing that
+target. A source mismatch can establish the latter through State's refusal. Another request may
+independently reach the same target.
+
+A request observation concerns one exact request at one boundary. Its meaning is immutable.
+
+| Observation     | What the consumer can conclude                                               |
+|-----------------|------------------------------------------------------------------------------|
+| `Completed`     | The request has one reliable whole outcome and the corresponding Occurrence. |
+| `Pending`       | The request is awaiting an outstanding requirement under the applicable law. |
+| `NotEntered`    | The request itself did not enter at this boundary.                           |
+| `Indeterminate` | The request's disposition cannot be established reliably at this boundary.   |
+
+Only `Completed` supplies an Occurrence through this observation. The other observations create none.
+A dependent judgment can remain unentered after the request itself has begun. A failed
+read of an existing result is governed by Section 10.5.
+
+For example, an actual ~Submit~ request against ~Closed~ may finish ~Completed(Unsuccessful)~
+because State refused its source requirement. The Transition Judgment never entered. Reporting ~NotEntered~ for the
+request would erase both the failed request and its attribution.
+
+**Joint completion.** Suppose `Submit` must establish together with a returned Fact. Permission can
+be available before the Operation supplies the candidate. At that boundary the request can be
+`Pending`. The candidate lets the independent judgments proceed without first requiring successful
+Operation Completion. A successful joint result establishes `Submitted` and the Fact together. A
+conclusive integrity refusal leaves both unestablished by this proposal. Neither outcome rewrites
+the earlier observation.
+
+**Later calls.** A later request requires its own entry and actual source. A pending `Submit` cannot
+supply `Submitted` to `Close`. The call creates no implicit wait, projected State or automatic
+successor. Uncertainty authorizes neither reliance on a change nor a retry. Once a request fails,
+the same Operation Application cannot initiate further ordinary movement requests. Independent work
+already required at the active boundary still completes under ADR-0057. Catching the failure or
+returning a value cannot clear it. Earlier independent establishments stand.
 
 A failed movement request blocks successful completion of the requesting Operation. A return value
 cannot discharge it. Where successful movement is required, Permission alone or an uncertain outcome
@@ -855,21 +925,25 @@ place. A later movement cannot change that result. For example, after `Close` su
 A declared target may be identified on failure only as the requested target. A caller cannot recover
 the outcome of an earlier request by reading the current State.
 
+A delivery failure cannot undo a completed Movement. If the caller lacks reliable evidence, it
+cannot infer either outcome from the missing reply. Redelivery preserves the original attribution.
+ADR-0091 governs the host representation and which observations are available to the caller.
+
 ### 9.2. Failure Attribution and Non-entry
 
 ADR-0057, ADR-0063 and ADR-0071 distinguish the following cases:
 
-| Case                                                          | Semantic consequence                                                                           |
-|---------------------------------------------------------------|------------------------------------------------------------------------------------------------|
-| Unresolved declaration or incomplete HIR                      | No visible complete Candidate for the dependent judgment.                                      |
-| Complete but unlawful membership or composition               | The responsible Machine or Composition judgment retains its own result.                        |
-| Unlawful movement selection                                   | Definition-time selection or Binding failure, not an actual movement refusal.                  |
-| Required condition unavailable or inapplicable basis          | No lawful entry into the dependent judgment.                                                   |
-| Applicable condition with incompatible source                 | State refuses the source requirement (ADR-0089 Section 8.6.5).                                 |
-| Applicable predecessor result excludes the requested movement | Transition returns `Refused` under Section 8.4.                                                |
-| Another applicable authority refuses                          | Its own result remains attributable to that authority. No partial joint establishment follows. |
-| Realization cannot complete a permitted movement              | Realization failure; it is not evidence of a source mismatch.                                  |
-| Outcome cannot be established reliably                        | Indeterminate outcome; no manufactured success or refusal.                                     |
+| Case                                                 | Semantic consequence                                                                           |
+|------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| Unresolved declaration or incomplete HIR             | No visible complete Candidate for the dependent judgment.                                      |
+| Complete but unlawful membership or composition      | The responsible Machine or Composition judgment retains its own result.                        |
+| Unlawful movement selection                          | Definition-time selection or Binding failure, not an actual movement refusal.                  |
+| Required condition unavailable or inapplicable basis | No lawful entry into the dependent judgment.                                                   |
+| Applicable condition with incompatible source        | State refuses the source requirement (ADR-0089 Section 8.6.5).                                 |
+| Required predecessor success was refused             | The producer owns the refusal. The dependent Transition Judgment cannot enter.                 |
+| Another applicable authority refuses                 | Its own result remains attributable to that authority. No partial joint establishment follows. |
+| Realization cannot complete a permitted movement     | Realization failure; it is not evidence of a source mismatch.                                  |
+| Outcome cannot be established reliably               | The request observation is `Indeterminate`. No completed outcome can be manufactured.          |
 
 Compiler-owned unsuccessful results and recovery follow the common Result law, including unresolved ADR-0074
 decisions. Authorized diagnostic evidence may describe the outcome but cannot establish it.
@@ -917,32 +991,263 @@ permission establishes a target. Common material, World and protocol laws follow
 
 ### 10.2. Movement Occurrence Observation
 
-These proposed projections depend on the application and occurrence decisions in ADR-0089 Section 9; ADR-0091
-Sections 8 and 15; Section 8.
+The read-only Protocol of ADR-0063 Section 11 makes five observations available. Each must be
+complete for the question it answers. Consumers may follow direct relations without recursively
+expanding the material of another authority.
 
-Exposes the exact occurrence reference, Versioned Definitions, determining basis and established outcome.
-Success preserves source-to-target correspondence; refusal preserves the owning negative judgment. Equality
-covers the complete occurrence and attribution. A physical attempt is not an occurrence.
+| Projection                        | Availability and complete observation                                                                                                     |
+|-----------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|
+| Established Movement Occurrence   | Once per completed application. Exposes the exact reference and all material in Section 8.7.                                              |
+| Direct Established Relation       | Each established relation, preserving its source, role, direction, target and required multiplicity.                                      |
+| Movement Occurrence Outcome       | Once per Occurrence. Exposes its reference and `Established` or `Unsuccessful`.                                                           |
+| Movement Establishment            | Only for `Established`. Exposes the reference, applied Definition, Machine Application, actual source, target establishment and boundary. |
+| Movement Unsuccessful Attribution | Only for `Unsuccessful`. Exposes the reference, requested Definition and complete attribution of the unsuccessful result.                 |
 
-Historical movement cannot substitute for current condition without valid producer-owned correspondence.
-Separate State or Transition judgment projections are required only when the owning outcome law establishes
-independently observable material. Their catalog and reference domains remain OPEN.
+Equality requires agreement on the exact reference and all meaning exposed by that Projection.
+For a direct relation, compare the exact source, relation and target under the owning law. A reverse
+lookup must reproduce the same relations. Judgment attribution follows its owning relation even
+where the judgment has no separate reference.
 
-## 11. Open Decisions
+The success observation preserves Intrinsic Origin where applicable and the particular source
+establishment wherever required. Unsuccessful attribution includes the relevant judgments, Failure
+relations and results of joint processing. It creates no duplicate Failure. Neither outcome-specific
+observation supplies an empty success for the opposite outcome.
 
-| Subject                        | Decision still required                                                                                                                                                                           |
-|--------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Declared predecessor relations | Verify which existing use declarations can express each permitted result and its supply boundary. Do not infer missing relations from user branches.                                              |
-| Request handling               | Settle outcome availability, later calls after failure or uncertainty, and guarantees at delivery and outward reliance.                                                                           |
-| Establishment and outcomes     | Complete the establishment, revalidation and concurrency laws. Settle whole Movement outcome vocabulary, Occurrence identity, historical attribution and remaining observations in Sections 8–10. |
-| Machine authoring and access   | ADR-0091 must settle the DSL grammar, host naming and access to the exact Application. The request outcome and its availability depend on the movement result law.                                |
-| Machine API                    | ADR-0091 owns the host access surface, including any support for current-condition observations, eligibility queries and branching, together with Application lifetime and sharing.               |
-| Composition and continuity     | Specify how declared positions and dependencies establish the scope of the cycle check across Interactions. Define continuation, governed repetition and new Applications under ADR-0091.         |
-| Coordination                   | Arbitration and cross-Machine composition remain open under ADR-0091 Section 20.                                                                                                                  |
+Before completion, use the request and boundary in Section 9.1. A consumer entitled to a judgment
+may observe it through the actual judgment relation even if the whole outcome is indeterminate.
+Comparing these observations requires the exact application, observed boundary and requested result.
 
-## 12. Consequences
+### 10.3. Observation Sufficiency and Coverage
+
+Operation and Composition determine which obligations must be complete. Transition supplies the
+correspondence from each actual request to its outcome. A consumer checking successful completion
+must cover all requests of the exact Operation Application through the completion boundary and
+establish success for each. Reading one result twice cannot discharge two requests.
+
+| Requests made                            | Completed Occurrences | Movement requirement for Operation success                                                 |
+|------------------------------------------|-----------------------|--------------------------------------------------------------------------------------------|
+| `Submit` succeeds                        | `M1`                  | Satisfied for that request.                                                                |
+| `Submit` succeeds and `Close` is pending | `M1`                  | Outstanding.                                                                               |
+| No request                               | None                  | Satisfied if coverage proves there were no requests and no independent obligation applies. |
+
+Identical lists of completed Occurrences can therefore justify different conclusions. The producer
+must establish coverage of requests, including those without completed material. The consumer need
+not enumerate unused declarations or predict implementation branches. Independently declared joint
+obligations still apply. This guarantee prescribes no collection or counter.
+
+### 10.4. Historical Movement and Actual Paths
+
+One successful Occurrence establishes one edge of actual history. To claim an uninterrupted path,
+preserve the applicable Definition, Version, World and Application at each boundary. Establish lawful
+continuity across any change. Each predecessor's actual target establishment must correspond to the
+next source, with the required logical order and sufficient coverage to exclude omitted movements.
+
+Consider four successful requests at permitted successive positions in one Application.
+
+```text
+M1    Draft       → Submitted
+M2    Submitted   → Reviewing
+M3    Reviewing   → Submitted
+M4    Submitted   → Closed
+```
+
+The source of `M4` corresponds to the target of `M3`. Matching State names would also connect `M1`
+to `M4` and lose the intervening visit. Observing only those two Movements proves their occurrence.
+It cannot prove adjacency, a count for the interval or absence of other movements. A negative claim
+requires coverage of its whole relevant domain or an equivalent valid proof.
+
+The consumer deriving a path owns that conclusion. No history object, predecessor pointer, generic
+graph traversal or permanent record is required. Current State follows ADR-0089 Section 10.2.
+
+### 10.5. Validity, Coherence and Availability
+
+An observation must be accurate at its historical boundary and qualified for the requested use.
+Kontrakt must supply a coherent view of the required relations, including indivisible joint results.
+A consumer need not reconcile incompatible views. Neither a global snapshot nor matching physical
+generations are required. Relocation alone need not invalidate an observation. Restoration or a change
+of World requires evidence of the applicable correspondence and trust under ADR-0075.
+
+A missing representation may be recovered from equivalent lawful evidence. Non-retention, unavailable
+backing, unsupported access, corruption and loss of trust establish no absence or request disposition.
+In particular, failure to retrieve `M1` cannot turn its completed outcome into `Indeterminate`.
+Without required evidence the dependent judgment cannot enter. Failure of compiler machinery to supply
+a required observation follows ADR-0063 Section 11.6 and ADR-0074 (Proposed).
+
+### 10.6. Consumption and Disclosure
+
+State and Machine use the actual source and establishment relations. Operation may rely on its own
+requests within the admitted access scope. Composition obtains the independent results needed for
+joint establishment. Failure and Diagnostic consumers receive only the attribution their laws admit.
+The compiler products in Sections 11–12 select the same observations under their own validity rules.
+
+Reading a result grants no authority over another Application. An internal observation confers no
+right to disclose Basis, failures or history through a host API, Publication or Output. ADR-0088
+governs successful result supply and ADR-0058 governs outward publication.
+
+## 11. Downstream Semantic Handoff
+
+### 11.1. Generated Access and Realization Correspondence
+
+Machine Establishment uses the individual Definitions and endpoints to judge the complete relation.
+Generation must preserve the correspondence between each admitted method and its exact member.
+A host naming collision cannot merge declarations. Acquisition of Operation Realization must preserve
+that correspondence through delegation and qualify the actual Binding at use (Section 5.4).
+
+Execution Formation needs the request, its judgment dependencies and its establishment boundary.
+Before lowering erases a required distinction, its consumer must use it or retain sufficient qualified
+knowledge through an explicit product boundary (ADR-0075 Section 21). Backend shape cannot recover
+lost Contract authority.
+
+### 11.2. Analysis and Derived Movement Knowledge
+
+Analyze progression at the logical positions defined by Composition. A pair of logical position and
+State condition can distinguish the two visits to `Available` in Section 4.3. Refine the relation by
+Application, Binding or other context whenever collapsing them would change the answer. These are
+analysis coordinates. They add no authored State or Definition determinant.
+
+| Question                                               | Sufficient grounds                                                                                            |
+|--------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
+| Is a direct movement declared?                         | The exact established edge. Absence requires coverage of the relevant Machine relation.                       |
+| Is there a structural path?                            | A witness in the applicable relation. Exclusion requires coverage of all alternatives or an equivalent proof. |
+| Must a path to a destination pass through a condition? | Establish reachability and exclude every applicable bypass from the specified start.                          |
+| Did this path occur?                                   | The historical evidence of Section 10.4.                                                                      |
+| Can a particular movement still establish?             | Apply the scope and continuation requirements of Section 9.4.                                                 |
+
+A mandatory passage constrains paths that reach the destination. It cannot compel the implementation
+to request the move. The analysis producer owns derived answers and their validity under ADR-0075.
+No complete transitive closure or particular index is required.
+
+### 11.3. Future Conditions, Stability and Movement Bounds
+
+For a qualified position `x`, let `F(x)` include the current condition and conservatively cover all
+conditions that can follow within the analyzed scope. Other obligations may narrow actual progress.
+If every member satisfies a State predicate, that predicate remains true through the covered progress.
+A predicate involving other information also needs proof for each additional determinant.
+
+For example, after `Submit`, the Machine in Section 5.1 allows `Submitted` and `Closed` through
+continued movement. Within that unchanged scope, a test excluding `Draft` stays true. The observation
+cannot establish that `Submitted` remains current, that `Close` will run or that Budget remains.
+
+For a sufficiently covered finite DAG, count one for each successful Movement and zero for each
+State-preserving step. The maximum remaining count is zero at a sink. Elsewhere take the maximum,
+over outgoing steps, of the step's count plus the successor's bound. This gives an upper bound
+along a covered path. A step representing several movements must account for each of them.
+
+From Origin, a path through `Available`, `Occupied`, `Available` and `Occupied` at four successive
+positions can contain four successes with two State names. Such a bound may guide storage planning.
+It gives no bound on requests, failures, retries, Operation calls, elapsed time or memory use.
+Budget and Capacity retain their separate obligations.
+
+### 11.4. Effects, Interference and Commutativity
+
+Future effects require knowledge of possible Operations and qualified Realization effects. Examine
+the subjects read or changed, shared obligations and joint boundaries. Two Machine Applications can
+interfere through the same Fact or resource limit. A State-preserving action can still affect either.
+Missing effect information cannot establish independence.
+
+To exchange two actions, preserve the required order constraints and compare the results attributable
+to each action. Equal final States and Facts can conceal different return values, intermediate
+observations, failures, resource obligations or Publication results. Parallel execution requires
+proven independence or lawful coordination and adequate realization guarantees. Neither analysis
+chooses an undeclared winner.
+
+## 12. Compiler-Derived Realization
+
+### 12.1. Judgment Preservation and Static Discharge
+
+A proof may discharge each computation separately for the exact domain and duration it covers.
+Preserve the original judgment's entry, result and attribution even when no runtime comparison
+remains. The following examples apply the same rule at different boundaries.
+
+| Work that may be omitted                    | Required guarantee                                                               |
+|---------------------------------------------|----------------------------------------------------------------------------------|
+| Name lookup and endpoint validation         | Generated correspondence and the applicable established Definition remain exact. |
+| Repeated membership checks                  | The selected relation remains valid through use.                                 |
+| Source comparison or predecessor validation | The exact required condition or result and its applicability are proven.         |
+| Rereading a condition                       | Validity and any required establishment continuity hold through the later use.   |
+| Intermediate representation                 | Every required establishment and observation remains available.                  |
+| Synchronization or revalidation             | Relevant interference is excluded or an equivalent guarantee holds.              |
+
+When an optional proof fails, retain the lawful general path. A fact determined only at use requires
+the corresponding actual judgment. Inability to realize a mandatory guarantee belongs to the
+responsible compiler or realization boundary under Section 9.2.
+
+### 12.2. Execution Formation and Observation Preservation
+
+Consider consecutive explicit calls to `submit()` and `close()`. Generation may resolve both methods
+in advance. Omitting the second source read additionally requires proof that the successful first
+establishment still supplies the second source at use. A pending first request gives no such proof.
+
+Fusion may eliminate a physical `Submitted` object while preserving both actual judgments, the
+intermediate establishment and each request's outcome. If the first request fails, the second
+ordinary request remains blocked. Speculation cannot introduce a request on an untaken branch,
+suppress an independent judgment or expose a partial joint change.
+
+### 12.3. Change Impact and Incremental Reuse
+
+Adding a direct `Draft → Closed` edge in a new Version can preserve reachability and the longest
+path while removing the need to pass through `Submitted`. The direct relation, shortest distance
+and mandatory passage then change independently of reachability. Requalify each answer against
+its own determinants and coverage.
+
+A new competitor can invalidate uniqueness or independence without changing any old member.
+Stability depends on all predicate inputs. A bound depends on positions and which steps count.
+Effect analysis and specialized plans also depend on the Realization assumptions they used.
+Reuse across Versions requires lawful correspondence to the new authority. Reusing computation
+cannot transfer a historical judgment or Occurrence to a new request.
+
+### 12.4. Independent Verification and Property-Based Testing
+
+A verifier must be able to derive the expected result independently from the declarations, exact
+use and applicable Basis. It may deliberately recompute knowledge shared by ordinary consumers (ADR-0075 Section 20).
+Compare clean, reused, incremental, fused and parallel paths on the same
+legal inputs and ordering determinants. Worker order, storage layout and cache hits confer no
+authority.
+
+| Case                                                  | Distinction the check must preserve                                      |
+|-------------------------------------------------------|--------------------------------------------------------------------------|
+| Successful sequence or fused execution                | Each source, intermediate establishment, target and request attribution. |
+| Wrong source or missing Basis                         | State refusal versus judgment non-entry.                                 |
+| Repeated call, internal retry or redelivery           | Separate requests versus repeated work or observation.                   |
+| Same State in another Application or later visit      | Exact subject and establishment correspondence.                          |
+| Stale Permission or competing requests                | Validity at use and exclusion of incompatible successes.                 |
+| Joint refusal or uncertain outcome                    | No partial establishment or invented failure.                            |
+| Corrupt backing, stale handle or wrong reference kind | No authority through a physical match.                                   |
+
+Property-based testing may generate valid and deliberately ineligible sequences from lawful fixtures.
+A generator's precondition cannot substitute for the judgment being tested or prescribe the business
+branch. When shrinking a counterexample, preserve the failing property and its origin, including the
+required request, Application, Binding, predecessor establishments and any determining order or race.
+Removing `Create`, `Submit` and `Close` from a failing second `Submit` could replace a mismatch at
+`Closed` with one at Origin. Recheck the failure after each reduction. Generator and proof mechanisms
+remain separate designs.
+
+## 13. Closure and Deferred Decisions
+
+Transition defines the individual edge and the result of an explicit request. The following decisions
+still affect the legal use of that result across the State-Machine Axis.
+
+| Owner                                  | Required decision and guarantee                                                                                                                                                         |
+|----------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ADR-0091                               | Define Application creation, identity, sharing, lifetime and continuity through restoration. Each request must identify one applicable subject.                                         |
+| ADR-0091 and Governance                | Qualify existing Applications, migration and new Applications across Versions and Worlds. A new Interaction alone proves no progress or continuity.                                     |
+| ADR-0091 and the frontend              | Settle Machine DSL grammar, host names, generated access and delegation, observations, eligibility queries, branching support and result delivery. Preserve the exact requested member. |
+| The supplying Contract and Composition | Admit any additional predecessor relation with exact supply and use boundaries under Section 8.2. No additional dependency is active by default.                                        |
+| ADR-0091 and Composition               | Determine entry and result positions, continuation across Interactions, governed repetition and joint scope. Preserve acyclicity and prevent duplicate application.                     |
+| ADR-0091 and ADR-0055                  | Determine contractual order, arbitration, unresolved competition and coordination of multiple Machines. Preserve independent subjects and results.                                      |
+
+**Alignment before acceptance.** Align the movement and origin examples in `What Contract Is`
+Sections 12.11–12.12 and ADR-0046–0047 with Machine selection and Section 4.3. ADR-0057 Section 4.5
+must preserve the actual owning failure. ADR-0069 Sections 17–18 must distinguish judgment
+dependencies from movement progression. Align Operation Completion in ADR-0088 and the Machine
+protocols in ADR-0091 with Sections 8–10 and ADR-0089 Section 10.3.
+
+This Draft leaves Accepted ADR-0050 in force. Coordinate its replacement across State, Transition
+and Machine once the remaining application and coordination laws are settled.
+
+## 14. Consequences
 
 An approved movement has precise endpoints without containing business computation. Actual movement still
 requires the applicable condition, independent judgments and complete establishment. A physical attempt, a
-permission and an established movement are not interchangeable. Acceptance still requires the remaining
-establishment, Occurrence and coordination decisions in Section 11.
+permission and an established movement are not interchangeable. Section 13 records the outstanding
+cross-contract decisions and the scope of the coordinated revision.

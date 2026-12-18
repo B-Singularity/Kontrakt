@@ -363,9 +363,9 @@ Access belongs to the qualified Machine-use relation. It adds no Operation param
 direct State setter or user-owned management authority. ADR-0088 Sections 6 and 7 govern information supply and
 results.
 
-SDK interfaces remain realization decisions. Transition owns request semantics, including the admissible call
-surface, establishment boundary, repeated requests and unsuccessful outcomes (ADR-0090). Machine and Interaction
-Composition determine selection and coordination.
+Transition owns request semantics, including repeated requests, establishment and unsuccessful outcomes (ADR-0090
+Sections 8–9). Machine and Interaction Composition determine selection and coordination.
+ADR-0091 governs how the host exposes the admitted calls and observations.
 
 ## 6. Authoring and Source Qualification
 
@@ -841,8 +841,9 @@ permitted absence
 
 Instantiate `currentCondition` once for each exact State Judgment application and only when that Judgment
 applies. It is neither a user-authored Definition Determinant nor a State-owned IDL Binding. The owning
-relations supply the applicable Definition, Version Binding and admitted use. Movement law supplies any required
-Movement Binding (ADR-0090 Section 8). Other obligations retain their own Basis and entry laws.
+relations supply the applicable Definition, Version Binding and admitted use. For a request, the Machine
+Binding and exact member identify the movement use (ADR-0090 Section 8.1). Other obligations retain
+their own Basis and entry laws.
 
 The source must supply the actual condition even when it fails the requirement under judgment. A lawfully
 observed `Unestablished` satisfies the source-kind requirement. It is a condition, never permitted absence.
@@ -851,7 +852,7 @@ Unavailable material and unresolved sources cannot fulfill the requirement.
 Coverage extends to one complete authoritative condition at the required boundary (Section 10.2). Obtaining it
 requires no enumeration of the Machine vocabulary, Movement relation, other Applications or History. A lawful
 producer observation can suffice without a separate persistent State Occurrence or Observation Material, subject
-to the exact correspondence and open decision in Section 10.3.
+to the attribution requirements in Section 10.3.
 
 #### 8.6.3. Basis Binding, Applicability and Complete Basis
 
@@ -1053,7 +1054,7 @@ moves to `D2`, that Movement alone says nothing about `A2`.
 
 If a topology permits a return from `Submitted` to `Draft`, observations of `A1` before departure and after
 return can have equal condition meaning. They cannot prove uninterrupted residence in `Draft` or identify
-one establishment. This example leaves cycle admissibility to ADR-0090 and ADR-0091.
+one establishment. A return must respect the logical progression in ADR-0090 Section 4.3.
 
 ### 9.3. Actual Establishment and Replacement
 
@@ -1079,8 +1080,8 @@ Version change, migration and restoration follow their own laws (Section 9.7).
 ### 9.4. No Movement and Preservation
 
 Without Movement there is no Movement Judgment, new State establishment or implicit self-transition. A
-separately admitted State Judgment or observation may still apply (Section 5.2). ADR-0090 retains the question
-of declared self-directed Movement.
+separately admitted State Judgment or observation may still apply (Section 5.2). ADR-0090 Section 4.3
+prohibits a self-transition at the same logical position.
 
 Even if one Interaction neither requests nor performs a Movement, another Interaction may change the same
 Application's condition. The Contract requiring preservation determines its boundary, including any temporal
@@ -1360,15 +1361,20 @@ all of the following.
 - Immutable historical meaning and continuity through lawful restoration.
 - Lawful availability of the required observation through its consumption boundary.
 
-Whether State needs independent State Establishment Occurrence Material remains **OPEN** pending the material
-and reference laws of ADR-0090 Section 8.7 and ADR-0091 Sections 8–10 and 15. If a later Contract requires an
-occurrence-specific State result that those relations cannot supply, State must define independent Occurrence
-Material under ADR-0063 Sections 4.4.1 and 6.5. Its subject, complete meaning, determining Basis, result,
-identity, reference, attribution, equality and Projection must be settled together with those laws.
+A successful Movement identifies one actual State establishment through its Target Establishment
+relation (ADR-0090 Sections 8.7 and 10.2). State needs no independent State Establishment Occurrence
+Material, `StateOccurrenceRef` or Occurrence Projection. The `EstablishedMovementOccurrenceRef` identifies
+the Movement. Its target relation identifies the particular establishment of the State.
 
-This Draft adopts no independent `StateOccurrenceRef`. The attribution requirements above stand regardless of
-that decision. Self-directed Movement, cyclic Movement and governed migration cannot be assumed settled by the
-Companion Drafts.
+Suppose `M1` establishes `Submitted` and `M2` replaces it. If `M3` lawfully establishes `Submitted` again
+at a later position, the two visits share a Definition. A consumer requiring the first establishment
+must follow the target relation of `M1`. Restoring the same Application with continuity under Section 9.7
+preserves the corresponding establishment without adding a visit.
+
+If a future Contract requires a distinct result that these relations cannot supply, its adoption would
+require the full Occurrence law under ADR-0063 Sections 4.4.1 and 6.5. That decision must settle the
+subject, meaning, determining Basis, result, identity, reference, attribution, equality and Projection
+together.
 
 **Retention.** Establishment and availability are independent (ADR-0063 Section 9.4). Current and historical
 meanings, including exact result attribution, must remain legally observable for as long as the applicable
@@ -1385,14 +1391,13 @@ Completeness is relative to the declared observation. Omitted meaning does not i
 comparison below applies to its Projection and leaves the underlying equality laws in Sections 8.4 and 9.2
 intact.
 
-| Observation                       | Semantic Equality                                                                                                        |
-|-----------------------------------|--------------------------------------------------------------------------------------------------------------------------|
-| Established State Definition      | Exact Definition reference, complete local meaning, Authority and Version bindings, and required direct relations agree. |
-| Current Establishment Condition   | The exact Application, applicable meaning and condition agree under Section 9.2.                                         |
-| Exact State Test                  | The exact Application and applicable meaning, requested State and observed Boolean meaning agree.                        |
-| Direct Established Relation       | The exact source, relation and target agree under the owning relation law.                                               |
-| Historical State Observation      | The exact historical attribution and requested observed meaning agree.                                                   |
-| Established Occurrence Projection | Applicable only under Section 10.3. Equality follows the adopted Occurrence law.                                         |
+| Observation                     | Semantic Equality                                                                                                        |
+|---------------------------------|--------------------------------------------------------------------------------------------------------------------------|
+| Established State Definition    | Exact Definition reference, complete local meaning, Authority and Version bindings, and required direct relations agree. |
+| Current Establishment Condition | The exact Application, applicable meaning and condition agree under Section 9.2.                                         |
+| Exact State Test                | The exact Application and applicable meaning, requested State and observed Boolean meaning agree.                        |
+| Direct Established Relation     | The exact source, relation and target agree under the owning relation law.                                               |
+| Historical State Observation    | The exact historical attribution and requested observed meaning agree.                                                   |
 
 For example, `Closed` and `Cancelled` can both give `false` for `Active` in the same qualified Application.
 Equal test results imply neither equal complete conditions nor identical historical attribution. Section 10.7
@@ -1452,9 +1457,9 @@ Reading `D2` at `b2` cannot reconstruct that judgment. A request identifying the
 established `D1` also needs the corresponding establishment relation. The later observation of `D1` by `J1`
 does not supply that provenance on its own.
 
-Only adoption of an independent State Establishment Occurrence under Section 10.3 would activate the Established
-Occurrence Projection. It would have to expose the complete occurrence-owned meaning under ADR-0063 Section
-11.3. The conditional catalog entry confers no authority in advance.
+For example, a consumer asking which Movement established `D1` needs the Movement Establishment
+Projection or an equivalent direct relation under ADR-0090 Section 10.2. The source judgment `J1`
+can identify that establishment only if its preserved Basis supplies the exact correspondence.
 
 ### 10.7. Legal Use Validity and Coherence
 
@@ -1541,13 +1546,11 @@ The Protocol prescribes no objects, query nodes, cache entries, physical read co
 execution order. It adds no State-specific cache, consistency-level selection or synchronization protocol.
 Physical representation, verification and optimization remain separate responsibilities under ADR-0075.
 
-## 11. Open Decisions
+## 11. Closure and Deferred Decisions
 
-**State closure.** Sections 4–10 record the agreed State laws, subject to one open State-owned decision. Before
-1D closure, ADR-0090 Section 8.7 and ADR-0091 Sections 8–10 and 15 must settle the material, identity, reference
-and target-establishment relations needed to apply Section 10.3. If independent State Establishment Occurrence
-Material is necessary, its full specification and Projection must also be settled. Establish applicability
-before introducing another semantic unit.
+**State closure.** Section 10.3 resolves the attribution of a particular State establishment through
+the successful Movement. Machine must preserve this correspondence when it supplies Application
+identity and continuity (ADR-0091 Sections 8–10 and 15).
 
 **Other decisions.** Section 4.7 defers additional State structures pending Whole World coordination. SDK design
 retains the representation of Intrinsic Origin and observation failure (Section 10.2). Machine retains
@@ -1556,23 +1559,23 @@ ADR-0091 Section 20.
 
 - Admitted use positions, their exact validity boundaries and outward disclosure.
 - Application formation and continuity.
-- Movement requests, Movement Required Basis, topology, composition, contractual ordering and arbitration.
+- Placement of Movement obligations, coordination across Interactions, contractual ordering and arbitration.
 - Governed continuity, migration and compatibility across Versions and Worlds.
 
 **Required alignment.** The following work remains with the indicated documents.
 
-| Document or section                                           | Alignment required                                                                                                                                                                                                                              |
-|---------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| What Contract Is Section 12.10 and ADR-0091 Section 14.1      | Align State necessity with Section 4.1.                                                                                                                                                                                                         |
-| ADR-0091 Sections 14.1 and 14.7                               | Preserve the State Definition Judgment and distinguish its sole result from actual condition refusal (Sections 8.2 and 8.6.5).                                                                                                                  |
-| ADR-0090 Sections 6–7 and ADR-0091 Sections 13, 15, 17 and 20 | Apply the single Machine Version to both member kinds and remove the open Member Version question (ADR-0053 and Section 4.2).                                                                                                                   |
-| ADR-0088, ADR-0090 and ADR-0091                               | Operation Realization access (Section 5.4).                                                                                                                                                                                                     |
-| ADR-0091 Sections 13–16                                       | State HIR, Candidate Projection catalog and Definition Establishment (Sections 7–8).                                                                                                                                                            |
-| ADR-0090 Sections 8–9 and ADR-0091 Sections 4, 8–10 and 15–16 | Required current condition, State-owned source-mismatch refusal, separate State Judgment result and joint outcome (Sections 8.6 and 9).                                                                                                         |
-| ADR-0091 Sections 15–18                                       | Use the complete Definition Projection in place of a separate Definition-level Established State Condition Projection. Align current condition, Exact State Test, historical observation and conditional Occurrence Projection with Section 10. |
+| Document or section                                      | Alignment required                                                                                                                                                                                                     |
+|----------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| What Contract Is Section 12.10 and ADR-0091 Section 14.1 | Align State necessity with Section 4.1.                                                                                                                                                                                |
+| ADR-0091 Sections 14.1 and 14.7                          | Preserve the State Definition Judgment and distinguish its sole result from actual condition refusal (Sections 8.2 and 8.6.5).                                                                                         |
+| ADR-0091 Sections 13, 15, 17 and 20                      | Use the single Machine Version for both member kinds (ADR-0053, Section 4.2 and ADR-0090 Sections 6–7).                                                                                                                |
+| ADR-0088 and ADR-0091                                    | Align Operation Realization access with Section 5.4 and ADR-0090 Section 5.                                                                                                                                            |
+| ADR-0091 Sections 13–16                                  | Align State HIR, Candidate Projections and Definition Establishment with Sections 7–8.                                                                                                                                 |
+| ADR-0091 Sections 4, 8–10 and 15–16                      | Preserve the State-owned source judgment, its refusal and the joint outcome under Sections 8.6 and 9 and ADR-0090 Sections 8–9.                                                                                        |
+| ADR-0091 Sections 15–18                                  | Use the complete Definition Projection in place of a separate Definition-level State Condition Projection. Align current condition, Exact State Test, historical observation and Target Establishment with Section 10. |
 
-Agreement on State leaves 1D closure and the other authorities' decisions open. This Draft leaves Accepted
-ADR-0050 in force and changes no other document.
+The remaining coordination decisions belong to their respective authorities. This ADR leaves the
+supersession of Accepted ADR-0050 to the coordinated revision of the State-Machine Axis.
 
 ## 12. Consequences
 
@@ -1582,5 +1585,5 @@ their own meaning.
 
 Independent judgments and actual establishment remain attributable through concurrent use. The Protocol lets
 consumers distinguish equal current conditions from distinct historical establishments without prescribing
-coordination machinery, redundant reference domains or physical records. Section 11 identifies the remaining
-dependency for 1D closure.
+coordination machinery, redundant reference domains or physical records. Section 11 identifies the
+remaining work across the State-Machine Axis.
