@@ -628,120 +628,196 @@ correspondence through name collisions and delegation. Retained declarations mus
 without the Kontrakt runtime (ADR-0090 Sections 5.3 and 11.1). Realization determines how to supply
 access. This Contract requires no particular injection mechanism or runtime object.
 
-## 13. Resolved Machine HIR and Common Candidate Protocol
+## 13. Resolved State Machine HIR
 
-### 13.1. Resolved Machine Definition Meaning
+### 13.1. Resolved State Machine Definition Candidate
 
-Under ADR-0071, each of the three authorities exposes a complete Definition Candidate without established
-authority. The proposed determinants describe logical meaning rather than physical records.
+The Candidate identifies the exact Machine Authority and resolved Version candidate coordinate.
+Two determinants define the Machine's meaning.
 
-**Machine Definition Meaning**
+**Declared State Vocabulary** covers every declared State membership occurrence and its exact
+State Definition Candidate.
 
-Identifies the nominal Machine and complete declared membership. Every occurrence retains its role and
-resolved declaration. Transition Candidates supply endpoint meaning without requiring duplicate determinants.
-
-The complete relation supplies the basis for legality judgment, not legality itself. Version follows ADR-0053
-and common candidate coordinates follow ADR-0071. Section 17 governs member Versions. A physical
-Generation supplies no Version.
-
-### 13.2. Typed Candidate References
-
-The proposed logical reference domains are:
+**Declared Transition Relation** covers every declared Transition membership occurrence and its
+exact State Transition Definition Candidate. Each Transition supplies its directed Source and Target
+under ADR-0090 Section 6. A pair of endpoints alone cannot identify a Transition.
 
 ```text
-StateDefinitionCandidateRef
-StateTransitionDefinitionCandidateRef
-StateMachineDefinitionCandidateRef
+Resolved State Machine Definition Candidate
+    Machine Authority
+    Resolved Version Candidate Coordinate
+    Declared State Vocabulary
+        StateDefinitionCandidateRef per declared State occurrence
+    Declared Transition Relation
+        StateTransitionDefinitionCandidateRef per declared Transition occurrence
 ```
 
-Each reference identifies the exact current candidate of its semantic kind, with its resolved Identity and
-Version. Selection uses the common IDL Binding Candidate reference. A direct member or endpoint observation
-identifies its owning candidate and role; the two fixed endpoints need no independent coordinate reference
-domain.
+Authority and Version qualify Definition identity separately from these determinants (ADR-0053 and
+Section 17). The resolved coordinate supplies no authoritative Version Binding. Physical Generation
+does not determine Version.
 
-A nominal Machine scope may need to be referenced before its complete Candidate is resolved. These references
-are distinct but must preserve the same nominal identity; representation remains Design. This relation implies
-no cyclic authority establishment.
+The following example uses the member labels from ADR-0089 Section 7.3. They identify exact
+references within the example. Their order and spelling impose no storage or identity requirements.
 
-Reference-kind safety applies even with shared encoding. Candidate references cannot satisfy Established
-Definition or actual application requirements.
+```text
+Resolved State Machine Definition Candidate
+    Machine Authority
+        → OrderMachine
+    Resolved Version Candidate Coordinate
+        → OrderMachine / Stable
+    Declared State Vocabulary
+        StateDefinitionCandidateRef S1 → OrderState.Draft
+        StateDefinitionCandidateRef S2 → OrderState.Submitted
+        StateDefinitionCandidateRef S3 → OrderState.Closed
+    Declared Transition Relation
+        StateTransitionDefinitionCandidateRef T1 → Create
+        StateTransitionDefinitionCandidateRef T2 → Submit
+        StateTransitionDefinitionCandidateRef T3 → Close
+```
 
-### 13.3. IDL Binding Candidates
+The State Transition Candidate Endpoints Projection (ADR-0090 Section 6.4) supplies the following
+relations through the three Transition references.
 
-A Binding Candidate records the declared use rather than modifying Definition meaning. It preserves:
+| Transition  | Source                             | Target |
+|-------------|------------------------------------|--------|
+| T1 · Create | Intrinsic Origin (`Unestablished`) | S1     |
+| T2 · Submit | S1                                 | S2     |
+| T3 · Close  | S2                                 | S3     |
 
-- The selecting scope and semantic subject, including Interaction and Operation correspondence where applicable.
-- The selection role and declared occurrence.
-- The exact resolved Machine and member Candidate references with applicable Version coordinates.
-- Any admitted qualifier determining the use boundary or subject relation.
+`S2` belongs to the vocabulary once. Its two endpoint roles add no State membership occurrences.
+Intrinsic Origin has no State Definition Candidate.
 
-For a State use, the reference identifies the Machine-qualified condition. A movement use preserves
-the determinants needed to resolve its exact member. The Machine owns the IDL Binding. A Transition
-call requires no separate Transition Binding Candidate (ADR-0090 Section 8.1). HIR establishes no
-actual condition or permission.
+### 13.2. Candidate Reference and Shape
 
-The precise role and qualifier vocabulary, cardinalities and source restriction law remain OPEN. Explicit
-absence means non-selection of the applicable role, not a failed resolution. A complete binding-domain
-observation must justify any claim to a unique meaning under Section 6.
+`StateMachineDefinitionCandidateRef` identifies one exact current State Machine Definition Candidate
+under ADR-0071 Section 4.5. One Machine Authority owns one Machine Definition per Version.
+
+```text
+StateMachineDefinitionCandidateRef
+    Resolved Version Candidate Coordinate
+        → exact Machine Authority / Version Identity
+```
+
+Only members require an authority-local coordinate. ADR-0089 Section 7.2 and ADR-0090 Section 6.2
+define their reference domains. Each member shares the Machine qualification and retains its own
+declaration correspondence. Direct observations preserve the owning Candidate and role.
+
+Members can resolve their Nominal Machine Scope and Version before the complete Machine Candidate
+exists. The scope must agree with the completed Candidate's nominal identity. A scope reference
+alone cannot identify the complete Candidate or establish membership.
+
+Reference kinds remain distinct even with shared encoding. Candidate references cannot satisfy
+Established Definition or actual Application requirements.
+
+### 13.3. Membership and Use Placement
+
+The Interaction Manifest selects the Machine as a whole (Section 6.1). The Machine declaration
+determines State and Transition membership. Neither member requires a separate IDL Binding.
+
+The selecting IDL/HIR subject owns the selection relation under ADR-0046 and ADR-0071. It preserves
+each occurrence with its scope, subject, role, exact Machine reference and applicable qualifiers.
+The subject that declares a State or movement use retains the corresponding qualified member reference.
+Changing which Interactions select a Machine leaves its Definition meaning unchanged.
+
+Section 6 governs unique resolution across the complete applicable selection domain. Explicit absence
+records non-selection at a role. Failed resolution cannot supply that observation. Role qualifiers,
+cardinalities and source restrictions remain OPEN under their owning laws.
 
 ### 13.4. Information Retention and Cardinality
 
-HIR retains every resolved membership and selection occurrence, including multiplicity and completed
-collisions. Thus distinct resolved Transitions with identical endpoints remain available for legality
-judgment. A complete unlawful interpretation is not incomplete merely because it violates the Contract.
+The Candidate retains all resolved membership occurrences, including duplicates and declaration
+collisions. For example, `S1, S1, S2, S3` has four occurrences. Removing the second `S1` would conceal
+a violation before judgment. Two distinct Transitions with equal endpoints also remain distinguishable.
 
-Ambiguity cannot produce an invented reference. ADR-0071 allows visibility of complete unlawful meaning only
-when representable without inventing unresolved references; otherwise its unsuccessful formation boundary
-applies.
+Complete coverage includes an explicitly empty domain. Incomplete acquisition cannot establish
+emptiness. A complete but unlawful relation can reach judgment when every required reference is exact.
+If ambiguity prevents resolution, ADR-0071 governs unsuccessful formation. HIR cannot invent a reference.
 
-Each endpoint coordinate is singular. Membership covers the entire declared domain, even when empty.
-Acquisition and host parameter order may be retained as provenance but do not determine movement meaning in
-the flat profile.
+Each Transition has one Source and one Target. Acquisition order and host parameter order may remain
+as provenance but carry no movement meaning in the flat profile.
 
 ### 13.5. Semantic Equality and Convergence
 
-Identity and equality follow ADR-0063 and ADR-0071. Each comparison preserves the complete meaning of its
-subject:
+ADR-0063 and ADR-0071 govern identity and equality. State and Transition meaning follow ADR-0089
+Section 7 and ADR-0090 Section 6 respectively.
 
-- State: nominal condition and Machine authority scope, including the qualified declaration correspondence.
-- Transition: nominal identity, scope and directed endpoint relation.
-- Machine: vocabulary and movement relation, including member identities and meaning.
-- Binding: selecting subject, role, target correspondence and meaning-determining qualifiers.
+| Comparison          | Required agreement                                                                                                                                            |
+|---------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Candidate Reference | The same exact current State Machine Definition Candidate.                                                                                                    |
+| Candidate meaning   | Both determinants in Section 13.1, including member identities, meanings, multiplicity and completed conflicts. Version qualification is compared separately. |
+| Complete Projection | The exact subject, Authority, Version qualification, complete meaning and direct reference correspondence.                                                    |
 
-Candidate equality preserves declared multiplicity and completed conflicts. Legal set equality cannot erase an
-unlawful declaration. Equivalent content does not merge nominal Definitions or distinct Versioned Definitions.
-A shared carrier Entry does not merge State Candidates belonging to different Machines.
+Equivalent content cannot merge nominal or Versioned Definitions. A shared carrier Entry cannot merge
+States across Machines. Different admitted source carriers converge only when their determinants,
+role grants and authoritative identity agree. Non-determining evidence may remain with its producer.
+Carrier erasure and content equality alone establish no current validity.
 
-Observation equality includes exposed reference correspondence. Different admitted source carriers converge
-only when their determinants, role grants and authoritative identity agree. Non-determining source evidence
-may remain with its producer. Carrier erasure and content equality alone establish no current validity.
+### 13.6. Resolved State Machine HIR Candidate Protocol
 
-### 13.6. Resolved HIR Candidate Protocol
+The **State Machine Definition Candidate Projection** exposes the exact Candidate Reference and
+the complete meaning in Section 13.1 under ADR-0071's read-only protocol. In the following example,
+`M1` identifies the Candidate above. Each member label denotes its full typed reference.
 
-ADR-0071's read-only protocol supplies complete Definition and Binding Candidate projections. Definition
-projections expose the reference, resolved Identity and Version coordinates, and determinants in ADR-0089
-Section 7.1; ADR-0090 Section 6.1; Section 13.1. Binding projections expose Section 13.3's complete relation.
-Equality follows Section 13.5.
+```text
+State Machine Definition Candidate Projection
+    StateMachineDefinitionCandidateRef M1
+    Machine Authority
+        → OrderMachine
+    Resolved Version Candidate Coordinate
+        → OrderMachine / Stable
+    Declared State Vocabulary
+        → S1, S2, S3
+    Declared Transition Relation
+        → T1, T2, T3
+```
 
-The fine-grained observations are:
+**Fine-Grained Semantic Projections**
 
-| Projection                              | Complete observation                                                                                        |
-|-----------------------------------------|-------------------------------------------------------------------------------------------------------------|
-| State Candidate Identity and Scope      | Exact State candidate and its nominal Machine authority relation.                                           |
-| Transition Candidate Endpoints          | Exact Transition candidate, source condition and target State candidate correspondence.                     |
-| Machine Candidate State Membership      | Whole declared State membership, including multiplicity and completed collisions.                           |
-| Machine Candidate Transition Membership | Whole declared Transition membership with its exact declaration correspondence.                             |
-| Selected Member Meaning                 | One unambiguously resolved member of the exact owning relation and its complete required meaning.           |
-| Interaction State-Machine Selection     | Complete declared relation for the selected role, with target correspondence or expressly declared absence. |
+The two membership projections cover their entire respective roles under Section 13.4.
 
-Equality preserves the projection's subject, exposed relation and completeness. One member does not establish
-membership coverage; endpoint observation alone does not establish lawful membership.
+```text
+Machine Candidate State Membership Projection
+    StateMachineDefinitionCandidateRef M1
+    StateDefinitionCandidateRef S1
+    StateDefinitionCandidateRef S2
+    StateDefinitionCandidateRef S3
 
-These projections grant neither movement permission nor actual condition authority. Derived analysis is not a
-Candidate determinant (Section 16.7). CRI may prepare compiler-time relations (ADR-0077 Section 14.7), not
-establish selection legality or interpret current State.
+Machine Candidate Transition Membership Projection
+    StateMachineDefinitionCandidateRef M1
+    StateTransitionDefinitionCandidateRef T1
+    StateTransitionDefinitionCandidateRef T2
+    StateTransitionDefinitionCandidateRef T3
+```
 
-### 13.7. HIR Seal and Visibility
+The **Machine Selected Member Meaning Projection** exposes one unambiguously resolved member in
+its declared role. The exact reference provides the member's complete meaning through ADR-0089
+Section 7.4 or ADR-0090 Section 6.3. The example expands the movement and endpoints of `T2` under
+the shared `OrderMachine / Stable` qualification.
+
+```text
+Machine Selected Member Meaning Projection
+    StateMachineDefinitionCandidateRef M1
+    Membership Role
+        → Transition
+    Selected Member
+        → StateTransitionDefinitionCandidateRef T2
+    Selected Member Meaning
+        Nominal Movement → Submit
+        Nominal Machine Scope → OrderMachine
+        Resolved Version Candidate Coordinate → OrderMachine / Stable
+        Source → StateDefinitionCandidateRef S1
+        Target → StateDefinitionCandidateRef S2
+```
+
+Equality preserves each projection's exact subject, role, exposed correspondence, meaning and coverage.
+One member cannot establish complete membership. Endpoint observations alone cannot establish lawful
+membership. No Candidate observation grants movement permission or establishes an actual condition.
+
+Derived analysis remains outside Candidate meaning (Section 16.7). CRI may prepare compiler-time
+relations under ADR-0077 Section 14.7. Selection legality and current State interpretation remain
+with their respective authorities.
+
+### 13.7. HIR Seal and Legal Establishment Entry
 
 Seal requires complete resolved meaning and referenceable direct relations for the observation unit. It
 preserves source interpretation and judgment correspondence. An unlawful endpoint membership or prohibited
@@ -811,8 +887,8 @@ basis relations.
 
 ### 14.3. Binding and Composition Basis
 
-For the proposed State-use Binding and its dependent Composition, the requirements depend on the admitted
-role:
+Binding and Composition consume the selection owned by the IDL/HIR subject (Section 13.3).
+The admitted role determines which Established Definitions each judgment requires.
 
 ```text
 requirement coordinate
@@ -971,33 +1047,32 @@ Kontrakt-controlled mediation obtains and qualifies the observation. The produce
 gain no right to manage or reconstruct private material. Logical mediation requires no separate transport
 mechanism.
 
-### 16.2. Established Definition and Binding Projections
+### 16.2. Established Definition Projections and Binding Use
 
 Complete Definition projections expose the exact reference, Authority and Version with Section 15.2's
 determinants. Equality preserves the complete observation, including member or endpoint correspondence.
 
-A Binding projection exposes the selecting scope and subject, role, target Definitions and admitted
-qualifiers; equality covers that relation. A State use retains its Machine-qualified correspondence even when
-a carrier is shared. Binding neither asserts actual application nor grants movement permission. Explicit
-absence remains distinct from unavailability.
+Consumers obtain the Established Binding from its owning protocol. The complete selection covers the
+selecting scope and subject, role, target Definitions and admitted qualifiers. Equality covers that
+relation. A State or Transition use retains its exact Machine-qualified member correspondence even
+when a carrier is shared. Explicit absence remains distinct from unavailability. Binding alone
+establishes neither actual Application nor movement permission.
 
 ### 16.3. Direct and Fine-Grained Definition Observations
 
 The proposed definition observations are:
 
-| Projection                              | Complete observation                                                                                                                                 | Scope of equality                                             |
-|-----------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
-| Established State Condition             | Exact State Definition and its declared nominal scope.                                                                                               | The exact reference and condition meaning.                    |
-| Established Transition Endpoints        | Exact Transition Definition, source condition and target Definition.                                                                                 | The exact directed relation and its reference correspondence. |
-| Established Machine State Vocabulary    | The complete authoritative State membership.                                                                                                         | The exact Machine and entire membership relation.             |
-| Established Machine Transition Relation | The complete authoritative Transition membership and available direct endpoint relations.                                                            | The exact Machine and complete exposed relation.              |
-| Established Selected Member             | One exact member and required meaning under its authoritative membership.                                                                            | The member correspondence and complete exposed meaning.       |
-| Established State-Machine Use           | The qualified Machine and referenced State or Transition, selecting subject and admitted use relation, or explicit absence under the applicable law. | The complete selected-role observation.                       |
+| Projection                              | Complete observation                                                                      | Scope of equality                                             |
+|-----------------------------------------|-------------------------------------------------------------------------------------------|---------------------------------------------------------------|
+| Established State Condition             | Exact State Definition and its declared nominal scope.                                    | The exact reference and condition meaning.                    |
+| Established Transition Endpoints        | Exact Transition Definition, source condition and target Definition.                      | The exact directed relation and its reference correspondence. |
+| Established Machine State Vocabulary    | The complete authoritative State membership.                                              | The exact Machine and entire membership relation.             |
+| Established Machine Transition Relation | The complete authoritative Transition membership and available direct endpoint relations. | The exact Machine and complete exposed relation.              |
+| Established Selected Member             | One exact member and required meaning under its authoritative membership.                 | The member correspondence and complete exposed meaning.       |
 
 One selected member establishes no coverage of the others. A complete relation includes the entire declared
 domain without exposing storage order when it is non-semantic. Consumers rely on established endpoint legality
-rather than judging it again. The observation-selection projection depends on the admission decisions in ADR-0089
-Section 5 and Section 7.
+rather than judging it again. ADR-0089 Sections 5 and 7 govern which State observations a use may request.
 
 ### 16.4. Machine Application Observation
 
