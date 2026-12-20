@@ -14,6 +14,11 @@ This Draft derives from the 2026-12-14 revision of ADR-0050. ADR-0050, accepted 
 remains in force pending coordinated replacement. ADR-0089 and ADR-0090 are Accepted and govern
 State and State Transition respectively.
 
+Section 14 proposes a coordinated change to ADR-0089 Section 8 and ADR-0090 Sections 6–7 and 11.1.
+Those texts still allow independent member establishment and require Established State Definitions
+for Transition Definition judgment. Acceptance requires alignment on the joint boundary, Endpoint
+dependencies and the treatment of conflicting declarations in Section 13.
+
 This Manifest retains explicit Machine membership and IDL binding, equivalent Java and Kotlin authoring,
 Enum Entries as the basic State carrier and Machine-qualified State identity. Existing pipeline conditions
 need no duplicate user State declaration. Section 20 identifies the remaining decisions.
@@ -179,9 +184,8 @@ Lexical containment alone grants no membership. A reusable carrier acquires memb
 its own declared relation. A foreign State Definition cannot substitute for a member merely because both refer
 to the same carrier Entry.
 
-A completely resolved empty relation differs from incomplete acquisition. The existing carrier syntactically
-admits an empty membership section. Whether an empty State vocabulary or a Machine with no usable movement is
-lawful remains OPEN. No inferred origin or State repairs it.
+The carrier admits empty membership sections. Section 14.2 determines whether the resolved
+relation is lawful. No inferred State or movement can repair it.
 
 ### 5.3. Nominal Coordinates and Multiplicity
 
@@ -279,6 +283,11 @@ results at an indivisible boundary but cannot create movement or alter endpoints
 The Interaction Manifest identifies obligations and their semantic dependencies. State use and movement
 placement follow declared contractual positions and admitted relations rather than host call order. No new
 pipeline or total execution order is implied.
+
+An Operation-bound use requires the exact Operation Definition. Composition checks each use against
+the selected Machine, its declared subject and its boundary. It judges acyclicity over logical positions
+under ADR-0090 Section 4.3. A State can recur at a later position. Where a use requires observations,
+the offered guarantees must cover every admitted case. One satisfying example is insufficient.
 
 ## 7. Relationship to the Contract Pipeline
 
@@ -635,21 +644,20 @@ access. This Contract requires no particular injection mechanism or runtime obje
 The Candidate identifies the exact Machine Authority and resolved Version candidate coordinate.
 Two determinants define the Machine's meaning.
 
-**Declared State Vocabulary** covers every declared State membership occurrence and its exact
-State Definition Candidate.
+**Declared State Vocabulary** covers every State membership occurrence and its resolved condition.
 
-**Declared Transition Relation** covers every declared Transition membership occurrence and its
-exact State Transition Definition Candidate. Each Transition supplies its directed Source and Target
-under ADR-0090 Section 6. A pair of endpoints alone cannot identify a Transition.
+**Declared Transition Relation** covers every Transition membership occurrence and its resolved
+movement, including the directed Source and Target under ADR-0090 Section 6. A pair of endpoints
+alone cannot identify a Transition.
 
 ```text
 Resolved State Machine Definition Candidate
     Machine Authority
     Resolved Version Candidate Coordinate
     Declared State Vocabulary
-        StateDefinitionCandidateRef per declared State occurrence
+        StateDefinitionCandidateRef for each unambiguous occurrence
     Declared Transition Relation
-        StateTransitionDefinitionCandidateRef per declared Transition occurrence
+        StateTransitionDefinitionCandidateRef for each unambiguous occurrence
 ```
 
 Authority and Version qualify Definition identity separately from these determinants (ADR-0053 and
@@ -729,9 +737,14 @@ The Candidate retains all resolved membership occurrences, including duplicates 
 collisions. For example, `S1, S1, S2, S3` has four occurrences. Removing the second `S1` would conceal
 a violation before judgment. Two distinct Transitions with equal endpoints also remain distinguishable.
 
+A coordinate collision can leave every declaration fully interpreted while preventing selection by
+that coordinate. The owning membership role preserves each declaration's complete resolved meaning,
+multiplicity and attribution. It exposes no ambiguous Member Reference. Section 13.6 illustrates this
+case. Source locations can distinguish evidence without becoming identity coordinates.
+
 Complete coverage includes an explicitly empty domain. Incomplete acquisition cannot establish
-emptiness. A complete but unlawful relation can reach judgment when every required reference is exact.
-If ambiguity prevents resolution, ADR-0071 governs unsuccessful formation. HIR cannot invent a reference.
+emptiness. If a declaration itself lacks required meaning, such as a uniquely resolved Target,
+ADR-0071 governs the affected observation.
 
 Each Transition has one Source and one Target. Acquisition order and host parameter order may remain
 as provenance but carry no movement meaning in the flat profile.
@@ -789,6 +802,24 @@ Machine Candidate Transition Membership Projection
     StateTransitionDefinitionCandidateRef T3
 ```
 
+For a separate Candidate `M2`, two rows name `Submit` under the same Machine qualification.
+Both endpoint pairs resolve. The complete role can expose the conflict directly.
+
+```text
+Machine Candidate Transition Membership Projection
+    StateMachineDefinitionCandidateRef M2
+    Nominal Machine Scope                → OrderMachine
+    Resolved Version Candidate Coordinate → OrderMachine / Stable
+    StateTransitionDefinitionCandidateRef T1 → Create
+    Conflicting declarations
+        Nominal Movement    Source    Target
+        Submit              S1        S2
+        Submit              S1        S3
+```
+
+Neither row can supply a unique selection of `Submit`. The two declarations remain attributable
+even if their endpoints coincide.
+
 The **Machine Selected Member Meaning Projection** exposes one unambiguously resolved member in
 its declared role. The exact reference provides the member's complete meaning through ADR-0089
 Section 7.4 or ADR-0090 Section 6.3. The example expands the movement and endpoints of `T2` under
@@ -832,145 +863,169 @@ with no synthetic owning refusal for a judgment that could not enter.
 
 ### 13.8. Handoff and Protocol Evolution
 
-Definition Establishment consumes visible HIR and the independent prerequisites in ADR-0089 Section 8, ADR-0090 Section
-7 and Section 14. It must not reconstruct omitted meaning from source, host objects or
-compiler-private knowledge. Resolved meaning and required determinants remain traceable to the outcome.
+Section 14 consumes visible HIR through the observations above. Each determinant must remain
+traceable to its outcome. Establishment cannot reconstruct omitted meaning from source, host
+objects or compiler-private knowledge.
 
 ADR-0071 and ADR-0075 govern retention, lifetime, visibility and subsequent consumption. Candidates cannot
 replace authoritative observations. Compatible protocol extensions may add qualified observations without
 changing Definition meaning; unknown required meaning cannot be ignored or treated as absence.
 
-## 14. Definition Establishment and Composition
+## 14. State Machine Definition Establishment
 
-### 14.1. Judgment Inventory
+### 14.1. Judgment Subject and Entry
 
-Each authority establishes its own Definition under ADR-0063, using resolved meaning rather than actual
-movement. Success preserves the complete legal candidate meaning and applicable Authority and Version.
+Each authority judges its own complete, visible Candidate under the exact Owning Authority and the
+Machine Version Binding corresponding to the resolved coordinate. Section 13.6 supplies the Machine
+observation. Member judgments use ADR-0089 Section 7.4 and ADR-0090 Section 6.3. A combination of
+legal Projections suffices when it covers everything the judgment requires (ADR-0063 Section 4.7.1).
 
-The proposed judgment allocation is:
+| Authority        | Subject                              | What the judgment determines                                                              |
+|------------------|--------------------------------------|-------------------------------------------------------------------------------------------|
+| State            | One nominal condition                | Whether the exact declaration and Machine scope satisfy State law.                        |
+| State Transition | One named movement                   | Whether its directed Source and Target correspond to the declared movement in that scope. |
+| Machine          | One complete vocabulary and relation | Whether the declarations can participate together under Section 14.2.                     |
 
-| Judgment                | Owner and subject                                                      | Judgment law                                                                                                             |
-|-------------------------|------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
-| State Definition        | State; exact resolved condition candidate                              | Admitted nominal condition, its scope and payload-free declared meaning (ADR-0089 Section 4).                            |
-| Transition Definition   | State Transition; exact resolved movement candidate                    | Admitted source and target meaning, nominal movement identity and endpoint law (ADR-0090 Section 4).                     |
-| Machine Definition      | Explicit State Machine Manifest, complete resolved membership relation | Exact membership, closure, endpoint correspondence and the directed relation under ADR-0090 Section 4.                   |
-| Interaction selection   | IDL/Composition; exact complete selection relation                     | Explicit role, cardinality, exact target correspondence and boundary qualification (Section 6).                          |
-| Interaction Composition | Applicable Composition; established selected Definitions               | Compatibility and complete application requirements under Sections 6–7 and 9–10; ADR-0089 Section 5; ADR-0090 Section 8. |
+The selecting Interaction and its Operation contribute no Definition prerequisite. Actual conditions
+and requests arise only on application.
 
-An admitted observation or condition-dependent continuation can justify a State without an outgoing
-movement. Necessity analysis may diagnose duplication over the relation it covers. Duplication alone
-does not invalidate the State Definition. Its judgment requires the exact Machine Authority and Version
-without depending on completed Machine membership (ADR-0089 Sections 4.1 and 8.2).
+### 14.2. Membership Legality and Closure
 
-### 14.2. Machine Definition Basis
+Machine applies Sections 5.2–5.3 to both complete roles. Each member coordinate must designate a
+single declaration. Every ordinary Source and every Target must correspond to the exact State
+included in this vocabulary. A directed Source–Target pair admits at most one Transition, including
+pairs starting at Intrinsic Origin (ADR-0090 Section 4.2).
 
-For each Machine membership occurrence, after lawful membership selection:
+**At least one Transition must lead from Intrinsic Origin to a member State.** This also excludes
+an empty vocabulary or relation. Several first movements are lawful under Section 5.4.
+
+A Machine may contain unreachable States, unreachable Transitions or disconnected parts. Reachability
+analysis can identify them under Section 16.7. A sink may still support observation or continuation.
+A cycle in the State graph alone cannot decide the legality of a composed progression (Section 6.4).
+
+### 14.3. Independent Judgments and Semantic Dependencies
+
+Resolving a short Endpoint name requires enough of the State declaration scope to prove a unique
+target. It need not wait for the complete Transition relation. For example, interpreting `Submit`
+requires exact references to `Draft` and `Submitted`. Its judgment can use those resolved meanings
+without waiting for every State judgment to finish.
+
+Machine uses the direct Endpoint observations of ADR-0090 Section 6.4 to judge their correspondence
+across the vocabulary. Each authority relies on guarantees already supplied by the others. Only an
+actual dependency delays a judgment. In particular, a completed collision in Section 13.4 can be
+judged even when the conflicting coordinate cannot supply an individual Member Reference.
+
+### 14.4. Joint Definition Establishment
+
+One Machine Definition and all its declared State and State Transition Definitions acquire authority
+together. Each owner retains its judgment and establishes its own Definition. The indivisible boundary
+is reached when all three conditions hold.
+
+1. Every required member judgment and the Machine judgment have succeeded for the same complete
+   declaration under the qualification in Section 14.1.
+2. The participating Definitions correspond exactly to the judged membership. Every direct relation
+   resolves coherently within that result, including each Transition's correspondence to the State
+   Definitions that establish with it.
+3. The judgments and their prerequisites remain valid at establishment. Coverage still supports
+   every claim of completeness, uniqueness and absence, including the exclusion of additional
+   conflicting members.
+
+Before that boundary, independent work may use lawful Candidate observations and judgment evidence.
+No participant gains a new Established Definition Reference early. At the boundary each Definition
+has its own identity and exact direct relations (Section 15). A consumer may then observe a narrower
+Projection under Section 16 without reconstructing the full Machine.
+
+A change between judgment and establishment requires current evidence for every affected guarantee.
+For example, an added Transition can invalidate pair uniqueness while preserving each previously
+observed Endpoint. Unaffected evidence may remain usable under Section 18. Neither an earlier
+attempt nor a shared Generation number proves that the observations belong together.
+
+### 14.5. Definition-Time Required Basis and Applicability
+
+The present declaration law requires no independently Established member as a prerequisite to any
+of these three Definition judgments. An Endpoint identifies a State Candidate. The successful
+judgments required by Section 14.4 are conditions of the same establishment. Treating its outputs
+as prior Basis would create a cycle under ADR-0063 Section 8.7.
+
+Definition-time Required Basis instances, Basis Resolution, Basis Binding and Complete Basis are
+therefore `NOT-APPLICABLE`, as are separate Definition Applicability and arbitration judgments.
+The Authority and Version prerequisites remain mandatory. Binding and Composition retain their own
+requirements under Section 6. Actual Movement follows ADR-0090 Section 8.
+
+### 14.6. Definition Judgment Results and Attribution
+
+Under the current carrier law, lawful entry leaves no further independent State or Transition
+Definition violation. A successful member judgment satisfies only its share of Section 14.4.
+Machine owns the following distinctions.
+
+| Case                                                               | Result and attribution                                                                                                                   |
+|--------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| All joint conditions hold                                          | The complete group establishes as shown in Section 14.7.                                                                                 |
+| An entered Machine judgment establishes a membership violation     | One State Machine Definition Refusal preserves the exact Candidate, qualification, violated obligations and all implicated declarations. |
+| A required input is unresolved, unavailable or inapplicable        | The dependent judgment cannot enter. The prerequisite retains its own attribution.                                                       |
+| Loss of trust or compiler failure leaves the outcome indeterminate | Preserve the uncertainty under ADR-0063 Section 4.7.2. Neither success nor refusal may be inferred.                                      |
+
+If joint establishment fails, the attempt establishes no new participant Definition. Earlier
+independent results remain intact. A later failure elsewhere cannot undo a completed joint
+establishment. World visibility and durable history publication follow ADR-0063 Sections 6.9 and
+10.7–10.8 and ADR-0053 Section 4.3.
+
+**Conflict attribution.** Suppose `Closed` occurs twice, `Submit` and `Resubmit` both designate
+`Draft → Submitted`, and no movement starts at Origin. The duplicate leaves both endpoints
+unambiguous, so all three violations belong to the same Machine refusal. The two conflicting rows
+of `M2` in Section 13.6 claim the same name `Submit` for different pairs.
+
+Continue every independently reachable judgment while its inputs remain trustworthy. Preserve each
+established violation with its own declaration evidence through the end of compilation so the final
+diagnostics report all conflicts. A late result must still match the Candidate it judged. Grouping
+diagnostics must preserve independent causes and must never invent a failure for an unentered judgment.
+
+### 14.7. Establishment Example and Handoff
+
+For `M1` in Section 13.6, the three State judgments cover `S1–S3` and the three Transition judgments
+cover `T1–T3`. Machine judges their complete relation. The labels below identify the seven results
+of this one successful establishment.
 
 ```text
-requirement coordinate
-    memberDefinition (for that exact membership occurrence)
+State Machine Definition Candidate Projection     M1
+Owning Authority Binding                          OrderMachine
+Version Binding                                   OrderMachine / Stable
+Successful State judgments                        S1, S2, S3
+Successful State Transition judgments             T1, T2, T3
+Successful Machine membership judgment            M1
+Current correspondence and coverage               Section 14.4
+    → Joint Definition Establishment
 
-required meaning
-    the exact Established State or State Transition Definition
-    targeted by that membership role
-
-cardinality
-    exactly one for each applicable member requirement
-
-permitted absence
-    no
+Established State Machine Definition
+    EstablishedStateMachineDefinitionRef           M
+    Owning Authority Binding                       OrderMachine
+    Version Binding                                OrderMachine / Stable
+    Established State Vocabulary
+        EstablishedStateDefinitionRef              D1 → OrderState.Draft
+        EstablishedStateDefinitionRef              D2 → OrderState.Submitted
+        EstablishedStateDefinitionRef              D3 → OrderState.Closed
+    Established Transition Relation
+        EstablishedStateTransitionDefinitionRef    E1 → Create
+        EstablishedStateTransitionDefinitionRef    E2 → Submit
+        EstablishedStateTransitionDefinitionRef    E3 → Close
 ```
 
-The complete domain determines all member requirements; a fully resolved empty role instantiates none. Machine
-legality follows Section 5.2. Reusing one Established Definition for distinct legal uses does not merge their
-basis relations.
+| Transition  | Source           | Target |
+|-------------|------------------|--------|
+| E1 · Create | Intrinsic Origin | D1     |
+| E2 · Submit | D1               | D2     |
+| E3 · Close  | D2               | D3     |
 
-### 14.3. Binding and Composition Basis
-
-Binding and Composition consume the selection owned by the IDL/HIR subject (Section 13.3).
-The admitted role determines which Established Definitions each judgment requires.
-
-```text
-requirement coordinate
-    selectedMachineDefinition
-    selectedStateDefinition (for a State use)
-    applicableTransitionDefinition (through Machine membership when required)
-    selectedOperationDefinition (for an Operation-bound use)
-
-required meaning
-    the exact Established Definition corresponding to each
-    applicable selected role
-
-cardinality
-    exactly one for each applicable role
-
-permitted absence
-    no
-```
-
-An Operation-bound use requires the Operation Definition. Machine Definition does not. Before movement
-judgment, the requested Transition and its membership must be authoritative. If Binding precedes full
-Composition under its owning law, the judgments remain distinct. A Composition-only prerequisite cannot
-become a Machine prerequisite.
-The final Binding decomposition remains OPEN pending the role and qualifier decisions.
-
-### 14.4. Resolution, Applicability and Complete Basis
-
-The source domain follows each requirement's exact resolved designation, Authority, semantic kind and Version.
-Resolution must obtain the Established Definition, not merely its Candidate. Binding and Applicability follow
-ADR-0063 Sections 7–8.
-
-Complete Basis requires the entire relevant membership or selection domain. Failure to observe another
-candidate does not prove closure. Declaration fixes each target; no similar Definition or alternate Version
-can substitute. Unresolved or ambiguous required targets prevent entry.
-
-Scope, Version and World qualify consumption. No actual runtime condition is a Definition-time prerequisite.
-Reuse follows Section 18.
-
-### 14.5. Semantic Prerequisite Order
-
-The proposed dependencies establish nominal State Definitions before Transition Definitions, then the closed
-Machine. Selection legality may consume complete HIR before Definition Establishment; authoritative Binding
-and Composition require the relevant Established Definitions.
-
-These are semantic prerequisites, not compiler Pass order. Coherent nominal resolution may include mutual
-references without circular established authority. ADR-0063 Section 8.7 forbids provisional Definitions from
-satisfying cyclic establishment prerequisites. Movement topology is governed separately by ADR-0090 Section
-4.3.
-
-### 14.6. Legality and Composition
-
-Judgment retains the interpreted declaration even when rejecting it. Machine checks unique membership,
-endpoint correspondence and at most one Transition per ordered endpoint pair. Composition checks that
-movement through the declared logical positions is acyclic (ADR-0090 Section 4.3). The same State may
-recur at a later position. No inferred movement repairs a missing relation.
-
-Composition requires a State or Transition use to belong to the qualified Machine and judges its declared
-subject and boundary correspondence, not the Operation algorithm. A binding cannot authorize movement in
-another Machine that reuses its carrier. If observation is admitted, its complete requirements must be
-compatible with the offered observations under the owning laws. One satisfying example cannot prove general
-compatibility.
-
-Composition establishes lawful application obligations, not actual permission or State. Observation-control
-compatibility and boundary-specific requirements remain OPEN.
-
-### 14.7. Establishment Result and Handoff
-
-Each entered Definition judgment produces its owning result. For State, the sole result is an
-Established State Definition (ADR-0089 Section 8.2). State may refuse an actual source requirement (Section 4.4).
-Where a Definition law admits refusal, the result preserves Candidate and judgment attribution.
-Missing prerequisites prevent entry. Unsuccessful compiler computation follows the common Result law.
-
-One successful Definition does not establish the entire Machine or Interaction Composition. The World exposes
-lawful Definitions and Bindings at their required visibility boundary. Established material preserves consumed
-meaning; neither source evidence nor derived analysis substitutes for missing determinants.
+The Transition Definitions supply these endpoints directly. The single membership of `D2` supports
+both uses. If the Target of `Close` cannot resolve, the complete relation is unavailable even when
+`Submit` can be judged. No smaller Machine takes the place of `M1`.
 
 ## 15. Established Material, Identity and World Placement
 
 ### 15.1. Material Classification
 
-The proposed classification distinguishes independent Definitions from actual application material without
-requiring separate physical records:
+The proposed classification distinguishes separately referenceable Definitions from actual
+application material without requiring separate physical records:
 
 | Material                                  | Proposed semantic role                                                                                              |
 |-------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
@@ -1006,9 +1061,9 @@ and application identity remain distinct, including across Versions.
 The proposed Established Definition reference domains are:
 
 ```text
-StateDefinitionRef
-StateTransitionDefinitionRef
-StateMachineDefinitionRef
+EstablishedStateDefinitionRef
+EstablishedStateTransitionDefinitionRef
+EstablishedStateMachineDefinitionRef
 ```
 
 IDL selection uses the common Established Binding reference. Kontrakt preserves exact Application
@@ -1238,12 +1293,12 @@ question is limited to what remains unresolved after ADR-0089 and ADR-0090.
 
 | Question                         | Scope requiring decision                                                                                                                               |
 |----------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Machine closure                  | Legality of empty or unusable surfaces and compatibility checks for multiple selections (Section 5).                                                   |
+| Multiple selections              | Compatibility requirements for Machines selected together (Sections 6 and 10.6).                                                                       |
 | Identity and scope qualification | Binding roles, disambiguation and correspondence of qualified uses within a Flow (Sections 6, 8 and 13–15).                                            |
 | State use and selection          | Which positions admit a requirement, observation or movement, how IDL qualifies the source and how long each use requires preservation (Sections 6–7). |
 | Required Basis                   | Additional predecessor results, their suppliers and the boundaries where consumers may rely on them (Section 7.6 and ADR-0090 Section 8.2).            |
 | Coordination                     | Which declared obligations supply joint boundaries or the order required by Section 10.3 across qualified uses (Sections 9–10).                        |
-| Authoring and Definition closure | Exact import, Version and membership syntax, role grants, Binding decomposition and required Basis (Sections 12–14).                                   |
+| Authoring and Binding            | Remaining import and declaration syntax, role grants, Binding decomposition and prerequisites of qualified uses (Sections 6 and 12–13).                |
 | Eligibility queries              | Whether to expose a separate query about a possible movement and what a caller could rely on before making a request (Section 12.5).                   |
 | Version and Governance           | Compatibility of Worlds and any permitted change affecting an active Flow (Section 17).                                                                |
 | Outward meaning                  | Authorized consumers of actual State and public presentation of failures under the owning laws (Sections 7 and 16).                                    |
