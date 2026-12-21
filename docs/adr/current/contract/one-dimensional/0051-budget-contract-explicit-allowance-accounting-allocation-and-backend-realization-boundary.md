@@ -31,57 +31,24 @@ Accepted
 
 ## 1. Context
 
-A real machine works within finite conditions. Time, memory, and other machine resources cannot be consumed without
-limit. When those limits exist only in configuration, timeout code, counters, allocators, or scheduler settings, the
-implementation may protect itself, but the user's machine has not declared what it is allowed to consume.
+A request can consume substantial resources even when every step is small. For example, processing
+a collection can require repeated allocations. Releasing each temporary buffer keeps occupancy low
+while the total amount allocated continues to grow.
 
-Budget makes one execution limit explicit.
-
-```text
-Budget
-    declares how much of one machine-resource quantity
-    one exact contract subject may consume
-    during one application of that subject
-```
-
-Budget belongs to the user's machine. It does not describe the compilation or verification fuel used internally by
-Kontrakt. The selected backend may realize the contract only when it can preserve the declared boundary, quantity,
-limit, and result.
-
-Budget remains separate from Capacity, Governance, and Policy.
-
-```text
-Budget
-    limit for one application of a declared contract subject
-
-Capacity
-    amount that may be admitted, held, or active now
-
-Governance
-    applicable contract world
-
-Policy
-    response selected from established contract material
-```
-
-The contract owns the limit. Observation and enforcement remain implementation.
+**Budget limits how much of a resource an activity may consume within a declared boundary.**
+In V1 that boundary covers one Flow through an Interaction.
 
 ---
 
 ## 2. Problem
 
-A number alone is not a Budget. It does not say which contract it governs, what is measured, or when the measurement
-begins and ends.
+The user needs a limit that still applies when Kontrakt changes how it executes the pipeline.
+An optimizer may fuse two stages or split one calculation across workers. Neither change gives
+the work a new allowance.
 
-Implementation lifecycle units cannot close those questions. They may change without changing the user's contract and
-must not silently become the Budget subject or boundary.
-
-A declared limit also cannot be weakened when a backend cannot preserve it. An invalid, contradictory, or unsupported
-Budget must fail during compilation. After compilation, a runtime overrun must stop the current contract pipeline rather
-than become a warning, a late successful result, or an unnamed exception.
-
-A countable value does not become Budget merely because software can observe it. Business values, input size, result
-cardinality, current occupancy, and implementation work units remain with the contracts that define those meanings.
+The compiler must be able to determine which work the limit covers. At execution time the machine
+must be able to tell whether the Interaction finished within that limit. A backend that can only
+report an overrun after accepting a late result cannot enforce the Contract.
 
 ---
 
@@ -89,41 +56,33 @@ cardinality, current occupancy, and implementation work units remain with the co
 
 ### 3.1. Foundation
 
-A Budget Contract establishes a finite allowance before Kontrakt produces an executable realization.
+The author declares a finite allowance for a machine resource. Kontrakt establishes its meaning
+before producing an executable realization.
 
-```text
-Explicit Budget Declaration
-    -> Resolution and Validation
-    -> Canonical Budget Contract
-    -> Lowered Enforcement
-```
+The declaration stays fixed in its applicable Contract World. Runtime observations can inform a
+later revision. They cannot create or replace an allowance. An active allowance cannot increase
+or be redistributed.
 
-No Budget is inferred from deployment limits, host configuration, heap size, worker count, or backend defaults. The
-selected Budget surface establishes one exact Budget declaration or explicit absence.
-
-The canonical declaration remains fixed in its applicable contract world. Runtime observation may support diagnostics
-and later revision, but it cannot create, enlarge, replace, or redistribute an active allowance.
+Compiler and verification fuel belong to Kontrakt's own resource controls. No deployment setting
+supplies a missing user Budget. A heap limit or a worker count carries no Budget authority.
 
 ### 3.2. V1 Decisions
 
-V1 admits two complete quantity profiles for an exact Interaction or one-dimensional Contract:
+The optional `budget` slot in an Operation Manifest selects one Budget declaration. **The limit
+covers the entire Interaction**, including work before Operation entry and after the implementation
+returns.
 
-```text
-Relative Elapsed Time
-Memory Use
-```
+| Question                                          | V1 decision                                                             |
+|---------------------------------------------------|-------------------------------------------------------------------------|
+| What can the author limit?                        | `Relative Elapsed Time` and `Memory Use`. Either may be declared alone. |
+| When does a fresh allowance apply?                | At contract processing entry for a new Flow through that Interaction.   |
+| What happens if the limit cannot be enforced?     | Compilation fails under Section 4.8.                                    |
+| What happens if execution exhausts the allowance? | The Flow ends with `Budget Stop` under Section 4.9.                     |
 
-An Interaction Budget is optional. A one-dimensional Contract may have its own Budget whether or not the containing
-Interaction has one. When both apply, both contracts remain authoritative.
-
-For one active contract world, one exact `(subject, quantity)` pair may have only one Budget. Duplicate authority is a
-compilation error.
-
-Invalid or unrealizable Budget material fails during compilation. Runtime execution has one Budget failure result:
-`Budget Stop`.
-
-This ADR also fixes the V1 Kotlin Budget authoring form and enclosing-interface binding law in Section 5. Java parity,
-explicit Budget-absence spelling, and backend API details remain deferred.
+**Binding alignment.** This decision replaces the Interface-wide Budget selection in the earlier
+version of this ADR. ADR-0046 and ADR-0047 still describe that placement and require coordinated
+alignment for Budget. The two placements are not alternative sources of authority. This change
+does not move the Capacity binding.
 
 ---
 
@@ -131,107 +90,93 @@ explicit Budget-absence spelling, and backend API details remain deferred.
 
 ### 4.1. Meaning and Scope
 
-In V1, one Budget declaration belongs to exactly one enclosing Interface. Its subjects may refer only to exact
-Interactions and exact one-dimensional Contracts established within that Interface. Budget authority does not cross
-Interface boundaries.
+A **Flow** is one actual passage through the selected Interaction. The same declaration governs
+each new Flow independently, even when two calls overlap or present equal values.
 
-Within that Interface, a Budget governs one application of one exact contract subject.
+The Budget covers all work attributable to that passage. A Contract may apply repeatedly under
+its own law. Its applications keep their own attribution while their work counts toward the same
+limit. Individual 1D Contracts and the Operation body have no separate Budget.
 
-```text
-Interaction Budget
-    governs one data flow through the selected Interaction
+| Event                                                       | Effect on the allowance                                                      |
+|-------------------------------------------------------------|------------------------------------------------------------------------------|
+| A loop processes another element.                           | The Flow keeps its accumulated use.                                          |
+| A helper delegates work or a worker resumes it.             | The same allowance continues across the handoff.                             |
+| Kontrakt retries a calculation within the same application. | Prior consumption still counts.                                              |
+| A fresh entry starts a distinct Interaction Flow.           | Its declared limits apply independently. The earlier allowance is unchanged. |
 
-one-dimensional Budget
-    governs one application of that exact Contract
-    inside the same data flow
-```
-
-One presented data item passes through the selected Interaction once. Each selected one-dimensional Contract applies
-once in that data flow. A later data item starts another application of the same contract law; it does not renew or
-refill the previous allowance.
-
-V1 does not admit a run, session, thread, worker, process, executor, call stack, or backend task as a Budget subject.
-
-Budget does not own domain limits. Payment amount, inventory, account balance, input shape, output cardinality, and
-other business or structural values remain with the contracts that define them. Current admission or holding limits
-belong to Capacity.
+A call in the implementation does not by itself establish a new Interaction (ADR-0055 Section 3.1).
+If a distinct Flow starts while the caller waits, the caller's elapsed time continues to accrue.
+The call relationship alone gives neither Flow access to the other's allowance.
 
 ### 4.2. Canonical Material and Uniqueness
 
-The canonical V1 Budget material is:
+Each canonical Budget entry preserves the following meaning.
 
 ```text
 Budget identity
-exact subject
+exact Interaction subject
 quantity
 allowance magnitude
 allowance unit
-applicable contract world
+applicable Contract World
 ```
 
-The exact subject fixes the measurement boundary. The quantity fixes what is limited. Magnitude and unit together
-establish the allowance. Different source units that denote the same exact quantity lower to the same canonical
-allowance.
+The subject fixes the measurement boundary. The quantity determines what is observed. Equivalent
+exact units must yield the same canonical allowance after conversion.
 
-Within one active contract world, the following key must be unique:
+Within one applicable Contract World, **at most one entry may govern each
+`(Interaction, quantity)` pair**. Even two equal allowances for the same pair conflict.
 
 ```text
-exact subject
-+ exact quantity
+CalculateInteraction + Relative Elapsed Time = 10 ms
+CalculateInteraction + Relative Elapsed Time = 15 ms
 ```
 
-The following declarations conflict and prevent compilation:
-
-```text
-CalculateCanonicalization + Relative Elapsed Time = 10 ms
-CalculateCanonicalization + Relative Elapsed Time = 15 ms
-```
-
-The same quantity may be declared for an Interaction and one of its one-dimensional Contracts because the subjects
-differ.
+These entries prevent compilation. A memory limit for the same Interaction can coexist with a
+single time limit. Another Interaction may declare its own time limit.
 
 ### 4.3. Subject Boundaries
 
-An Interaction Budget begins when the Input Presentation is established at the contract boundary. Admission is therefore
-inside the Interaction Budget. The boundary ends when the Interaction establishes its terminal result.
+Measurement starts when the machine enters contract processing for the exact Interaction. It ends
+when that Interaction establishes its terminal outcome, including a stop. Every applicable axis is
+covered within these boundaries.
 
-```text
-Input Presentation established
-    -> Interaction Budget begins
+| Boundary           | Consequence for Budget                                                                                                            |
+|--------------------|-----------------------------------------------------------------------------------------------------------------------------------|
+| Inbound entry      | When Input is selected, measurement begins on entry to Input processing. Work counts even if the judgment returns `Refused`.      |
+| Continuation       | The interval includes Admission, whether it follows Input directly or uses a selected Canonicalization result.                    |
+| Core entry         | Lowering and the required Fact and Invariant judgments count even if the Operation cannot enter.                                  |
+| Operation          | The interval covers the implementation and all required work on its result, even after the host returns (ADR-0088 Section 7.3).   |
+| State-Machine axis | Work required by the Flow counts across movement requests and their judgments. Holding a current State creates no separate clock. |
+| Outward processing | The interval includes required Publication and Output processing through the Interaction's terminal outcome.                      |
 
-Interaction terminal result established
-    -> Interaction Budget ends
-```
+Where Composition permits Explicit Absence of Input or Output, the corresponding role contributes
+no processing. The Interaction still has its own entry and terminal boundary. No substitute
+Presentation or successful judgment is synthesized.
 
-A one-dimensional Budget begins when the material required by that Contract is established. It ends when the Contract
-establishes its declared result or `Budget Stop`.
-
-```text
-required contract material established
-    -> exact one-dimensional Budget begins
-
-declared result or Budget Stop established
-    -> exact one-dimensional Budget ends
-```
-
-Backend function entry, return, callback placement, allocation scope, or generated stage boundaries do not define these
-limits.
+External acquisition before entry lies outside this Budget. This includes forming the material
+presented to Input (ADR-0064 Section 5.1). Delivery after the outward result has been established
+remains external under ADR-0059 Section 4.10.
 
 ### 4.4. Allowance Magnitude and Units
 
-A Budget allowance is an exact non-negative magnitude expressed in one exact unit. Zero is valid and means that the
-subject may consume none of that quantity. Absence of a Budget is different: it means that Budget does not limit that
-`(subject, quantity)` pair.
+An allowance pairs one exact non-negative magnitude with one exact unit. Zero permits no consumption
+of that quantity. Explicit Absence leaves the pair unconstrained by Budget. A missing or unresolved
+reference cannot establish that absence.
 
-V1 accepts finite integer, decimal, and scientific-notation magnitudes such as `0`, `1.5`, and `1e-12`. Negative values,
-`NaN`, infinity, runtime-computed values, and values whose exact meaning cannot be established at definition time are
-invalid. The compiler uses the existing deterministic exact-number canonicalization rules; Budget does not introduce
-floating-point contract authority.
+Kontrakt applies its deterministic exact-number rules to the source literal. A host floating-point
+approximation cannot determine the limit.
 
-Kontrakt provides units as exact nominal library symbols. Unit names do not encode the magnitude, and users do not
-define Budget units by convention, inheritance, or string parsing.
+| Magnitude                          | V1 interpretation                                                  |
+|------------------------------------|--------------------------------------------------------------------|
+| `0`, `1.5`, `1e-12`                | Finite integer, decimal and scientific notation are accepted.      |
+| Negative values, `NaN` or infinity | Invalid.                                                           |
+| Values computed at runtime         | Invalid. The exact magnitude must be available at definition time. |
 
-For time, the V1 JVM frontend provides SI-prefixed second units from nanoseconds upward:
+Units are nominal Kontrakt library symbols. The symbol specifies the unit alone. Naming conventions
+cannot encode the magnitude. Users cannot introduce units through inheritance or by parsing strings.
+
+**Time units.** The V1 JVM frontend provides the following SI units.
 
 ```text
 Nanoseconds
@@ -254,11 +199,11 @@ Ronnaseconds
 Quettaseconds
 ```
 
-`Nanoseconds` is the smallest V1 authoring unit. This does not promise nanosecond measurement resolution or nanosecond
-stop latency. A selected backend must still prove that it can preserve the declared allowance; otherwise compilation
-fails under Section 4.8.
+`Nanoseconds` is the smallest V1 authoring unit. Its availability promises neither nanosecond clock
+resolution nor nanosecond stop latency. Section 6.3 applies to each declared allowance.
 
-Smaller SI time units remain valid future extensions of the unit vocabulary:
+The following smaller SI units remain possible extensions. The V1 JVM frontend excludes them.
+Support requires a backend that preserves their meaning for `Relative Elapsed Time`.
 
 ```text
 Picoseconds
@@ -270,11 +215,7 @@ Rontoseconds
 Quectoseconds
 ```
 
-They are not exposed by the V1 JVM frontend. They may be introduced when a backend can preserve their `Relative Elapsed
-Time` contract meaning.
-
-Exact-duration units used in science, engineering, industry, economics, and ordinary life are also provided when their
-duration is fixed, including:
+Kontrakt also provides these fixed-duration units.
 
 ```text
 Minutes
@@ -286,187 +227,196 @@ JulianYears
 JulianCenturies
 ```
 
-Calendar and economic periods may exist in the wider Kontrakt unit vocabulary, for example `CalendarMonths`,
-`CalendarQuarters`, `CalendarYears`, and `BusinessDays`. They are contextual periods rather than fixed elapsed durations
-and are not valid units for `Relative Elapsed Time`. A contract that uses them must establish the calendar or
-business-calendar authority separately.
+Calendar and business periods require a separate calendar authority. The following contextual
+units may exist in the wider vocabulary but cannot express `Relative Elapsed Time`.
 
-For memory, Kontrakt provides both decimal SI byte units and IEC binary byte units. Decimal units extend from `Bytes`
-through
-`Quettabytes`; binary units extend from `Kibibytes` through `Quebibytes`. The two families remain distinct.
+```text
+CalendarMonths
+CalendarQuarters
+CalendarYears
+BusinessDays
+```
+
+**Memory units.** Both families are available. Decimal and binary scales remain distinct.
+
+| Family     | First unit  | Last unit     |
+|------------|-------------|---------------|
+| Decimal SI | `Bytes`     | `Quettabytes` |
+| Binary IEC | `Kibibytes` | `Quebibytes`  |
 
 ### 4.5. Relative Elapsed Time
 
-`Relative Elapsed Time` is the actual time that passes between the subject boundaries. It includes execution, waiting,
-scheduling delay, garbage-collection pause, and backend work inside the boundary. The cause of elapsed time may appear
-in diagnostics, but it does not change the Budget quantity.
+`Relative Elapsed Time` measures the duration of the single interval in Section 4.3. Time continues
+to pass while the Flow waits. Scheduling delays and garbage collection count, as does backend work
+within the interval. Diagnostics may explain a delay without deducting it.
 
-Only exact-duration units from Section 4.4 may express this allowance. Absolute timestamps and contextual calendar or
-business periods are not `Relative Elapsed Time`.
-
-The allowance is an inclusive maximum.
-
-```text
-established elapsed time <= allowance
-    -> remains within allowance
-
-allowance reached before the subject result is established
-    -> Budget Stop
-```
-
-A result established exactly at the allowance remains valid. Once the allowance has been reached without a result, no
-further contract progress is permitted.
+If two branches run concurrently for the same 8 ms, those 8 ms contribute once to the elapsed time
+of the Flow. Adding their durations would measure a different quantity. An absolute timestamp
+cannot serve as an allowance.
 
 ### 4.6. Memory Use
 
-`Memory Use` is the memory consumed by one application of the exact subject between its Budget boundaries. Its allowance
-is an inclusive maximum, under the same law as `Relative Elapsed Time`.
+`Memory Use` accumulates allocation charges attributable to the Flow. Releasing memory or collecting
+an object never subtracts a charge already incurred.
 
-```text
-established memory use <= allowance
-    -> remains within allowance
+For example, suppose processing one batch requires three separate 4 MiB allocations. Each buffer
+is released before the next allocation. These buffers contribute 12 MiB to Memory Use even though
+at most 4 MiB of their storage is held at once. If a valid realization reuses a single allocation,
+three visits to that buffer do not by themselves establish three allocations.
 
-allowance reached before the subject result is established
-    -> Budget Stop
-```
+This example assumes the backend can establish the charges. Section 6.3 governs coverage of the
+actual implementation, including user code.
 
-An Interaction may declare an overall memory Budget, and any one-dimensional Contract may declare its own memory Budget.
-The same independence, uniqueness, simultaneous-failure, and derived-bound rules in Section 4.7 apply without a separate
-accounting or distribution law. Current machine availability remains Capacity.
+### 4.7. Independent Limits and Accounting
 
-### 4.7. Interaction and One-Dimensional Budgets
+Every declared quantity applies independently. Remaining memory allowance cannot extend the time
+limit. If the same observation shows that both limits have been exhausted, retain both
+`Budget Stop` results with their own attribution.
 
-Interaction and one-dimensional Budgets judge their own exact subjects independently.
+Work performed by a subsystem on the Flow's behalf remains in scope. Shared computation must
+preserve the relevant attribution. For example, two judgments that use one temporary allocation
+do not incur a second charge for that allocation within the same Flow. Sharing a result cannot
+erase work that the Flow did incur.
 
-```text
-Interaction remains within its allowance
-and
-all applicable one-dimensional Contracts remain within their allowances
-    -> Budget does not stop the data flow
-```
-
-A one-dimensional Budget does not borrow from, return allowance to, or receive an allocation from the Interaction
-Budget. Neither declaration overrides the other.
-
-When an Interaction Budget exists and same-quantity one-dimensional Budgets completely cover that Interaction, Kontrakt
-may derive the strongest complete upper bound for planning and verification:
+**Derived bounds.** When an Interaction has a declared allowance, Kontrakt may derive a tighter
+upper bound for planning and verification. If proven bounds for the same quantity cover all the
+work and can be added, the following comparison gives the tighter bound.
 
 ```text
 min(
     Interaction allowance,
-    sum of the covering one-dimensional allowances
+    sum of the proven bounds covering the Interaction
 )
 ```
 
-This derived value is not a new Budget and has no authority without complete coverage.
+The proof must cover every admitted path, including repeated work. Any cost between the covered
+parts must also be accounted for. A sum of stage execution times that omits possible waits cannot
+bound total elapsed time.
 
-If the same established observation violates an Interaction Budget and a one-dimensional Budget, both exact
-`Budget Stop`
-results are retained. Kontrakt does not select a representative failure or hide one contract behind the other.
+Without complete coverage the sum has no authority. The derived value cannot change the
+allowance, create a new stop condition or assign part of the allowance to a stage.
 
 ### 4.8. Compilation Failure
 
-Budget errors that can be established from contract and backend capability material are compilation errors.
+Kontrakt must reject a Budget before producing an executable artifact if any of the following holds.
 
-Compilation fails when:
+- A required part of the declaration is missing or invalid.
+- The selected subject does not match the Interaction governed by the slot.
+- More than one entry claims authority over the same pair under Section 4.2.
+- The declared material is contradictory or proves that the allowance cannot be satisfied.
+- The selected backend cannot preserve the obligation under Section 6.3.
 
-- one `(subject, quantity)` pair has duplicate Budget authority,
-- required Budget material is missing, contradictory, non-finite, or invalid,
-- the declared material proves that the Budget cannot be satisfied,
-- or the selected backend cannot preserve the declared boundary, quantity, and stop result.
-
-Kontrakt emits a contract diagnostic naming the exact subject, quantity, conflicting or unsupported material, and
-required correction. It does not produce an executable artifact or lower the declaration to an advisory limit.
-
-V1 therefore has no runtime `Budget Refusal`. A Budget that cannot become an executable obligation is rejected before
-execution.
+The diagnostic must identify the affected subject and quantity. If either cannot be resolved, it
+must identify the unresolved source. It must explain the conflicting or unsupported material and
+the required correction. V1 has no runtime `Budget Refusal` and no fallback to an advisory limit.
 
 ### 4.9. Budget Stop
 
-`Budget Stop` is established when a compiled Budget reaches its allowance before the subject establishes its required
-result. The same law applies to every Budget quantity; only the observed quantity and unit differ.
+Each allowance is an **inclusive maximum**. The same comparison governs both V1 quantities.
 
-```text
-Budget Stop
-    ends the exact Budget subject without a successful result
-    forbids later contract progress from that subject
-    forbids successful Publication for the stopped Interaction
-```
+| Established condition                                                        | Budget decision                                                   |
+|------------------------------------------------------------------------------|-------------------------------------------------------------------|
+| Consumption remains below the allowance.                                     | This limit permits further progress.                              |
+| The terminal result is established exactly at the allowance.                 | The result satisfies this limit.                                  |
+| Consumption reaches the allowance before the terminal result is established. | Establish `Budget Stop`. No further normal progress is permitted. |
+| The next charge would exceed the remaining allowance.                        | Stop before permitting that charge.                               |
 
-A one-dimensional `Budget Stop` prevents that Contract from establishing its successful result. Because the pipeline
-cannot continue without the required preceding result, the containing Interaction ends with an explicit terminal stop
-attributed to that Budget.
+The comparison applies at entry when the allowance is zero. Rounding or counter overflow must
+never grant extra work.
 
-An Interaction `Budget Stop` ends the whole current data flow. It does not terminate the server, process, or later data
-flows. Retry, resubmission, routing, and recovery remain infrastructure decisions.
+For example, suppose the Operation returns after 90 ms under a 100 ms limit. If required Output
+processing is still pending at 100 ms, the Flow stops. If the Interaction instead establishes its
+terminal result at exactly 100 ms, it satisfies the time limit. All other obligations still apply.
+
+`Budget Stop` ends the current Flow without a successful Interaction result. It cannot lead to
+successful Publication or later State movement. Its effect on pending work depends on what has
+already been established.
+
+| Situation at the stop                             | Required treatment                                                         |
+|---------------------------------------------------|----------------------------------------------------------------------------|
+| A Fact or movement was independently established. | Preserve it. Stopping the Flow does not roll it back.                      |
+| A joint proposal still requires the stopped work. | Do not establish the proposal or expose any part as its successful result. |
+| A judgment could not enter or finish.             | Preserve that distinction. Do not invent a refusal or a success.           |
+
+Apply ADR-0057 Section 4.3.3 to obligations that remain independently reachable. It grants no
+further use of an exhausted allowance. ADR-0091 Section 9 governs joint establishment involving
+a movement.
+
+The stop applies only to this Flow. It does not terminate the host process or affect independent
+Flows. Infrastructure decides whether to retry or resubmit and retains responsibility for routing
+and recovery. No such decision can revive a stopped passage.
 
 ### 4.10. Diagnostic Evidence
 
-A stopped Interaction must preserve enough evidence to show:
+For each stopped Flow, Kontrakt must preserve enough evidence to answer these questions.
 
-```text
-completed one-dimensional Contracts
-exact stopped subject
-violated Budget or Budgets
-allowance and established observation
-one-dimensional Contracts not entered
-```
+| Question                       | Required evidence                                                                                                         |
+|--------------------------------|---------------------------------------------------------------------------------------------------------------------------|
+| Which execution stopped?       | The exact Interaction and attribution to this Flow.                                                                       |
+| Which limits stopped it?       | Every violated Budget entry with its quantity and allowance.                                                              |
+| What established each stop?    | The corresponding observation. For a prevented charge, distinguish the proposed charge from consumption already incurred. |
+| How far did the Flow progress? | Completed Contract results and their attribution. Distinguish unfinished work from Contracts never entered.               |
 
-Earlier completed contract results remain historical facts of that data flow. They are not published as a partial
-successful result. Diagnostic Evidence may explain how far the pipeline progressed and why it stopped.
+Earlier results remain available for diagnosis. They cannot be published as a partial success.
 
 ### 4.11. Budget and Capacity
 
-Budget and Capacity answer different questions.
+Apply individual occupancy limits through Capacity under ADR-0052. A local limit can, for example,
+restrict memory held during Input processing while the Interaction Budget covers cumulative
+allocation across the pipeline.
 
-```text
-Budget
-    did one contract application remain within its declared execution limit?
+| Limit                          | Question                                     |
+|--------------------------------|----------------------------------------------|
+| Interaction Budget             | How much has the Flow consumed since entry?  |
+| Capacity at a governed subject | How much may this subject admit or hold now? |
 
-Capacity
-    may this material or work be admitted, held, or active now?
-```
+Each judgment stands on its own evidence. Neither violation implies the other. Preserve both
+results and both diagnostics when both are established.
 
-One does not substitute for the other. When both authorities establish violations, both exact results and diagnostics
-are retained. A Capacity violation does not imply a Budget violation, and a Budget overrun does not create a Capacity
-result.
-
-The complete Capacity law is decided in ADR-0052.
+The size of an input value is distinct from the memory consumed while processing it. Limits on
+acceptable data and on result cardinality stay with their owning Contracts. Business values such
+as an account balance are likewise outside Budget. Exhaustion does not make an Input malformed
+or establish an Admission refusal.
 
 ### 4.12. V1 Boundary
 
-V1 requires:
+The V1 slot governs only the Interaction selected within its enclosing Interface. It cannot name a
+subject from another Interface or group independent Flows. Implementation lifetimes cannot
+supply a Budget subject.
 
-- one Budget declaration bound to exactly one enclosing Interface,
-- one exact Interaction or one-dimensional Contract subject established within that Interface,
-- `Relative Elapsed Time` or `Memory Use`,
-- one finite non-negative exact magnitude and one exact unit forming an inclusive allowance,
-- one applicable contract world,
-- unique authority for each `(subject, quantity)` pair,
-- compilation failure for invalid or unsupported material,
-- and `Budget Stop` before further progress would exceed the allowance.
+The following controls are outside V1 Budget material.
 
-Distribution, renewal, user-selected accounting, enforcement levels, cancellation modes, and implementation-lifecycle
-subjects are not part of V1 Budget material.
+| Area                 | Excluded controls                                                   |
+|----------------------|---------------------------------------------------------------------|
+| Execution lifetime   | Runs and sessions, including the lifetime of a process or executor. |
+| Execution placement  | Threads, workers, call stacks and backend tasks.                    |
+| Allowance management | Distribution, renewal and borrowing against another allowance.      |
+| Accounting           | User-selected accounting methods or implementation work units.      |
+| Enforcement          | User-selected enforcement levels and cancellation modes.            |
+
+Section 8 separates these limits on the current authoring surface from possible future scopes.
 
 ---
 
 ## 5. V1 User Authoring API and Processing Boundary
 
-In V1, Budget is selected exactly once by one enclosing interface, following ADR-0047. The interface binding gives one
-exact host declaration the Budget role for that Interface only. The selected Budget cannot govern subjects from another
-Interface.
+In each applicable Contract World the slot selects one exact source symbol or has Explicit Absence.
+The following IDL excerpt shows only the Budget selection for `calculate`.
 
 ```text
 interface CalculateContract {
-    budget CalculateBudget
-
-    ...
+    operation calculate(command: CalculateCommand): CalculateRecorded {
+        manifest {
+            flow:
+                budget  CalculateBudget
+        }
+    }
 }
 ```
 
-`CalculateBudget` is resolved as one exact source symbol. The binding does not select a Budget by annotation, package,
-class name, inheritance, structural similarity, runtime lookup, or registration.
+The position of the line inside `flow` carries no execution order. Each entry in `CalculateBudget`
+must identify the Interaction exposed for this Operation by `CalculateContract`. The slot supplies
+no missing subject and cannot redirect an entry that names a different Interaction.
 
 ### 5.1. Kotlin Budget Declaration
 
@@ -494,172 +444,109 @@ class CalculateBudget private constructor() {
         quantity: MemoryUse,
         allowance: Mebibytes = Mebibytes(4_096),
     )
-
-    class CanonicalizationElapsed private constructor(
-        subject: CalculateCanonicalization,
-        quantity: RelativeElapsedTime,
-        allowance: Milliseconds = Milliseconds(10),
-    )
-
-    class CanonicalizationMemory private constructor(
-        subject: CalculateCanonicalization,
-        quantity: MemoryUse,
-        allowance: Mebibytes = Mebibytes(256),
-    )
 }
 ```
 
-`CalculateInteraction` denotes the exact frontend subject handle for the `calculate` Interaction selected from the same
-interface contract. `CalculateCanonicalization` denotes the exact selected one-dimensional Contract. These subject
-symbols are resolved at definition time; their simple names, package placement, runtime instances, and inheritance do
-not create subject identity.
+`CalculateInteraction` represents the exact frontend handle of the selected Interaction. Each entry
+class must also be uninstantiable. Kontrakt reads both levels without executing a constructor.
 
-Neither `CalculateBudget` nor its entry classes are instantiated to obtain contract values. The entry constructor
-parameters are not properties, and the `allowance` default expression is not runtime defaulting or Budget storage. These
-host declarations are restricted source carriers that Kontrakt must completely refine and erase before canonical Budget
-authority begins.
+The three non-property constructor parameters carry exactly four coordinates.
 
-One direct entry declaration carries exactly four Budget coordinates:
+| Source evidence                                        | Resolved meaning         |
+|--------------------------------------------------------|--------------------------|
+| Exact type of `subject`                                | The governed Interaction |
+| Exact type of `quantity`                               | The resource quantity    |
+| Exact type of `allowance`                              | The unit                 |
+| Numeric source literal in the typed default expression | The magnitude            |
 
-```text
-subject constructor-parameter exact type
-    -> exact subject
-
-quantity constructor-parameter exact type
-    -> exact quantity
-
-allowance constructor-parameter exact type
-    -> allowance unit
-
-numeric source literal inside the allowance default expression
-    -> allowance magnitude
-```
-
-The direct nested entry class is a nominal source declaration handle. Its name does not encode the subject, quantity,
-unit, magnitude, boundary, or canonical Budget identity. Renaming the entry without changing its four resolved
-coordinates does not change canonical Budget meaning.
-
-Because an entry is a genuine source symbol, another contract frontend may refer to that exact entry when its own scope
-and binding law permits the reference. Definition-time resolution must still end at canonical Budget material; the host
-class name does not become final Budget identity or survive as contract authority.
+The entry class gives other Contract frontends a nominal source symbol they may reference when their
+binding laws allow it. Such a reference must resolve to canonical Budget material. Renaming the entry
+while preserving its resolved coordinates and references does not change its meaning.
 
 ### 5.2. Typed Allowance Literal
 
-The `allowance` coordinate is not a general default-parameter language. Each Budget entry declares exactly one
-non-property `allowance` constructor parameter whose exact Kontrakt-owned unit type is paired with exactly one matching
-typed default expression containing the Budget magnitude.
+Only `allowance` has a default expression. It must pair the declared Kontrakt unit type with the
+same unit symbol applied to one numeric source literal. Section 4.4 governs the exact value.
+
+These are alternative constructor parameter fragments.
 
 ```kotlin
-val allowance: Milliseconds = Milliseconds(100)
-val allowance: Mebibytes = Mebibytes(256)
-val allowance: Seconds = Seconds(1.5)
-val allowance: Microseconds = Microseconds(2.5e3)
+allowance: Milliseconds = Milliseconds(100)
+allowance: Mebibytes = Mebibytes(256)
+allowance: Seconds = Seconds(1.5)
+allowance: Microseconds = Microseconds(2.5e3)
 ```
 
-The frontend reads the exact parameter type and numeric source literal under the exact-number law in Section 4.4. It
-does not obtain authority by invoking the entry constructor, applying Kotlin default-argument semantics, executing a
-unit constructor, or evaluating a JVM floating-point result.
+The frontend reads the literal directly. It does not execute the unit constructor or apply Kotlin
+default-argument semantics.
 
-The following are rejected:
+| Rejected fragment                                     | Reason                                          |
+|-------------------------------------------------------|-------------------------------------------------|
+| `allowance: Milliseconds`                             | Missing typed default expression.               |
+| `allowance: Milliseconds = Milliseconds(BASE)`        | A named value replaces the literal.             |
+| `allowance: Milliseconds = Milliseconds(50 + 50)`     | Arithmetic replaces the literal.                |
+| `allowance: Milliseconds = Milliseconds(readLimit())` | A call supplies the value.                      |
+| `allowance: Milliseconds = Milliseconds(-1)`          | The magnitude is negative.                      |
+| `allowance: Milliseconds = Seconds(1)`                | The declared and supplied unit symbols differ.  |
+| `val allowance: Milliseconds = Milliseconds(100)`     | A constructor property would introduce storage. |
 
-```kotlin
-val allowance: Milliseconds = Milliseconds(BASE)
-val allowance: Milliseconds = Milliseconds(50 + 50)
-val allowance: Milliseconds = Milliseconds(readLimit())
-val allowance: Milliseconds = Milliseconds(-1)
-val allowance: Milliseconds = Seconds(1)
-val allowance: Milliseconds = Milliseconds(100)
-```
-
-A missing allowance expression, a default expression on another coordinate, a property initializer, annotation argument,
-parameter-name encoding such as `allowance_100`, or a predeclared numeric type such as `Milliseconds100` does not
-establish an allowance.
-
-The unit is the exact Kontrakt-owned nominal symbol named by the `allowance` parameter type. The magnitude is the exact
-non-negative numeric material inside the matching typed default expression. No runtime defaulting, string parsing,
-naming convention, or property identity is used to recover either coordinate.
+Neither a name such as `allowance_100` nor a type such as `Milliseconds100` establishes a magnitude.
 
 ### 5.3. Flat Declaration Law
 
-One `CalculateBudget` declaration contains its Budget entries as direct nominal nested classes. Those entry classes form
-one flat manifest level; V1 does not repeat them through a second membership declaration.
-
-The selected Budget source therefore has one level of entries:
+The Manifest selects only the outer Budget class. That class contains only direct entry classes.
+They form one flat set with no second membership declaration.
 
 ```text
 CalculateBudget
     InteractionElapsed
     InteractionMemory
-    CanonicalizationElapsed
-    CanonicalizationMemory
 ```
 
-The outer `CalculateBudget` is the only Budget declaration selected by the enclosing Interface. A direct entry class is
-one row of that Budget declaration, not a nested Budget or an independently selectable one-dimensional Contract. An
-entry cannot contain another Budget entry. User-defined membership wrappers, inherited Budgets, and recursive contract
-composition are not admitted.
-
-Each entry constructor must declare exactly the fixed `subject`, `quantity`, and `allowance` coordinates as non-property
-parameters. The subject type must resolve to one exact Interaction or one exact one-dimensional Contract governed by the
-same enclosing interface. The quantity type must resolve to one V1 Budget quantity. The `allowance` parameter must use
-one exact Kontrakt-owned unit type and one valid typed default expression under Section 5.2. No other constructor
-parameter or default expression is admitted.
-
-One exact `(subject, quantity)` pair may appear only once, regardless of entry class name.
+An entry is one row of the selected declaration. It cannot be selected as an independent Contract
+or contain another entry. Its only declaration is the constructor specified in Sections 5.1–5.2.
+Additional parameters and defaults on `subject` or `quantity` are invalid.
 
 ### 5.4. Prohibited Authoring Authority
 
-V1 Budget authoring obtains no contract meaning from:
+Kontrakt rejects every member outside the flat declaration form and every expression outside
+the typed literal in Section 5.2.
 
-```text
-val or var constructor properties
-properties or field initializers
-non-entry members inside the selected Budget source
-annotations
-default expressions except the required allowance typed literal
-functions or executable Budget members
-overload resolution
-entry-name conventions
-parameter-name value encoding
-numeric-per-value unit types
-inheritance or subtype discovery
-entry nesting beyond the one direct manifest level
-runtime instances
-callbacks or lambdas
-environment reads
-runtime registration
-reflection order
-package scanning
-backend configuration
-```
-
-The selected Budget class contains only direct Budget entry declarations, and those entries contain only the required
-constructor declaration. In particular, branching, loops, helper calls, lookup, mutable state, and arbitrary expressions
-are rejected from the Budget definition path. The only admitted default expression is the exact typed allowance literal
-defined in Section 5.2.
+| Area       | Excluded sources of authority                                                                                            |
+|------------|--------------------------------------------------------------------------------------------------------------------------|
+| Storage    | Constructor properties declared with `val` or `var`, fields and property initializers.                                   |
+| Metadata   | Annotations and their arguments. Class or package names cannot substitute for symbol resolution.                         |
+| Structure  | Inheritance, subtype discovery and structural matching. Membership wrappers and recursive composition are invalid.       |
+| Behavior   | Functions, callbacks or lambdas. Control flow and mutable state are prohibited.                                          |
+| Resolution | Overload-based meaning, package scanning and reflection order.                                                           |
+| Runtime    | Instances, registration and dynamic lookup. Environment reads and backend configuration cannot supply Contract material. |
 
 ### 5.5. Refinement and Erasure
 
-The host declaration is source evidence, not final authority.
-
 ```text
-interface-scope Budget binding
-    -> exact Budget source symbol
-    -> exact direct entry source symbols
-    -> exact subject / quantity / magnitude / unit material
-    -> validation
-    -> canonical Budget Contract
+Operation Manifest Budget selection
+    -> exact Budget source and direct entry symbols
+    -> resolved entry coordinates and Interaction correspondence
+    -> validation and establishment
+    -> canonical Budget Contract in the applicable World
     -> backend capability proof
     -> lowered enforcement
 ```
 
-Definition-time references to an exact Budget entry must resolve before host material is erased. After refinement,
-Kontrakt erases the selected class, direct entry class names, private constructors, constructor parameters,
-default-argument mechanics, typed-literal call shape, and runtime unit objects. Canonical identity and applicable
-contract-world material are completed from already established authority.
+Resolution must preserve all entries for judgment, including conflicting ones. Completing a
+resolved Candidate does not grant Budget authority. The applicable judgments establish the
+declaration and its correspondence to the selected Interaction (ADR-0063 and ADR-0071).
 
-User code does not implement Budget through reporting calls, callbacks, environment reads, scheduler settings, or
-backend tuning. Physical observation and stop machinery remain backend realization under Section 6.
+Kontrakt must resolve every reference to an entry symbol before it erases the following host
+material from the Contract representation.
+
+- The selected host class and direct entry class names
+- Private constructors and their source parameters
+- Kotlin default-argument machinery and the typed-literal call shape
+- Runtime unit objects
+
+Canonical identity and the applicable World must follow from established material. Users do not
+implement Budget through reporting calls or supply an enforcement callback.
 
 ---
 
@@ -667,128 +554,115 @@ backend tuning. Physical observation and stop machinery remain backend realizati
 
 ### 6.1. Contract Authority
 
-The canonical material and `Budget Stop` law defined in Section 4 are contract authority. Clock and allocation APIs,
-instrumentation, generated guards, interruption mechanisms, process lifetime, and retry policy are not.
-
-A backend mechanism may be replaced only when the replacement preserves the same canonical meaning and contract-visible
-result. Unsupported realization makes compilation fail; it does not weaken the Budget.
+Section 4 determines the observable obligation. The backend chooses how to measure consumption
+and prevent further progress. The choice of instrumentation or scheduler cannot define
+the Contract boundary. Replacing a mechanism must preserve the result for the same established
+observation.
 
 ### 6.2. Pipeline Control
 
-Kontrakt may place implementation checks around lowered contract boundaries because those boundaries already have
-explicit contract meaning. A JVM realization may be unable to kill arbitrary user code at an exact physical instant.
-That does not permit a late successful result; an admissible backend must prevent the stopped passage from establishing
-later contract-visible consequences.
+Kontrakt may place guards wherever the lowered pipeline can enforce Section 4.9. A generated
+function boundary does not determine when to start or stop measuring. Moving a callback or
+changing the lifetime of an allocator cannot move the Contract boundary either.
+
+A JVM backend may be unable to interrupt arbitrary user code at an exact instant. It must still
+prevent a stopped passage from establishing later Contract-visible consequences. Discarding a
+late return is insufficient if an effect that the Contract forbids can already escape.
+
+The runtime remains responsible for required cleanup and evidence preservation. Cleanup cannot
+restart the Flow. Resources still held after a stop remain subject to Capacity until released.
 
 ### 6.3. Backend Capability and Fail-Closed Compilation
 
-Backend capability validation must prove the declared boundaries, quantity observation, exact subject attribution, and
-`Budget Stop`. The presence of a unit in the V1 authoring vocabulary does not itself prove that every allowance
-expressed in that unit is realizable. A nanosecond declaration may still fail compilation when the selected JVM backend
-cannot preserve its measurement and stop obligations. Failure is handled by the compilation rule in Section 4.8.
+For each selected entry the backend must establish that it can meet all of the following obligations.
+
+| Proof obligation | What the backend must show                                                                                         |
+|------------------|--------------------------------------------------------------------------------------------------------------------|
+| Coverage         | Observation spans the full boundary, including attributable work in user code.                                     |
+| Fidelity         | The selected representation and measurement precision preserve the exact comparison.                               |
+| Attribution      | The Flow keeps its consumption across delegated work. Independent Flows cannot gain or lose charges through reuse. |
+| Enforcement      | The backend can prevent prohibited progress and preserve each required stop.                                       |
+
+Analyzing an Operation's implementation does not by itself prove that all relevant allocations are
+observable. A backend that sees only generated allocations cannot treat the rest as zero.
+Likewise, a nanosecond literal may exceed the time guarantees of the selected JVM realization.
+Section 4.8 applies in either case if the proof cannot be supplied.
 
 ### 6.4. Deterministic Realization
 
-Determinism is an implementation law, not a Budget coordinate or user option.
+For the same canonical Budget, implementation inputs and established observations, lowering and
+judgment must produce the same Contract-visible result. Determinism is mandatory. It is not a
+user-selectable Budget coordinate.
 
-For the same canonical Budget, implementation inputs, and established quantity observation, lowering and judgment must
-produce the same contract-visible result. Physical conditions may change the observation; they do not change the
-comparison law or allow runtime telemetry to rewrite the active Budget.
-
-Optimization is allowed only after these conditions hold.
+Physical conditions can change the observed duration. A valid optimization can also remove an
+allocation. Optimization is permitted only after the backend shows that the transformed execution
+preserves the accounting law and the required decisions for its observations. A cache hit cannot
+transfer a prior Flow's remaining allowance or its completion authority.
 
 ---
 
 ## 7. Verification
 
-Contract verification must establish that the Budget is complete, finite, unique, and lowerable. The exact subject,
-quantity, allowance magnitude, allowance unit, and applicable world must resolve without ambiguity. Equivalent
-exact-unit presentations must canonicalize to the same allowance.
+The verifier must check the complete declaration against its selected Interaction and the
+capabilities of the chosen backend. The following cases distinguish errors that can otherwise
+produce plausible results.
 
-The verifier must reject duplicate `(subject, quantity)` authority, subjects outside the enclosing Interface,
-implementation-lifecycle subjects, hidden allowance establishment, unsupported backend capability, and values that
-belong to Capacity or another contract.
+| Check                   | Required coverage                                                                                                                                        |
+|-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Selection               | One valid source and Explicit Absence. Reject an unresolved selection, a second selection and a former Interface-wide Budget binding.                    |
+| Subject                 | Reject a different Interaction even in the same Interface. Also reject a cross-Interface target, an individual 1D target and an implementation lifetime. |
+| Source form             | Check the complete constructor shape and every exclusion in Sections 5.1–5.4. Reject a property even when its literal is valid.                          |
+| Uniqueness              | Reject duplicate pairs under different entry names, including equal values in different units. Permit time and memory together.                          |
+| Units                   | Exercise every V1 family in Section 4.4. Check exact conversions and distinguish decimal from binary byte units.                                         |
+| Magnitudes              | Cover zero and finite decimal and scientific literals. Reject negative or non-finite material and hidden value acquisition.                              |
+| Time vocabulary         | Reject sub-nanosecond authoring on the V1 JVM frontend and contextual periods in elapsed-time entries.                                                   |
+| Unsupported obligations | Reject insufficient observation or enforcement before producing an executable artifact.                                                                  |
 
-Authoring verification must also establish that the enclosing interface selects one exact Budget source, the selected
-Kotlin class is uninstantiable and contains only direct uninstantiable Budget entry classes. Each entry constructor must
-declare exactly the non-property `subject`, `quantity`, and `allowance` parameters. The subject and quantity types must
-resolve to permitted exact symbols. The allowance type must resolve to one permitted exact unit symbol and must carry
-exactly one matching typed default expression containing the exact non-negative magnitude. Constructor properties,
-additional parameters, properties or fields, functions, annotations, other default expressions, overload-based meaning,
-name-encoded values, deeper entry nesting, arbitrary expressions, and runtime value acquisition must be rejected.
+For each quantity, verify completion below and exactly at the limit. Reaching the allowance first
+must stop the Flow. Test an allocation larger than the remaining allowance. Also test a single observation
+that establishes both time and memory stops.
 
-Elapsed-time tests must cover:
+| Execution case                                               | Required observation                                                                                               |
+|--------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
+| Input refuses after consuming resources.                     | Accounting started before the judgment. Admission never enters.                                                    |
+| A legal Interaction omits Input or Output.                   | The actual boundaries still apply without a synthetic role.                                                        |
+| The implementation returns before result-side work finishes. | The clock continues through the remaining required work.                                                           |
+| Repetition, suspension and resumption                        | Earlier charges survive. The clock includes waits and counts overlapping intervals once.                           |
+| Two calls overlap with identical inputs.                     | Each Flow remains subject to its own allowance.                                                                    |
+| Allocation followed by release                               | Consumption remains charged. Check independent Capacity results and simultaneous violations.                       |
+| Stop during joint establishment                              | Preserve prior independent results and every stop. Prevent the pending joint change and any later dependent entry. |
+| Late physical completion                                     | No later movement or successful Publication escapes. Diagnostic evidence distinguishes partial work from success.  |
 
-```text
-Interaction start at Input Presentation establishment
-one-dimensional start at required-material establishment
-result before allowance
-result exactly at allowance
-Budget Stop when allowance is reached first
-simultaneous Interaction and one-dimensional Budget Stops
-```
-
-Elapsed-time unit tests must cover the V1 SI-prefixed second family from `Nanoseconds` upward, fixed exact-duration
-units, equivalent-unit canonicalization, zero allowance, decimal and scientific magnitudes, rejection of sub-nanosecond
-units by the V1 JVM frontend, and rejection of contextual calendar or business periods for `Relative Elapsed Time`.
-
-Memory tests must cover Interaction and one-dimensional boundaries, exact allowance, `Budget Stop`, simultaneous
-Interaction and one-dimensional stops, and compilation failure when the quantity cannot be preserved.
-
-Failure tests must prove that completed earlier Contracts remain visible to diagnostics, later Contracts are not
-entered, partial material is not published as success, and the stopped passage cannot establish later State movement or
-Publication.
-
-Backend conformance must show that unsupported realization fails closed and optimization does not change the result.
-Generated fixtures and property-based tests should exercise the closed contract material and its lowered boundary.
+Backend conformance must compare optimized and unoptimized realizations under Section 6.4.
+Generated fixtures and property-based tests should exercise both the closed Contract material and
+the lowered enforcement boundary.
 
 ---
 
 ## 8. Deferred Decisions
 
-The following remain open:
+**Wider applications.** The following extensions require independent decisions. Neither is
+selected by the V1 slot.
 
-- Java parity and explicit Budget-absence syntax,
-- exact public spelling and generation of Interaction subject handles,
-- canonical identity bytes,
-- additional machine-resource quantity profiles,
-- exact JVM realization proof for `Memory Use`,
-- realization across several runtimes,
-- profiling Publication shape,
-- Diagnostic linkage,
-- Failure mapping,
-- and Version qualification.
+| Possible extension                              | Meaning that must first be established                                                                                                                |
+|-------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| A shared allowance for cooperating Interactions | A Scope identifies eligible Interactions. A separate rule must identify the participating Flows and the bounds of one execution.                      |
+| Time-based control of continuing activity       | The owning law must define the rate or interval total and its renewal rule. Rejecting work and asking a producer to slow down have different effects. |
 
-Capacity is decided in ADR-0052. Policy and Governance ... ADR-0054 and ADR-0056
+A wider Scope could cover a declared group or an entire Whole Machine. Membership in the same
+Contract World alone establishes no shared consumption. Any future use of Governance must respect
+its Policy-World selection boundary (Proposed ADR-0056). This ADR assigns no ownership of rate
+control or backpressure.
+
+**Other open decisions**
+
+| Area        | Deferred work                                                                                                                         |
+|-------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| Frontend    | Java parity and the spelling of Explicit Absence. The public spelling and generation of Interaction subject handles also remain open. |
+| Identity    | Canonical identity bytes and Version qualification.                                                                                   |
+| Quantities  | Additional machine-resource profiles.                                                                                                 |
+| Realization | The exact JVM proof for `Memory Use`. Backend APIs and enforcement across several runtimes remain open.                               |
+| Reporting   | Profiling Publication shape and Diagnostic linkage.                                                                                   |
+| Failure     | Mapping Budget results into the common Failure model.                                                                                 |
 
 ---
-
-## 9. Consequences
-
-### Positive
-
-Budget becomes an explicit limit on one exact contract application rather than a runtime setting. Interaction and
-one-dimensional limits can coexist without allocation, inheritance, or hidden override.
-
-Compile-time rejection prevents contradictory or unrealizable Budget declarations from becoming executable software. A
-runtime overrun has one explicit result, exact attribution, and complete pipeline diagnostics.
-
-The user contract remains independent from clock, allocation instrumentation, cancellation, scheduler, process, and
-retry mechanisms. The V1 Kotlin surface expresses each Budget entry once as a direct nominal row inside one selected
-Budget declaration, without executable Budget methods, annotation authority, value-name parsing, or a second membership
-structure. Exact entries remain referable as source symbols while canonical Budget identity stays independent from host
-class names.
-
-### Negative
-
-The backend must control enough of the realized execution to preserve `Budget Stop`. A Budget declaration is unsupported
-when the selected realization cannot observe or control the governed quantity with enough precision to preserve that
-result.
-
-Physical conditions may change whether one data flow reaches a time or memory allowance. This does not change the
-contract comparison law.
-
-### Neutral
-
-Profiling may support a later contract revision, but it does not modify an active Budget. Capacity, Publication,
-Diagnostic, Failure, Governance, and Policy retain their own authority.
