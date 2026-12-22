@@ -273,13 +273,51 @@ Every declared quantity applies independently. Remaining memory allowance cannot
 limit. If the same observation shows that both limits have been exhausted, retain both
 `Budget Stop` results with their own attribution.
 
-Work performed by a subsystem on the Flow's behalf remains in scope. Shared computation must
-preserve the relevant attribution. For example, two judgments that use one temporary allocation
-do not incur a second charge for that allocation within the same Flow. Sharing a result cannot
-erase work that the Flow did incur.
+#### 4.7.1. Scope and Lifetime
 
-**Derived bounds.** When an Interaction has a declared allowance, Kontrakt may derive a tighter
-upper bound for planning and verification. If proven bounds for the same quantity cover all the
+A Flow can use data that another Flow produced. To decide what to charge, distinguish three
+questions about Scope.
+
+| Scope       | Question                                   | Budget rule                                                                                                           |
+|-------------|--------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| Application | Which execution does the allowance govern? | The selected Interaction identifies the subject. Each actual passage has its own allowance.                           |
+| Attribution | Which work counts toward that allowance?   | Include work performed on behalf of this Flow, even when a subsystem performs it elsewhere.                           |
+| Access      | Who may use the material?                  | Permission to read a result gives the reader no claim on the producer's allowance. A charge confers no access rights. |
+
+The corresponding lifetimes can end at different times.
+
+| Lifetime    | What determines its extent                                                                                                              |
+|-------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| Allocation  | Storage exists from allocation until release. It can outlive the Flow that incurred the charge.                                         |
+| Access      | A consumer may use the material only while its access remains valid. Retaining the storage cannot extend that permission.               |
+| Application | The allowance governs the interval in Section 4.3. Keeping a result available cannot prolong that interval.                             |
+| Attribution | Once incurred, a charge stays with its Flow through the final judgment. Any evidence retained afterward must preserve that attribution. |
+
+#### 4.7.2. Shared Computation
+
+**V1 permits joint consumption within one Interaction Flow.** Count each actual allocation once
+against that Flow's Memory Use, regardless of how many parts of its graph use the allocation.
+Sharing cannot erase any work the Flow incurred. Section 4.5 governs elapsed time.
+
+Suppose two branches read a common 4 MiB buffer. One branch also allocates a 1 MiB copy.
+Together these allocations contribute 5 MiB. If each branch instead allocates its own 4 MiB
+buffer and one still makes the copy, the total is 9 MiB. Equal contents do not make two
+allocations one.
+
+| Relationship between Flows                                                                   | Accounting rule                                                                                                                                  |
+|----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
+| One Flow performs work for which it is independently responsible. Another reuses the result. | Keep the original charge with the producer. Charge the consumer for any new work it incurs, including allocations needed to retrieve the result. |
+| Several Flows require a common calculation with no independent owner.                        | Charge the indivisible work once to the Budget governing that cooperation. Section 8 defers this wider boundary.                                 |
+
+If the required common boundary is absent, the backend must choose a plan that preserves
+independent attribution. Arrival order cannot determine attribution. The backend must neither split an indivisible
+charge
+nor omit it. Section 4.8 applies if no valid plan exists.
+
+#### 4.7.3. Derived Bounds
+
+When an Interaction has a declared allowance, Kontrakt may derive a tighter upper bound for
+planning and verification. If proven bounds for the same quantity cover all the
 work and can be added, the following comparison gives the tighter bound.
 
 ```text
@@ -350,12 +388,12 @@ and recovery. No such decision can revive a stopped passage.
 
 For each stopped Flow, Kontrakt must preserve enough evidence to answer these questions.
 
-| Question                       | Required evidence                                                                                                         |
-|--------------------------------|---------------------------------------------------------------------------------------------------------------------------|
-| Which execution stopped?       | The exact Interaction and attribution to this Flow.                                                                       |
-| Which limits stopped it?       | Every violated Budget entry with its quantity and allowance.                                                              |
-| What established each stop?    | The corresponding observation. For a prevented charge, distinguish the proposed charge from consumption already incurred. |
-| How far did the Flow progress? | Completed Contract results and their attribution. Distinguish unfinished work from Contracts never entered.               |
+| Question                       | Required evidence                                                                                                                                 |
+|--------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| Which execution stopped?       | The exact Interaction and attribution to this Flow.                                                                                               |
+| Which limits stopped it?       | Every violated Budget entry with its quantity and allowance.                                                                                      |
+| What established each stop?    | Preserve the supporting observations and any bounds used to establish the stop. Distinguish a prevented charge from consumption already incurred. |
+| How far did the Flow progress? | Completed Contract results and their attribution. Distinguish unfinished work from Contracts never entered.                                       |
 
 Earlier results remain available for diagnosis. They cannot be published as a partial success.
 
@@ -583,10 +621,28 @@ For each selected entry the backend must establish that it can meet all of the f
 | Attribution      | The Flow keeps its consumption across delegated work. Independent Flows cannot gain or lose charges through reuse. |
 | Enforcement      | The backend can prevent prohibited progress and preserve each required stop.                                       |
 
-Analyzing an Operation's implementation does not by itself prove that all relevant allocations are
-observable. A backend that sees only generated allocations cannot treat the rest as zero.
-Likewise, a nanosecond literal may exceed the time guarantees of the selected JVM realization.
-Section 4.8 applies in either case if the proof cannot be supplied.
+**Partial observation.** The backend may combine observations with proven bounds. At each
+required decision, the evidence must establish the same outcome for every consumption history
+still consistent with it. A missing observation cannot be treated as zero.
+
+For a 100 MiB allowance, suppose the backend can prove only that the Flow has consumed
+between 94 and 96 MiB. Consider each proposed allocation separately.
+
+| Proposed allocation | What the evidence establishes                                                                         |
+|---------------------|-------------------------------------------------------------------------------------------------------|
+| 3 MiB               | Even the upper bound stays below the limit. This entry permits the allocation.                        |
+| 5 MiB               | The total could be below, at or above the limit. The backend needs stronger evidence before deciding. |
+| 7 MiB               | Even the lower bound would exceed the limit. Prevent the allocation and establish Budget Stop.        |
+
+An upper bound alone cannot prove exhaustion merely because it reaches the limit. If the
+evidence establishes equality, Section 4.9 still requires the order of exhaustion and terminal
+establishment to be resolved. A shared clock reading does not prove that two events coincided.
+
+For example, analyzing an Operation does not by itself establish coverage of allocations in user
+code. A backend that observes only generated allocations must account for the remainder by other
+means. A nanosecond literal may likewise exceed the guarantees of the selected JVM clock.
+Compilation must fail under Section 4.8 if the backend cannot guarantee a decision in time on
+every admitted path.
 
 ### 6.4. Deterministic Realization
 
@@ -595,9 +651,15 @@ judgment must produce the same Contract-visible result. Determinism is mandatory
 user-selectable Budget coordinate.
 
 Physical conditions can change the observed duration. A valid optimization can also remove an
-allocation. Optimization is permitted only after the backend shows that the transformed execution
-preserves the accounting law and the required decisions for its observations. A cache hit cannot
-transfer a prior Flow's remaining allowance or its completion authority.
+allocation. Before using a transformed graph, the backend must show that the resulting
+plan preserves the following obligations.
+
+- Keep distinct Flow identities and Contract applications distinguishable even when they share a calculation.
+- Account for the work the transformed plan actually performs under Section 4.7. A cache hit cannot transfer a prior
+  Flow's remaining allowance or its completion authority.
+- Enforce each limit at the point required by Section 4.9. A fused step must not hide exhaustion between two effects.
+- Preserve the distinction between an independently established result and a pending joint proposal when a stop
+  intervenes.
 
 ---
 
@@ -622,16 +684,21 @@ For each quantity, verify completion below and exactly at the limit. Reaching th
 must stop the Flow. Test an allocation larger than the remaining allowance. Also test a single observation
 that establishes both time and memory stops.
 
-| Execution case                                               | Required observation                                                                                               |
-|--------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------|
-| Input refuses after consuming resources.                     | Accounting started before the judgment. Admission never enters.                                                    |
-| A legal Interaction omits Input or Output.                   | The actual boundaries still apply without a synthetic role.                                                        |
-| The implementation returns before result-side work finishes. | The clock continues through the remaining required work.                                                           |
-| Repetition, suspension and resumption                        | Earlier charges survive. The clock includes waits and counts overlapping intervals once.                           |
-| Two calls overlap with identical inputs.                     | Each Flow remains subject to its own allowance.                                                                    |
-| Allocation followed by release                               | Consumption remains charged. Check independent Capacity results and simultaneous violations.                       |
-| Stop during joint establishment                              | Preserve prior independent results and every stop. Prevent the pending joint change and any later dependent entry. |
-| Late physical completion                                     | No later movement or successful Publication escapes. Diagnostic evidence distinguishes partial work from success.  |
+| Execution case                                                                                | Required observation                                                                                                           |
+|-----------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| Input refuses after consuming resources.                                                      | Accounting started before the judgment. Admission never enters.                                                                |
+| A legal Interaction omits Input or Output.                                                    | The actual boundaries still apply without a synthetic role.                                                                    |
+| The implementation returns before result-side work finishes.                                  | The clock continues through the remaining required work.                                                                       |
+| Repetition, suspension and resumption                                                         | Earlier charges survive. The clock includes waits and counts overlapping intervals once.                                       |
+| Two calls overlap with identical inputs.                                                      | Each Flow remains subject to its own allowance.                                                                                |
+| Two branches share a buffer or allocate equal buffers separately.                             | Verify both totals in Section 4.7.2. Repeat with the order of the readers reversed.                                            |
+| A cached result outlives its producer's Flow.                                                 | Keep the original charge with the producer. Count any fresh allocation on a hit against the reader.                            |
+| Independent Flows race to start a shared calculation.                                         | Worker scheduling cannot determine which Flow incurs the charge. Reject a plan that needs an unavailable cooperation boundary. |
+| Partial evidence                                                                              | Exercise all three comparisons in Section 6.3. Include a clock reading compatible with both a timely result and a late one.    |
+| Two branches propose charges that fit separately but exceed the remaining allowance together. | Prevent the combined overrun even if both branches observed the same remaining amount.                                         |
+| Allocation followed by release                                                                | Consumption remains charged. Check independent Capacity results and simultaneous violations.                                   |
+| Stop during joint establishment                                                               | Preserve prior independent results and every stop. Prevent the pending joint change and any later dependent entry.             |
+| Late physical completion                                                                      | No later movement or successful Publication escapes. Diagnostic evidence distinguishes partial work from success.              |
 
 Backend conformance must compare optimized and unoptimized realizations under Section 6.4.
 Generated fixtures and property-based tests should exercise both the closed Contract material and
@@ -644,10 +711,10 @@ the lowered enforcement boundary.
 **Wider applications.** The following extensions require independent decisions. Neither is
 selected by the V1 slot.
 
-| Possible extension                              | Meaning that must first be established                                                                                                                |
-|-------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
-| A shared allowance for cooperating Interactions | A Scope identifies eligible Interactions. A separate rule must identify the participating Flows and the bounds of one execution.                      |
-| Time-based control of continuing activity       | The owning law must define the rate or interval total and its renewal rule. Rejecting work and asking a producer to slow down have different effects. |
+| Possible extension                              | Meaning that must first be established                                                                                                                                                                           |
+|-------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| A shared allowance for cooperating Interactions | A Scope identifies eligible Interactions. A separate rule must identify the Flows that actually participate in one execution. Define when that execution begins and ends so the rule in Section 4.7.2 can apply. |
+| Time-based control of continuing activity       | The owning law must define the rate or interval total and its renewal rule. Rejecting work and asking a producer to slow down have different effects.                                                            |
 
 A wider Scope could cover a declared group or an entire Whole Machine. Membership in the same
 Contract World alone establishes no shared consumption. Any future use of Governance must respect
@@ -666,3 +733,21 @@ control or backpressure.
 | Failure     | Mapping Budget results into the common Failure model.                                                                                 |
 
 ---
+
+## 9. Consequences
+
+### Positive
+
+The author can bound a complete call without predicting how often the implementation visits each
+part of the pipeline. The same declaration remains usable when Kontrakt changes the execution plan.
+
+### Negative
+
+A valid declaration may rule out a backend that cannot control enough of the execution. The slot
+also gives the author no way to assign a separate limit to one stage.
+
+### Neutral
+
+A server can receive many individually compliant calls whose combined demand exceeds what it
+can sustain. Controlling traffic before entry or limiting consumption across calls requires a
+separately established boundary.
