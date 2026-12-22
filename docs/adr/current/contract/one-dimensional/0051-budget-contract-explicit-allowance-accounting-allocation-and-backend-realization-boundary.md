@@ -261,9 +261,9 @@ actual implementation, including user code.
 
 ### 4.7. Independent Limits and Accounting
 
-Every declared quantity applies independently. Remaining memory allowance cannot extend the time
-limit. If the same observation shows that both limits have been exhausted, retain both
-`Budget Stop` results with their own attribution.
+Each limit applies independently. Unused memory allowance cannot extend the time limit.
+Evidence of zero consumption for one quantity cannot establish zero consumption for another.
+Section 4.9 governs the joint decision when a Flow has both limits.
 
 #### 4.7.1. Scope and Lifetime
 
@@ -302,9 +302,9 @@ allocations one.
 | Several Flows require a common calculation with no independent owner.                        | Charge the indivisible work once to the Budget governing that cooperation. Section 8 defers this wider boundary.                                 |
 
 If the required common boundary is absent, the backend must choose a plan that preserves
-independent attribution. Arrival order cannot determine attribution. The backend must neither split an indivisible
-charge
-nor omit it. Section 4.8 applies if no valid plan exists.
+independent attribution. Arrival order cannot determine which Flow incurs a charge. The
+backend must neither split an indivisible charge nor omit it. Section 4.8 applies if no valid
+plan exists.
 
 #### 4.7.3. Derived Bounds
 
@@ -326,6 +326,104 @@ bound total elapsed time.
 Without complete coverage the sum has no authority. The derived value cannot change the
 allowance, create a new stop condition or assign part of the allowance to a stage.
 
+#### 4.7.4. Concurrent Observation
+
+The Budget Definition and Budget Use stay fixed while consumption changes within an
+Application (Section 5.9). Two parts of the Flow interfere when one can change what the
+other may observe or establish. This applies even when the second only reads.
+
+**All authoritative observations of one Application must agree with a single lawful execution.**
+Each observation must describe its own boundary and cover the work its claim depends on.
+Together they must respect the dependencies and established order of that execution. Unrelated
+observations need no common instant.
+
+Suppose a Flow makes just two indivisible allocations, one of 4 MiB and one of 6 MiB.
+
+| Order       | Exact cumulative Memory Use after the first allocation | After both |
+|-------------|-------------------------------------------------------:|-----------:|
+| 4 MiB first |                                                  4 MiB |     10 MiB |
+| 6 MiB first |                                                  6 MiB |     10 MiB |
+
+Either intermediate total is possible. No execution admits both as exact Flow totals, even
+if different readers report them. Both amounts can be valid as observations of separate branches.
+
+Access to the underlying material must remain lawful throughout the read (Section 4.7.1).
+A later check cannot repair an invalid access. Reusing storage cannot make a delayed observation
+belong to a newer Application. Within one Application, a superseded attempt may still supply
+evidence of its own charges. Its late completion cannot establish the replacement's result.
+
+A claim that no charge or stop occurred requires coverage of every source that could establish
+it within the claimed scope. Silence from a branch proves neither claim. Whether the branch can
+still incur a charge is a separate question for Section 5.11.
+
+#### 4.7.5. Validity of Prior Observations
+
+A claim must hold when the effect it authorizes takes place. An earlier observation suffices
+if its determining conditions remain valid or if the claim survives every permitted intervening
+change. Otherwise, establish the claim again at the effect boundary.
+
+For example, a Flow with a 100 MiB allowance has incurred exactly 70 MiB. As long as the
+Application stays the same, the cumulative charge cannot decrease.
+
+| Earlier claim                 | What remains valid                                                                                |
+|-------------------------------|---------------------------------------------------------------------------------------------------|
+| The Flow has consumed 70 MiB. | At least 70 MiB has been consumed. The current total may be higher.                               |
+| There are 30 MiB left.        | The remaining allowance cannot exceed 30 MiB. Permission to spend it requires a current judgment. |
+| No stop has occurred.         | The claim covers only the observed period.                                                        |
+| A stop has been established.  | The stop retains its effect and attribution.                                                      |
+
+An estimate can move in either direction as evidence improves. Only a supported bound can
+justify a continuing claim about actual consumption. Time can advance even when no accounting
+data changes. A reading of 97 ms before a wait cannot by itself authorize a result after the wait.
+
+**Later events cannot supply missing authority for an earlier effect.** Preserve the attribution
+and required order of charges as they become established. Later evidence may refine a historical
+estimate without rewriting the original observation or any judgment already established.
+
+#### 4.7.6. Concurrent Consumption
+
+| Question                | Consequence for accounting                                                                           |
+|-------------------------|------------------------------------------------------------------------------------------------------|
+| What has been proposed? | A possible charge contributes nothing to consumption.                                                |
+| What may proceed?       | Permission covers only the work justified at that boundary. Unused permission contributes no charge. |
+| What has occurred?      | Count each actual charge once, even if its result is discarded.                                      |
+| What has been observed? | A delayed report does not postpone a charge. Repeating the report cannot create another charge.      |
+
+Before permitting work, account for charges already incurred but still unreported. Include
+the effect of other work that can proceed under the same allowance. Permissions that are safe
+in isolation must also be safe together. Splitting work or changing who may perform it cannot
+increase the amount the Flow may spend. Changing execution plans preserves this constraint.
+An internal decision to set an amount aside establishes neither consumption nor exhaustion.
+
+Attribution follows the work across execution layers. Include allocations made on the Flow's
+behalf to coordinate shared work or track access to it. An exceptional exit cannot restore
+the balance at the start of a call. If a failed attempt allocated 8 MiB and its replacement
+allocates another 8 MiB, the Flow incurs 16 MiB even if only one result is delivered.
+
+#### 4.7.7. Ordering and Charge Boundaries
+
+Where order affects a required observation, the governing Contracts must supply the necessary
+order. The canonical machine plan preserves it under ADR-0057 §4.3.3. A partial order suffices.
+If a required order is missing, the use is inadmissible. Arrival order and arbitrary fixed
+priorities cannot supply it. Section 4.8 applies if the backend cannot preserve the required
+order. In either case, there is no basis for inferring exhaustion.
+
+Consider two separate charges against a 100 MiB allowance with 90 MiB already consumed.
+Each row assumes the indicated order is established.
+
+| Required order                            | Final Memory Use | Charge prevented under Section 4.9 |
+|-------------------------------------------|-----------------:|-----------------------------------:|
+| A requests 6 MiB before B requests 5 MiB. |           96 MiB |                          B's 5 MiB |
+| B requests 5 MiB before A requests 6 MiB. |           95 MiB |                          A's 6 MiB |
+
+Both executions end in `Stopped`. Combining the requests for reporting cannot justify stopping
+at 90 MiB with an 11 MiB prevented charge. Nor may accounting split a single indivisible charge
+to admit part of it. Section 6.4 covers transformations that change the allocations themselves.
+
+Work may be reordered when each required observation keeps its meaning and attribution.
+Check permission at each affected boundary, including any intervening effects that could
+become established before a stop. Agreement on the final total alone is insufficient.
+
 ### 4.8. Compilation Failure
 
 Compilation must fail before producing an executable artifact if any of the following holds.
@@ -343,16 +441,17 @@ the required correction. V1 has no runtime `Budget Refusal` and no fallback to a
 ### 4.9. Budget Stop
 
 Each allowance is an **inclusive maximum**. The same comparison governs both V1 quantities.
-For time, apply Section 4.5 at the actual establishment boundary. An invalid or unavailable
-required reading establishes neither compliance nor a violation. Without sufficient evidence
-the machine cannot authorize dependent progress or infer a `Budget Stop`.
+For time, apply Section 4.5 at the actual establishment boundary. An effect may proceed only
+when every declared limit permits it at that boundary. An invalid or unavailable required reading
+establishes neither compliance nor a violation. Without sufficient evidence the machine cannot
+authorize dependent progress or infer a `Budget Stop` (Section 6.3).
 
-| Established condition                                                        | Budget decision                                                   |
-|------------------------------------------------------------------------------|-------------------------------------------------------------------|
-| Consumption remains below the allowance.                                     | This limit permits further progress.                              |
-| The terminal result is established exactly at the allowance.                 | The result satisfies this limit.                                  |
-| Consumption reaches the allowance before the terminal result is established. | Establish `Budget Stop`. No further normal progress is permitted. |
-| The next charge would exceed the remaining allowance.                        | Stop before permitting that charge.                               |
+| Established condition                                                        | Budget decision                                                              |
+|------------------------------------------------------------------------------|------------------------------------------------------------------------------|
+| Consumption remains below the allowance.                                     | This limit permits further progress subject to the check on the next charge. |
+| The terminal result is established exactly at the allowance.                 | The result satisfies this limit.                                             |
+| Consumption reaches the allowance before the terminal result is established. | Establish `Budget Stop`. No further normal progress is permitted.            |
+| The next charge would exceed the remaining allowance.                        | Stop before permitting that charge.                                          |
 
 The comparison applies at entry when the allowance is zero. Rounding or counter overflow must
 never grant extra work.
@@ -361,9 +460,15 @@ For example, suppose the Operation returns after 90 ms under a 100 ms limit. If 
 processing is still pending at 100 ms, the Flow stops. If the Interaction instead establishes its
 terminal result at exactly 100 ms, it satisfies the time limit. All other obligations still apply.
 
-`Budget Stop` ends the current Flow without a successful Interaction result. It cannot lead to
-successful Publication or later State movement. Its effect on pending work depends on what has
-already been established.
+**Concurrent stops.** If the same observation establishes both stops, preserve each with its
+own quantity and evidence. Discovery order cannot suppress an independent stop at that boundary.
+If a time stop prevents entry to an allocation request, no memory stop follows from that request.
+Delay in physically stopping after a memory stop cannot by itself establish a time stop.
+
+**Effect of a stop.** `Budget Stop` immediately withdraws permission for normal progress from
+every branch of the Application, even before notice arrives. The Flow ends without a successful
+Interaction result. No later State movement or successful Publication may follow from the
+stopped work.
 
 | Situation at the stop                             | Required treatment                                                         |
 |---------------------------------------------------|----------------------------------------------------------------------------|
@@ -374,6 +479,11 @@ already been established.
 Apply ADR-0057 Section 4.3.3 to obligations that remain independently reachable. It grants no
 further use of an exhausted allowance. ADR-0091 Section 9 governs joint establishment involving
 a movement.
+
+**Shared work.** One branch may give up a result while another still needs it. If the first
+branch fails, the remaining branch may continue only as its dependencies permit. Neither event
+alone establishes a `Budget Stop`. Sharing the work cannot transfer a stop or shift the original
+charges to another Application.
 
 The stop applies only to this Flow. It does not terminate the host process or affect independent
 Flows. Infrastructure decides whether to retry or resubmit and retains responsibility for routing
@@ -390,7 +500,10 @@ For each stopped Flow, Kontrakt must preserve enough evidence to answer these qu
 | What established each stop?    | Preserve the supporting observations and any bounds used to establish the stop. Distinguish a prevented charge from consumption already incurred. |
 | How far did the Flow progress? | Completed Contract results and their attribution. Distinguish unfinished work from Contracts never entered.                                       |
 
-Earlier results remain available for diagnosis. They cannot be published as a partial success.
+Preserve the cause of each stop through notification and delivery. A cancellation signal alone
+cannot identify the exhausted Entry or establish exhaustion. A delivery failure cannot replace
+the original cause. Earlier results remain available for diagnosis and cannot be published as
+a partial success.
 
 ### 4.11. Budget and Capacity
 
@@ -684,7 +797,17 @@ A statistical interval cannot stand in for a guarantee. Instrument resolution al
 no error bound. Apply ADR-0082 §§3.1.7–3.1.8 to time and retain the evidence distinctions of
 ADR-0060 §4.8 where relevant.
 
-For example, an estimate of 128 MiB covering only JVM heap allocations with unknown error
+**Combining observations.** Establish which work each observation covers before combining
+amounts. Preserve dependencies between measurements when deriving an uncertainty bound.
+For Memory Use, count an allocation included in several observations only once. For time,
+apply Section 4.5.
+
+Suppose two branch totals of 60 MiB and 50 MiB cover all allocations in a Flow. Both include
+the shared work. If exactly 20 MiB is common to both, the Flow total is 90 MiB. If the only
+guarantee is that the overlap lies between 14 and 16 MiB, the supported total is 94–96 MiB.
+Section 6.3 shows which decisions this range supports.
+
+**Partial coverage.** An estimate of 128 MiB covering only JVM heap allocations with unknown error
 can inform a report. It cannot prove the complete Flow charge. If a measurement is unavailable,
 expose that limitation. Never substitute zero or report the cost of work removed by optimization.
 
@@ -702,9 +825,22 @@ exists only when Budget can establish the final result for that Application.
 | `Satisfied` | The Flow ended in compliance with every declared limit. An Input refusal or another Contract's failure can still end the Flow. |
 | `Stopped`   | At least one `Budget Stop` ended the Flow. Preserve each independently established stop under Section 4.9.                     |
 
-A live counter is not a final result. A crash that leaves the outcome indeterminate establishes
-neither result. Any stop already established remains attributable even if the complete Occurrence
-cannot be established.
+**Final accounting.** Establish the Occurrence only when all of the following hold.
+
+- The evidence covers consumption through the terminal boundary. Any outstanding reports are
+  accounted for in the supported amount or range for each Entry.
+- No remaining work can change the consumption attributable to that interval or the required
+  judgment. This can be established without waiting for unrelated physical activity to end.
+- Every independently required Budget judgment at that boundary is complete. The measurements
+  retain the qualifications required by Section 5.10.
+
+Final accounting cannot delay a stop. A late report of an earlier charge remains attributable
+to the original Application. Once established, the Occurrence is immutable. If later evidence
+contradicts it, expose the inconsistency without replacing the established result.
+
+A live counter cannot establish a final result. A crash that leaves the outcome indeterminate
+establishes neither result. Any stop already established remains attributable even if the
+complete Occurrence cannot be established.
 
 The examples use D1 from Section 5.8. A2 identifies a second Application under U1. Both examples assume
 complete coverage and a qualified measurement basis. The Application references carry the
@@ -771,8 +907,8 @@ A consumer can observe the Application before any final result exists.
 | Budget Stop           | The established stop for the specified Application and quantity with its deciding evidence. Distinguish any prevented charge under Section 4.10. |
 
 A stop can be observed through its Application before a complete Occurrence result is available.
-A shared evidence record may support multiple observations. A consumer cannot combine the
-measurement of one Flow with the outcome of another.
+A shared evidence record may support multiple observations. When combining Projections, apply
+Section 4.7.4. In particular, a measurement from one Flow cannot qualify another Flow's outcome.
 
 V1 exposes no live remaining-allowance API to user code. Internal enforcement may access current
 accounting state. Consumers derive utilization and aggregate statistics from authorized evidence.
@@ -802,33 +938,62 @@ A JVM backend may be unable to interrupt arbitrary user code at an exact instant
 prevent a stopped passage from establishing later Contract-visible consequences. Discarding a
 late return is insufficient if an effect that the Contract forbids can already escape.
 
-The runtime remains responsible for required cleanup and evidence preservation. Cleanup cannot
-restart the Flow. Resources still held after a stop remain subject to Capacity until released.
+Interruption must leave unfinished material unavailable as an established result. Distinguish
+physical activity that outlasts the terminal boundary from delayed evidence of work inside it.
+Record any observed overrun separately from the consumption through that boundary. Neither
+cleanup nor late activity extends the interval in Section 4.3.
+
+The runtime remains responsible for required cleanup and evidence preservation. Establishing
+a stop and meeting these duties must remain possible without further permission under the
+exhausted allowance. The backend cannot reduce the declared allowance to set aside a margin.
+Cleanup cannot restart the Flow. Resources still held after a stop remain subject to Capacity
+until released.
 
 ### 6.3. Backend Capability and Fail-Closed Compilation
 
 For each selected entry the backend must establish that it can meet all of the following obligations.
 
-| Proof obligation | What the backend must show                                                                                         |
-|------------------|--------------------------------------------------------------------------------------------------------------------|
-| Coverage         | Observation spans the full boundary, including attributable work in user code.                                     |
-| Fidelity         | The selected representation and measurement precision preserve the exact comparison.                               |
-| Attribution      | The Flow keeps its consumption across delegated work. Independent Flows cannot gain or lose charges through reuse. |
-| Enforcement      | The backend can prevent prohibited progress and preserve each required stop.                                       |
+| Proof obligation | What the backend must show                                                                                                                                                                      |
+|------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Coverage         | Observation spans the full boundary, including attributable work in user code and in supporting services. The proof covers exceptional exits and fallback paths as well as ordinary completion. |
+| Fidelity         | The selected representation and measurement precision preserve the exact comparison.                                                                                                            |
+| Attribution      | The Flow keeps its consumption across delegated work. Independent Flows cannot gain or lose charges through reuse.                                                                              |
+| Enforcement      | The backend can prevent prohibited progress and preserve each required stop.                                                                                                                    |
+| Progress         | Each required decision can be made in time under permitted interference. Repeated checks cannot defer enforcement or conceal their own cost.                                                    |
 
-**Partial observation.** The backend may combine observations with proven bounds. Every
-history consistent with the evidence must yield the same required decision. For time this
-test concerns the accepted boundary measurement under Section 4.5. It does not demand proof
-of the exact physical duration. A missing observation cannot be treated as zero.
+**Evidence for a decision.** The backend may combine observations with proven bounds. At least
+one lawful execution must fit the evidence. For each decision, all such executions must agree
+on the required action and its effect at the boundary in question. Permission to incur a charge
+and permission to proceed afterward are separate decisions. For time, the comparison concerns
+the accepted boundary measurement under Section 4.5, even when the exact physical duration
+is uncertain.
 
-For a 100 MiB allowance, suppose the backend can prove only that the Flow has consumed
-between 94 and 96 MiB. Consider each proposed allocation separately.
+| Evidence                                                              | Permitted use                                                                          |
+|-----------------------------------------------------------------------|----------------------------------------------------------------------------------------|
+| The evidence admits different amounts but supports the same decision. | Make that decision within its proven scope. Keep the uncertainty in the report.        |
+| Compatible executions require different decisions.                    | Obtain stronger evidence before making the disputed decision.                          |
+| No execution fits the combined evidence.                              | Reject that combination. Retain independently valid evidence for unaffected judgments. |
+| A required observation is missing or has lost validity.               | Establish an adequate basis before relying on the claim. Never substitute zero.        |
 
-| Proposed allocation | What the evidence establishes                                                                         |
-|---------------------|-------------------------------------------------------------------------------------------------------|
-| 3 MiB               | Even the upper bound stays below the limit. This entry permits the allocation.                        |
-| 5 MiB               | The total could be below, at or above the limit. The backend needs stronger evidence before deciding. |
-| 7 MiB               | Even the lower bound would exceed the limit. Prevent the allocation and establish Budget Stop.        |
+For example, guaranteed ranges of 80–85 MiB and 90–95 MiB for the same total at the same
+boundary contradict each other. Neither averaging them nor choosing the larger range can
+establish a stop.
+
+**Partial observation.** Apply the 94–96 MiB range from Section 5.10 to a 100 MiB allowance.
+Consider each allocation separately. Assume no other charge can intervene and the Flow still
+has work to do after this allocation.
+
+| Proposed allocation | What the evidence establishes                                                                                                           |
+|---------------------|-----------------------------------------------------------------------------------------------------------------------------------------|
+| 3 MiB               | Even the upper bound stays below the limit. This entry permits the allocation.                                                          |
+| 4 MiB               | The allocation fits. Before any further progress, distinguish a total below the limit from exactly 100 MiB, which requires a stop here. |
+| 5 MiB               | The total could be below, at or above the limit. The backend needs stronger evidence before permitting the allocation or stopping it.   |
+| 7 MiB               | Even the lower bound would exceed the limit. Prevent the allocation and establish Budget Stop.                                          |
+
+Even a certain final result can leave the next decision open. Suppose instead that the Flow
+has consumed either 97 MiB or 98 MiB and requests 3 MiB. At 97 MiB it incurs the charge and
+stops at 100 MiB. At 98 MiB it must prevent the charge. Knowing the result will be `Stopped`
+does not establish which action to take.
 
 An upper bound alone cannot prove exhaustion merely because it reaches the limit. If the
 evidence establishes equality, Section 4.9 still requires the order of exhaustion and terminal
@@ -857,6 +1022,16 @@ plan preserves the following obligations.
 - Preserve the distinction between an independently established result and a pending joint proposal when a stop
   intervenes.
 
+**Timing of charges.** Work performed early counts even if its result is never needed. Repeating
+a calculation incurs any new charges. If a transformation replaces two allocations with one,
+account for that allocation at its actual boundary. The proof must cover the transformed paths,
+including any change in where a charge can precede a stop.
+
+The projected cost of an optimization still under consideration cannot establish a stop.
+For example, with 10 MiB left, the estimated 15 MiB cost of an optional precomputation
+cannot by itself prevent a required 5 MiB allocation. Section 4.9 applies to the actual
+next charge. The backend need not search every alternative or find the least expensive plan.
+
 ### 6.5. Observation Equality and Reuse
 
 Equality covers every distinction exposed by the requested Projection. Reference-bearing
@@ -873,7 +1048,8 @@ depends on the complete role selection. Neither conclusion follows from an uncha
 
 Before reuse, establish current correspondence and complete coverage for the requested
 observation under ADR-0075. A matching value cannot confer the old Version's authority or
-carry a prior Application's consumption into a fresh Flow.
+carry a prior Application's consumption into a fresh Flow. When a different dependency now
+supports the same value, any further use must rely on the current dependency.
 
 ---
 
@@ -908,7 +1084,7 @@ that establishes both time and memory stops.
 | Two branches share a buffer or allocate equal buffers separately.                             | Verify both totals in Section 4.7.2. Repeat with the order of the readers reversed.                                            |
 | A cached result outlives its producer's Flow.                                                 | Keep the original charge with the producer. Count any fresh allocation on a hit against the reader.                            |
 | Independent Flows race to start a shared calculation.                                         | Worker scheduling cannot determine which Flow incurs the charge. Reject a plan that needs an unavailable cooperation boundary. |
-| Partial evidence                                                                              | Exercise all three comparisons in Section 6.3. Include a clock reading compatible with both a timely result and a late one.    |
+| Partial evidence                                                                              | Exercise each comparison in Section 6.3. Include a clock reading compatible with both a timely result and a late one.          |
 | Two branches propose charges that fit separately but exceed the remaining allowance together. | Prevent the combined overrun even if both branches observed the same remaining amount.                                         |
 | Allocation followed by release                                                                | Consumption remains charged. Check independent Capacity results and simultaneous violations.                                   |
 | Stop during joint establishment                                                               | Preserve prior independent results and every stop. Prevent the pending joint change and any later dependent entry.             |
@@ -919,6 +1095,26 @@ that establishes both time and memory stops.
 | Measurement quality                                                                           | Check exact values and estimates with unknown uncertainty. Reject claims of complete coverage based on partial data.           |
 | Timing uncertainty                                                                            | Reproduce Section 4.5. An invalid required reading cannot authorize completion or prove a violation.                           |
 | Interrupted observation                                                                       | Preserve an established stop across a crash. Do not fabricate a complete result.                                               |
+
+For concurrent executions, compare the decisions at each affected boundary with the governing
+Contract. Check the evidence independently of the calculation being verified. A final balance can
+hide an omitted charge if another charge of equal size was counted twice.
+
+| Interference or change                                | Required check                                                                                                                                        |
+|-------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Readers observe different intermediate totals.        | Exercise Section 4.7.4. Reject combinations that cannot belong to one execution, such as reporting a superseded total as the final amount.            |
+| A branch hands off accounting while another reads.    | Moving a recorded charge cannot create a temporary gap or duplicate in an authoritative observation. Exercise delayed and repeated reports.           |
+| A wait follows a valid time reading.                  | Combine it with a current memory reading. Require both to apply at the effect boundary.                                                               |
+| The same total has conflicting bounds.                | Reject the combination in Section 6.3. Keep independent evidence for other judgments.                                                                 |
+| Two reports cover shared work.                        | Reproduce the exact total and the range in Section 5.10. Verify that a tighter estimate cannot change a previously established judgment.              |
+| A request returns after a replacement attempt starts. | Preserve the old charge without giving the old attempt authority over the new result. Repeat across distinct Applications using the same storage.     |
+| Charge order changes.                                 | Compare both orders in Section 4.7.7. Reject a reversal that rewrites a prior judgment. Allow reordering when all required observations agree.        |
+| A necessary order is missing.                         | Verify that the use cannot proceed on an invented priority and that the missing order creates no stop.                                                |
+| Shared work loses one consumer.                       | Check the remaining consumer's entitlement independently. Then stop the Application and verify that no branch can establish a later dependent effect. |
+| Two stop conditions compete.                          | Reverse notification order. Preserve both independent causes at one boundary and distinguish a charge never reached from one prevented.               |
+| Interruption occurs before final accounting.          | Vary whether a branch can still incur a charge or can only report an earlier one. Check stop effectiveness and finality separately.                   |
+| A calculation fails after an indirect allocation.     | Include that charge through fallback and retry. Verify evidence preservation and cleanup with no normal allowance left.                               |
+| An optional calculation moves earlier.                | Distinguish its projected cost from work actually performed. Compare a real change in allocations with mere grouping of reports.                      |
 
 Compare complete and restricted observations against the same coherent source. Check that
 the two absence dependencies in Section 6.5 invalidate independently. Compare reused results
