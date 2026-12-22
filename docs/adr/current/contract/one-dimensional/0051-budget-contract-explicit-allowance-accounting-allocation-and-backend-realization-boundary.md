@@ -68,9 +68,9 @@ supplies a missing user Budget. A heap limit or a worker count carries no Budget
 
 ### 3.2. V1 Decisions
 
-The optional `budget` slot in an Operation Manifest selects one Budget declaration. **The limit
-covers the entire Interaction**, including work before Operation entry and after the implementation
-returns.
+Each Operation requires an explicit Budget selection in its applicable World. A selected Budget limits the **entire
+Interaction**, including work before Operation entry and after the implementation returns.
+Section 5 specifies how to declare that no Budget applies.
 
 | Question                                          | V1 decision                                                             |
 |---------------------------------------------------|-------------------------------------------------------------------------|
@@ -110,30 +110,16 @@ The call relationship alone gives neither Flow access to the other's allowance.
 
 ### 4.2. Canonical Material and Uniqueness
 
-Each canonical Budget entry preserves the following meaning.
+A Budget Definition owns one set of **Allowance Entries**. Each Entry limits one quantity
+by an exact amount. The Definition must contain at least one Entry and may limit each quantity
+at most once. Repeating a limit in equivalent units still violates uniqueness.
 
-```text
-Budget identity
-exact Interaction subject
-quantity
-allowance magnitude
-allowance unit
-applicable Contract World
-```
+Binding determines the Interaction to which the Definition applies. Within one Contract World,
+at most one Entry may govern each `(Interaction, quantity)` pair. Two separate selections for
+one Interaction conflict even when they would limit different quantities.
 
-The subject fixes the measurement boundary. The quantity determines what is observed. Equivalent
-exact units must yield the same canonical allowance after conversion.
-
-Within one applicable Contract World, **at most one entry may govern each
-`(Interaction, quantity)` pair**. Even two equal allowances for the same pair conflict.
-
-```text
-CalculateInteraction + Relative Elapsed Time = 10 ms
-CalculateInteraction + Relative Elapsed Time = 15 ms
-```
-
-These entries prevent compilation. A memory limit for the same Interaction can coexist with a
-single time limit. Another Interaction may declare its own time limit.
+Several Interactions may select the same Definition. Each selection retains its own attribution
+and each new Flow receives the full declared allowance.
 
 ### 4.3. Subject Boundaries
 
@@ -161,8 +147,8 @@ remains external under ADR-0059 Section 4.10.
 ### 4.4. Allowance Magnitude and Units
 
 An allowance pairs one exact non-negative magnitude with one exact unit. Zero permits no consumption
-of that quantity. Explicit Absence leaves the pair unconstrained by Budget. A missing or unresolved
-reference cannot establish that absence.
+of that quantity. A quantity omitted from a complete Definition has no limit under that Budget.
+An unresolved Entry cannot establish omission.
 
 Kontrakt applies its deterministic exact-number rules to the source literal. A host floating-point
 approximation cannot determine the limit.
@@ -254,6 +240,12 @@ If two branches run concurrently for the same 8 ms, those 8 ms contribute once t
 of the Flow. Adding their durations would measure a different quantity. An absolute timestamp
 cannot serve as an allowance.
 
+Under ADR-0082 §3.11, the comparison in Section 4.9 uses the measurement accepted for the
+relevant boundary. Uncertainty in the physical duration changes neither the allowance nor the
+accepted value. For example, a terminal measurement of 99.98 ms satisfies a 100 ms time limit
+even if a guaranteed error bound of ±0.05 ms leaves open a physical duration above 100 ms.
+The report must preserve that distinction.
+
 ### 4.6. Memory Use
 
 `Memory Use` accumulates allocation charges attributable to the Flow. Releasing memory or collecting
@@ -336,10 +328,10 @@ allowance, create a new stop condition or assign part of the allowance to a stag
 
 ### 4.8. Compilation Failure
 
-Kontrakt must reject a Budget before producing an executable artifact if any of the following holds.
+Compilation must fail before producing an executable artifact if any of the following holds.
 
 - A required part of the declaration is missing or invalid.
-- The selected subject does not match the Interaction governed by the slot.
+- Selection does not resolve lawfully for the exact Interaction in the applicable World.
 - More than one entry claims authority over the same pair under Section 4.2.
 - The declared material is contradictory or proves that the allowance cannot be satisfied.
 - The selected backend cannot preserve the obligation under Section 6.3.
@@ -351,6 +343,9 @@ the required correction. V1 has no runtime `Budget Refusal` and no fallback to a
 ### 4.9. Budget Stop
 
 Each allowance is an **inclusive maximum**. The same comparison governs both V1 quantities.
+For time, apply Section 4.5 at the actual establishment boundary. An invalid or unavailable
+required reading establishes neither compliance nor a violation. Without sufficient evidence
+the machine cannot authorize dependent progress or infer a `Budget Stop`.
 
 | Established condition                                                        | Budget decision                                                   |
 |------------------------------------------------------------------------------|-------------------------------------------------------------------|
@@ -438,7 +433,8 @@ Section 8 separates these limits on the current authoring surface from possible 
 
 ## 5. V1 User Authoring API and Processing Boundary
 
-In each applicable Contract World the slot selects one exact source symbol or has Explicit Absence.
+Java and Kotlin authors use the same declarative Budget DSL. The IDL selects the declaration
+by its exact source symbol. Write `budget none` to select Explicit Absence.
 The following IDL excerpt shows only the Budget selection for `calculate`.
 
 ```text
@@ -452,139 +448,335 @@ interface CalculateContract {
 }
 ```
 
-The position of the line inside `flow` carries no execution order. Each entry in `CalculateBudget`
-must identify the Interaction exposed for this Operation by `CalculateContract`. The slot supplies
-no missing subject and cannot redirect an entry that names a different Interaction.
+The slot identifies the Interaction exposed for `calculate`. Its position inside `flow` carries
+no execution order. Authors need no separate Interaction handle.
 
-### 5.1. Kotlin Budget Declaration
+### 5.1. Budget Declaration
 
-The selected V1 Kotlin source is one uninstantiable class. Each direct nested entry class declares one exact Budget
-entry inside that selected Budget source.
+```text
+budget CalculateBudget {
+    version Stable
 
-```kotlin
-package example.calculate.contract
-
-import io.kontrakt.contract.budget.Mebibytes
-import io.kontrakt.contract.budget.MemoryUse
-import io.kontrakt.contract.budget.Milliseconds
-import io.kontrakt.contract.budget.RelativeElapsedTime
-
-class CalculateBudget private constructor() {
-
-    class InteractionElapsed private constructor(
-        subject: CalculateInteraction,
-        quantity: RelativeElapsedTime,
-        allowance: Milliseconds = Milliseconds(100),
-    )
-
-    class InteractionMemory private constructor(
-        subject: CalculateInteraction,
-        quantity: MemoryUse,
-        allowance: Mebibytes = Mebibytes(4_096),
-    )
+    time = 100 ms
+    memory = 256 MiB
 }
 ```
 
-`CalculateInteraction` represents the exact frontend handle of the selected Interaction. Each entry
-class must also be uninstantiable. Kontrakt reads both levels without executing a constructor.
+Declare exactly one Version for the whole Budget under ADR-0053. Write only the quantities to
+limit. The quantity keyword identifies its Entry, so an author can refer to `CalculateBudget.time`
+where another Contract permits an Entry reference. Entries have no independent names or Versions.
 
-The three non-property constructor parameters carry exactly four coordinates.
+| Keyword  | Budget quantity       | Allowance                                        |
+|----------|-----------------------|--------------------------------------------------|
+| `time`   | Relative Elapsed Time | A fixed Duration under ADR-0082                  |
+| `memory` | Memory Use            | A cumulative allocation amount under Section 4.6 |
 
-| Source evidence                                        | Resolved meaning         |
-|--------------------------------------------------------|--------------------------|
-| Exact type of `subject`                                | The governed Interaction |
-| Exact type of `quantity`                               | The resource quantity    |
-| Exact type of `allowance`                              | The unit                 |
-| Numeric source literal in the typed default expression | The magnitude            |
+A declaration can limit just one quantity.
 
-The entry class gives other Contract frontends a nominal source symbol they may reference when their
-binding laws allow it. Such a reference must resolve to canonical Budget material. Renaming the entry
-while preserving its resolved coordinates and references does not change its meaning.
+```text
+budget FastBudget {
+    version Stable
 
-### 5.2. Typed Allowance Literal
-
-Only `allowance` has a default expression. It must pair the declared Kontrakt unit type with the
-same unit symbol applied to one numeric source literal. Section 4.4 governs the exact value.
-
-These are alternative constructor parameter fragments.
-
-```kotlin
-allowance: Milliseconds = Milliseconds(100)
-allowance: Mebibytes = Mebibytes(256)
-allowance: Seconds = Seconds(1.5)
-allowance: Microseconds = Microseconds(2.5e3)
+    time = 1.5 ms
+}
 ```
 
-The frontend reads the literal directly. It does not execute the unit constructor or apply Kotlin
-default-argument semantics.
+`FastBudget` leaves memory unconstrained. Writing `memory = 0 B` would prohibit any positive
+allocation charge. The spelling `none` belongs to the IDL slot only.
 
-| Rejected fragment                                     | Reason                                          |
-|-------------------------------------------------------|-------------------------------------------------|
-| `allowance: Milliseconds`                             | Missing typed default expression.               |
-| `allowance: Milliseconds = Milliseconds(BASE)`        | A named value replaces the literal.             |
-| `allowance: Milliseconds = Milliseconds(50 + 50)`     | Arithmetic replaces the literal.                |
-| `allowance: Milliseconds = Milliseconds(readLimit())` | A call supplies the value.                      |
-| `allowance: Milliseconds = Milliseconds(-1)`          | The magnitude is negative.                      |
-| `allowance: Milliseconds = Seconds(1)`                | The declared and supplied unit symbols differ.  |
-| `val allowance: Milliseconds = Milliseconds(100)`     | A constructor property would introduce storage. |
+### 5.2. Allowance Literals
 
-Neither a name such as `allowance_100` nor a type such as `Milliseconds100` establishes a magnitude.
+Write an exact numeric literal followed by an explicit unit. Unit symbols are case-sensitive.
+Use the common Kontrakt unit meanings within the vocabulary of Section 4.4. For example, `ms`
+denotes Milliseconds and `MiB` denotes Mebibytes. No default unit or magnitude applies.
+
+| Entry                | Interpretation                                                                          |
+|----------------------|-----------------------------------------------------------------------------------------|
+| `time = 2.5e3 ms`    | Exactly 2.5 seconds.                                                                    |
+| `memory = 4_096 MiB` | Exactly 4 GiB. Underscores between digits group them for readability.                   |
+| `time = 0.1 ns`      | An exact fraction of an admitted unit. The backend still owes the proof in Section 6.3. |
+| `time = 100`         | Invalid. The unit is missing.                                                           |
+| `memory = 5 ms`      | Invalid. The resolved unit measures time.                                               |
+| `time = BASE + 1 ms` | Invalid. The magnitude must be a literal.                                               |
 
 ### 5.3. Flat Declaration Law
 
-The Manifest selects only the outer Budget class. That class contains only direct entry classes.
-They form one flat set with no second membership declaration.
+Braces delimit a Budget. Each Entry uses `=` to declare the maximum. Neither commas nor
+semicolons are required. Declaration order carries no Budget meaning. Section 4.2 governs
+cardinality. An Entry cannot contain another Entry or occupy the Budget slot on its own.
+
+### 5.4. Authoring Boundary
+
+Only the Version declaration and literal Entries belong in the body. A host class cannot
+supply Budget material through its structure or metadata. Executable expressions and runtime
+configuration cannot supply a limit. Authors provide no accounting calls or enforcement callbacks.
+
+### 5.5. IDL Selection and World Correspondence
+
+Without a named Policy, the Operation Manifest supplies the selection for the static World.
+With named Policies, resolve that Operation's selection independently in each Policy World
+under ADR-0054. A World may select a different Budget for the same Interaction. No World can
+inherit a missing selection or combine two sources of authority.
+
+| Authored selection                                         | Required treatment                                                           |
+|------------------------------------------------------------|------------------------------------------------------------------------------|
+| `budget CalculateBudget`                                   | Resolve exactly one target for the Interaction identified by the IDL.        |
+| `budget none`                                              | Record Explicit Absence. No Budget Binding or Application follows.           |
+| Missing line or unresolved name                            | The required selection is incomplete.                                        |
+| Repeated selection, including a selection alongside `none` | Reject the conflict even if repeated references denote the same declaration. |
+
+Preserve the IDL's exact overload correspondence under ADR-0088. Adding an overload cannot
+redirect an existing selection. Neither a method name alone nor a generated JVM signature
+supplies the Interaction identity.
+
+### 5.6. Resolved Budget HIR
+
+**Allowance Entries** determine the local Definition meaning. Resolve each quantity and its
+exact allowance before exposing the Candidate. The example below shows the full Candidate
+for Section 5.1. Reference labels in this section are local to the examples.
 
 ```text
-CalculateBudget
-    InteractionElapsed
-    InteractionMemory
+Resolved Budget Definition Candidate
+    BudgetDefinitionCandidateRef    B1
+    Authority                       CalculateBudget
+    Version Candidate               CalculateBudget / Stable
+
+    Entries
+        Relative Elapsed Time
+            100 Milliseconds
+        Memory Use
+            256 Mebibytes
 ```
 
-An entry is one row of the selected declaration. It cannot be selected as an independent Contract
-or contain another entry. Its only declaration is the constructor specified in Sections 5.1–5.2.
-Additional parameters and defaults on `subject` or `quantity` are invalid.
+The DSL spellings remain available as provenance. They add no second quantity coordinate.
+Preserve every resolved declaration until judgment. For example, `time = 100 ms` and
+`time = 0.1 s` in one body yield two occurrences of the same allowance. A keyed lookup that
+keeps only one would conceal the conflict.
 
-### 5.4. Prohibited Authoring Authority
+A fully read body containing only its Version has zero Entries. Incomplete acquisition cannot
+establish that fact. An unknown unit leaves the affected Candidate unresolved. Recovery material
+cannot fill the gap or invalidate independent complete Candidates.
 
-Kontrakt rejects every member outside the flat declaration form and every expression outside
-the typed literal in Section 5.2.
-
-| Area       | Excluded sources of authority                                                                                            |
-|------------|--------------------------------------------------------------------------------------------------------------------------|
-| Storage    | Constructor properties declared with `val` or `var`, fields and property initializers.                                   |
-| Metadata   | Annotations and their arguments. Class or package names cannot substitute for symbol resolution.                         |
-| Structure  | Inheritance, subtype discovery and structural matching. Membership wrappers and recursive composition are invalid.       |
-| Behavior   | Functions, callbacks or lambdas. Control flow and mutable state are prohibited.                                          |
-| Resolution | Overload-based meaning, package scanning and reflection order.                                                           |
-| Runtime    | Instances, registration and dynamic lookup. Environment reads and backend configuration cannot supply Contract material. |
-
-### 5.5. Refinement and Erasure
+The selecting IDL subject owns the following relation under ADR-0071 §4.13. The Interaction
+label abbreviates the exact resolved subject.
 
 ```text
-Operation Manifest Budget selection
-    -> exact Budget source and direct entry symbols
-    -> resolved entry coordinates and Interaction correspondence
-    -> validation and establishment
-    -> canonical Budget Contract in the applicable World
-    -> backend capability proof
-    -> lowered enforcement
+IDL Binding Candidate
+    Selecting Interaction           CalculateContract.calculate
+    Role                            budget
+    Target                          BudgetDefinitionCandidateRef B1
 ```
 
-Resolution must preserve all entries for judgment, including conflicting ones. Completing a
-resolved Candidate does not grant Budget authority. The applicable judgments establish the
-declaration and its correspondence to the selected Interaction (ADR-0063 and ADR-0071).
+Each selection retains its own Binding Candidate. The target can be shared when its full
+Definition meaning and qualification agree. The target carries no selecting Interaction or
+applicable World. No additional Budget Binding Candidate type is required.
 
-Kontrakt must resolve every reference to an entry symbol before it erases the following host
-material from the Contract representation.
+Selection grants a role. Resolution supplies candidate meaning. Only the applicable judgments
+can establish the Definition and its use. The backend must qualify that use before lowering
+enforcement. No host declaration or runtime unit object supplies Contract identity.
 
-- The selected host class and direct entry class names
-- Private constructors and their source parameters
-- Kotlin default-argument machinery and the typed-literal call shape
-- Runtime unit objects
+### 5.7. Resolved HIR Candidate Protocol
 
-Canonical identity and the applicable World must follow from established material. Users do not
-implement Budget through reporting calls or supply an enforcement callback.
+| Projection                  | Complete observation                                                              |
+|-----------------------------|-----------------------------------------------------------------------------------|
+| Budget Definition Candidate | The exact Candidate Reference and its qualification with every resolved Entry.    |
+| Budget Quantity Selection   | The complete set of resolved quantities with the number of declarations for each. |
+| Budget Allowance Candidate  | Every allowance for one specified quantity, including equal repetitions.          |
+
+The latter two observations refer to the exact current Candidate. Equality compares the full
+declared scope of the observation. Order is immaterial, but multiplicity must agree. An empty
+match requires complete coverage of the requested quantity.
+
+Use the common IDL Binding Candidate Projection for the exact selection relation. The IDL
+subject's Budget Role Selection exposes the selected Binding Candidate Reference or Explicit
+Absence. Missing or conflicting selections cannot masquerade as a completed single choice.
+
+Only coherent observations of sealed HIR may enter Establishment. ADR-0071 governs visibility
+and evolution. An unsupported extension that could change an Entry cannot be ignored to
+present a smaller, apparently complete declaration.
+
+### 5.8. Definition Establishment and Identity
+
+Budget judges one complete Candidate under its Owning Authority and the Version Binding
+corresponding to the resolved Version coordinate. Section 5.7 must supply all required meaning
+without reopening source. V1 requires no separate Definition-time Required Basis or
+Applicability judgment. No arbitration is needed.
+
+| Judgment                | Responsibility                                                                                                                              |
+|-------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
+| Budget Definition       | Check the complete Entry set under Sections 4.2 and 4.4. Establish the entire Definition or refuse it with the implicated declarations.     |
+| Binding and Composition | Qualify the exact use under Section 5.5. A lawful Definition alone authorizes no Interaction to use it.                                     |
+| Backend capability      | Prove that the selected use can be enforced under Section 6.3. Failure prevents artifact production without making the Definition unlawful. |
+
+An unresolved prerequisite prevents the dependent judgment from entering. Preserve its source
+failure and any independently established results. If trust is lost during judgment, preserve
+the uncertainty. Neither case creates a Budget Definition Refusal.
+
+```text
+Established Budget Definition
+    Definition Reference            D1
+    Owning Authority                CalculateBudget
+    Version Binding                 CalculateBudget / Stable
+
+    Entries
+        Relative Elapsed Time       100 Milliseconds
+        Memory Use                  256 Mebibytes
+```
+
+One Budget Authority owns one Definition per Version. The exact Version Binding under that
+Authority suffices to identify it. No additional local coordinate is needed. Establishment
+creates the authoritative reference independently of the HIR Candidate Reference.
+
+The Canonical Contract World exposes the entire established Definition. An Entry is addressed
+by its Definition Reference and quantity. Resolve source references before erasing their
+spelling. A missing quantity has no Entry Reference.
+
+| Change within one Authority                        | Effect on Definition meaning                               |
+|----------------------------------------------------|------------------------------------------------------------|
+| Reorder Entries or replace `1 GiB` with `1024 MiB` | No change. Exact conversion preserves the allowance.       |
+| Replace `1 MB` with `1 MiB`                        | The amount changes. A different Version is required.       |
+| Add or remove a quantity, or change a limit        | The Definition changes and requires a different Version.   |
+| Change the selecting Interaction or World          | Requalify the use. The Definition itself is unchanged.     |
+| Change the measurement implementation              | Requalify the backend. The Definition itself is unchanged. |
+
+Even equal Entry sets cannot merge distinct Authorities or Versions. ADR-0053 governs history.
+
+### 5.9. Budget Use and Application
+
+**Budget Use** identifies the established relation available before execution. **Budget
+Application** identifies one actual Flow governed by that use. Existing IDL and Composition
+relations supply the correspondence. These observations require no separate runtime objects.
+
+```text
+Budget Use
+    Use                             U1
+    Interaction                     CalculateContract.calculate
+    Applicable World                Normal
+    Budget Definition               D1
+
+Budget Application
+    Application                     A1
+    Actual Flow                     F1
+    Budget Use                      U1
+```
+
+Each Application retains its exact use throughout the Flow. A later World change cannot rewrite
+that attribution. A second Flow under U1 has a distinct Application even when all measured
+amounts agree. Individual observations do not create additional Budget Occurrences.
+
+### 5.10. Consumption Measurement
+
+For every declared quantity, Kontrakt must measure actual consumption as accurately and precisely
+as the qualified realization permits. This obligation applies to ordinary completion and to
+stops. Preserve useful measurement evidence even when a coarser bound suffices for enforcement.
+Account for interference and delay introduced by observation itself.
+
+| Question                        | What the measurement must convey                                                               |
+|---------------------------------|------------------------------------------------------------------------------------------------|
+| What was measured?              | Identify the Application and quantity at the relevant boundary.                                |
+| How much was consumed?          | Give the supported amount or range with its unit. Distinguish an exact value from an estimate. |
+| What did the observation cover? | Identify any excluded work. A partial observation cannot be reported as the Flow total.        |
+| How uncertain is the result?    | State the supported uncertainty and its basis. Mark unknown contributions honestly.            |
+| When is it valid?               | Preserve the conditions under which the evidence supports the claim.                           |
+
+An estimate may accompany a guaranteed bound. Label each according to what it establishes.
+A statistical interval cannot stand in for a guarantee. Instrument resolution alone supplies
+no error bound. Apply ADR-0082 §§3.1.7–3.1.8 to time and retain the evidence distinctions of
+ADR-0060 §4.8 where relevant.
+
+For example, an estimate of 128 MiB covering only JVM heap allocations with unknown error
+can inform a report. It cannot prove the complete Flow charge. If a measurement is unavailable,
+expose that limitation. Never substitute zero or report the cost of work removed by optimization.
+
+Measurement quality and coverage must remain observable with the amount. This obligation does
+not require an allocation log or permanent storage. Diagnostic Retention and Profiling Publication
+govern what is kept or disclosed.
+
+### 5.11. Budget Occurrence
+
+An Application identifies one Budget Occurrence from entry. Its Established Occurrence Material
+exists only when Budget can establish the final result for that Application.
+
+| Result      | Condition                                                                                                                      |
+|-------------|--------------------------------------------------------------------------------------------------------------------------------|
+| `Satisfied` | The Flow ended in compliance with every declared limit. An Input refusal or another Contract's failure can still end the Flow. |
+| `Stopped`   | At least one `Budget Stop` ended the Flow. Preserve each independently established stop under Section 4.9.                     |
+
+A live counter is not a final result. A crash that leaves the outcome indeterminate establishes
+neither result. Any stop already established remains attributable even if the complete Occurrence
+cannot be established.
+
+The examples use D1 from Section 5.8. A2 identifies a second Application under U1. Both examples assume
+complete coverage and a qualified measurement basis. The Application references carry the
+determining context and the measurements retain their validity conditions under Section 5.10.
+
+```text
+Established Budget Occurrence
+    Occurrence Reference            BO1
+    Applied Definition              D1
+    Application                     A1
+    Result                          Satisfied
+
+    Consumption
+        Relative Elapsed Time       82.35 ms
+            Guaranteed Error Bound  ±0.03 ms
+        Memory Use                  64 MiB
+            Measurement             Exact
+```
+
+```text
+Established Budget Occurrence
+    Occurrence Reference            BO2
+    Applied Definition              D1
+    Application                     A2
+    Result                          Stopped
+
+    Consumption
+        Relative Elapsed Time       74.21 ms
+            Guaranteed Error Bound  ±0.03 ms
+        Memory Use                  240 MiB
+            Measurement             Exact
+
+    Budget Stop
+        Quantity                    Memory Use
+        Prevented Charge            32 MiB
+```
+
+BO2 consumed 240 MiB. The proposed allocation would have exceeded 256 MiB, so it contributes
+nothing to the total. Reporting 272 MiB would overstate consumption. Occurrence Material stays
+outside the Definition World under ADR-0063 §10.5.
+
+### 5.12. Established Semantic Protocol
+
+The following observations use ADR-0063 §11. A consumer may request a narrow observation
+without materializing the complete Definition or Occurrence. Each row specifies what must
+remain observable, independently of storage layout.
+
+| Definition Projection     | Complete observation                                                                                                                     |
+|---------------------------|------------------------------------------------------------------------------------------------------------------------------------------|
+| Budget Definition         | The exact Definition Reference with the full meaning and qualification in Section 5.8.                                                   |
+| Budget Quantity Selection | The complete set of quantities limited by that Definition.                                                                               |
+| Budget Entry              | The exact Definition Reference and selected quantity with its allowance. A negative answer requires complete coverage for that quantity. |
+| Budget Allowance Value    | The quantity and exact allowance alone, where an Entry exists.                                                                           |
+
+Budget Use exposes the established direct relation in Section 5.9. Budget Application exposes
+the corresponding actual use, including its Flow. Equality preserves every exposed relation.
+A consumer can observe the Application before any final result exists.
+
+| Occurrence Projection | Complete observation                                                                                                                             |
+|-----------------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
+| Budget Occurrence     | The exact Occurrence Reference with its applied Definition, determining Application and complete established outcome under Section 5.11.         |
+| Budget Result         | The final result for the exact Occurrence. No result is inferred from the absence of a stop.                                                     |
+| Budget Consumption    | The Section 5.10 measurement for one quantity of the exact Occurrence, including its quality and limitations.                                    |
+| Budget Stop           | The established stop for the specified Application and quantity with its deciding evidence. Distinguish any prevented charge under Section 4.10. |
+
+A stop can be observed through its Application before a complete Occurrence result is available.
+A shared evidence record may support multiple observations. A consumer cannot combine the
+measurement of one Flow with the outcome of another.
+
+V1 exposes no live remaining-allowance API to user code. Internal enforcement may access current
+accounting state. Consumers derive utilization and aggregate statistics from authorized evidence.
+Those calculations and recommendations belong to the consumers.
 
 ---
 
@@ -599,9 +791,12 @@ observation.
 
 ### 6.2. Pipeline Control
 
-Kontrakt may place guards wherever the lowered pipeline can enforce Section 4.9. A generated
-function boundary does not determine when to start or stop measuring. Moving a callback or
-changing the lifetime of an allocator cannot move the Contract boundary either.
+Kontrakt may place guards wherever the lowered pipeline can enforce Section 4.9. The result path
+must check the relevant boundary directly. Waiting for a timeout notification cannot protect
+that boundary. A later reading cannot invalidate a result already lawfully established.
+
+A generated function boundary does not determine when to start or stop measuring. Moving a
+callback or changing the lifetime of an allocator cannot move the Contract boundary either.
 
 A JVM backend may be unable to interrupt arbitrary user code at an exact instant. It must still
 prevent a stopped passage from establishing later Contract-visible consequences. Discarding a
@@ -621,9 +816,10 @@ For each selected entry the backend must establish that it can meet all of the f
 | Attribution      | The Flow keeps its consumption across delegated work. Independent Flows cannot gain or lose charges through reuse. |
 | Enforcement      | The backend can prevent prohibited progress and preserve each required stop.                                       |
 
-**Partial observation.** The backend may combine observations with proven bounds. At each
-required decision, the evidence must establish the same outcome for every consumption history
-still consistent with it. A missing observation cannot be treated as zero.
+**Partial observation.** The backend may combine observations with proven bounds. Every
+history consistent with the evidence must yield the same required decision. For time this
+test concerns the accepted boundary measurement under Section 4.5. It does not demand proof
+of the exact physical duration. A missing observation cannot be treated as zero.
 
 For a 100 MiB allowance, suppose the backend can prove only that the Flow has consumed
 between 94 and 96 MiB. Consider each proposed allocation separately.
@@ -661,6 +857,24 @@ plan preserves the following obligations.
 - Preserve the distinction between an independently established result and a pending joint proposal when a stop
   intervenes.
 
+### 6.5. Observation Equality and Reuse
+
+Equality covers every distinction exposed by the requested Projection. Reference-bearing
+observations preserve exact identity. Budget Allowance Value compares only the quantity and
+exact amount. Equal numbers in different quantities do not agree.
+
+Suppose a new Version raises only the memory limit. A pure time conversion can reuse its
+result after validating the current time value. A diagnostic identifying the old Version
+cannot be reused unchanged. Recheck any plan that depended on the previous memory limit.
+
+A plan that omits memory guards because memory was undeclared depends on that absence.
+It must verify that no memory Entry has appeared. A plan relying on `budget none` instead
+depends on the complete role selection. Neither conclusion follows from an unchanged time limit.
+
+Before reuse, establish current correspondence and complete coverage for the requested
+observation under ADR-0075. A matching value cannot confer the old Version's authority or
+carry a prior Application's consumption into a fresh Flow.
+
 ---
 
 ## 7. Verification
@@ -669,16 +883,16 @@ The verifier must check the complete declaration against its selected Interactio
 capabilities of the chosen backend. The following cases distinguish errors that can otherwise
 produce plausible results.
 
-| Check                   | Required coverage                                                                                                                                        |
-|-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Selection               | One valid source and Explicit Absence. Reject an unresolved selection, a second selection and a former Interface-wide Budget binding.                    |
-| Subject                 | Reject a different Interaction even in the same Interface. Also reject a cross-Interface target, an individual 1D target and an implementation lifetime. |
-| Source form             | Check the complete constructor shape and every exclusion in Sections 5.1–5.4. Reject a property even when its literal is valid.                          |
-| Uniqueness              | Reject duplicate pairs under different entry names, including equal values in different units. Permit time and memory together.                          |
-| Units                   | Exercise every V1 family in Section 4.4. Check exact conversions and distinguish decimal from binary byte units.                                         |
-| Magnitudes              | Cover zero and finite decimal and scientific literals. Reject negative or non-finite material and hidden value acquisition.                              |
-| Time vocabulary         | Reject sub-nanosecond authoring on the V1 JVM frontend and contextual periods in elapsed-time entries.                                                   |
-| Unsupported obligations | Reject insufficient observation or enforcement before producing an executable artifact.                                                                  |
+| Check                   | Required coverage                                                                                                                                                         |
+|-------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Selection               | Check one valid selection and explicit `budget none`. Reject missing, unresolved or repeated selections and the former Interface-wide placement.                          |
+| Subject                 | Preserve overload correspondence. Reject a redirected use even within one Interface. Reject cross-Interface targets, individual 1D subjects and implementation lifetimes. |
+| Source form             | Require one Version. Exercise Sections 5.1–5.4, including a Version-only body and invalid unit expressions.                                                               |
+| Uniqueness              | Preserve equal repetitions in different units until judgment. Reject duplicates without losing evidence. Permit time and memory together.                                 |
+| Units                   | Exercise every V1 family in Section 4.4. Check exact conversions and distinguish decimal from binary byte units.                                                          |
+| Magnitudes              | Cover zero and finite decimal and scientific literals. Reject negative or non-finite material and hidden value acquisition.                                               |
+| Time vocabulary         | Reject units smaller than Nanoseconds and contextual periods. Test a fractional nanosecond separately from unit admission.                                                |
+| Unsupported obligations | Reject insufficient observation or enforcement before producing an executable artifact.                                                                                   |
 
 For each quantity, verify completion below and exactly at the limit. Reaching the allowance first
 must stop the Flow. Test an allocation larger than the remaining allowance. Also test a single observation
@@ -699,6 +913,16 @@ that establishes both time and memory stops.
 | Allocation followed by release                                                                | Consumption remains charged. Check independent Capacity results and simultaneous violations.                                   |
 | Stop during joint establishment                                                               | Preserve prior independent results and every stop. Prevent the pending joint change and any later dependent entry.             |
 | Late physical completion                                                                      | No later movement or successful Publication escapes. Diagnostic evidence distinguishes partial work from success.              |
+| One Definition selected twice in distinct Interactions                                        | Verify distinct uses and independent Applications. Repeat with different selections in two Worlds.                             |
+| Input refusal within all limits                                                               | Verify `Satisfied` without inferring Interaction success.                                                                      |
+| Prevented allocation                                                                          | Reproduce BO2 in Section 5.11. Verify the reported total and the separate prevented charge.                                    |
+| Measurement quality                                                                           | Check exact values and estimates with unknown uncertainty. Reject claims of complete coverage based on partial data.           |
+| Timing uncertainty                                                                            | Reproduce Section 4.5. An invalid required reading cannot authorize completion or prove a violation.                           |
+| Interrupted observation                                                                       | Preserve an established stop across a crash. Do not fabricate a complete result.                                               |
+
+Compare complete and restricted observations against the same coherent source. Check that
+the two absence dependencies in Section 6.5 invalidate independently. Compare reused results
+with clean recomputation after a Version change and after an equivalent unit conversion.
 
 Backend conformance must compare optimized and unoptimized realizations under Section 6.4.
 Generated fixtures and property-based tests should exercise both the closed Contract material and
@@ -723,14 +947,14 @@ control or backpressure.
 
 **Other open decisions**
 
-| Area        | Deferred work                                                                                                                         |
-|-------------|---------------------------------------------------------------------------------------------------------------------------------------|
-| Frontend    | Java parity and the spelling of Explicit Absence. The public spelling and generation of Interaction subject handles also remain open. |
-| Identity    | Canonical identity bytes and Version qualification.                                                                                   |
-| Quantities  | Additional machine-resource profiles.                                                                                                 |
-| Realization | The exact JVM proof for `Memory Use`. Backend APIs and enforcement across several runtimes remain open.                               |
-| Reporting   | Profiling Publication shape and Diagnostic linkage.                                                                                   |
-| Failure     | Mapping Budget results into the common Failure model.                                                                                 |
+| Area                  | Deferred work                                                                                               |
+|-----------------------|-------------------------------------------------------------------------------------------------------------|
+| Coordinated alignment | Update the selection rules in ADR-0046 and ADR-0047. Align the examples in ADR-0052, ADR-0067 and ADR-0071. |
+| Identity              | Physical encoding of canonical identity bytes.                                                              |
+| Quantities            | Additional machine-resource profiles.                                                                       |
+| Realization           | The exact JVM proof for `Memory Use`. Backend APIs and enforcement across several runtimes remain open.     |
+| Reporting             | Profiling Publication shape and Diagnostic linkage.                                                         |
+| Failure               | Mapping Budget results into the common Failure model.                                                       |
 
 ---
 
