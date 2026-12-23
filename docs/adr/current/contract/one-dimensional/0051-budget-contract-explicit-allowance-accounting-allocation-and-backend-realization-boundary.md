@@ -1258,22 +1258,4 @@ control or backpressure.
 | Reporting             | Profiling Publication shape and Diagnostic linkage.                                                         |
 | Failure               | Mapping Budget results into the common Failure model.                                                       |
 
----
 
-## 9. Consequences
-
-### Positive
-
-The author can bound a complete call without predicting how often the implementation visits each
-part of the pipeline. The same declaration remains usable when Kontrakt changes the execution plan.
-
-### Negative
-
-A valid declaration may rule out a backend that cannot control enough of the execution. The slot
-also gives the author no way to assign a separate limit to one stage.
-
-### Neutral
-
-A server can receive many individually compliant calls whose combined demand exceeds what it
-can sustain. Controlling traffic before entry or limiting consumption across calls requires a
-separately established boundary.
