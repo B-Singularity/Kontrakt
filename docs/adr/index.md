@@ -44,11 +44,11 @@ location determine whether an ADR provides current authority.
 
 #### Governance
 
-| ADR                                                                                                                                                    | Title                                                                                                        | Status   |
-|--------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|----------|
-| [ADR-0053](current/contract/governance/0053-version-contract-sovereign-meaning-identity-version-claims-and-authority-boundary.md)                      | Version Contract, Sovereign Contract Revision History, and Realization Boundary                              | Accepted |
-| [ADR-0054](current/contract/governance/0054-policy-contract-explicit-operating-modes-self-contained-contract-worlds-and-interface-binding-boundary.md) | Policy Contract, Explicit Operating Policies, Self-Contained Contract Worlds, and Interface Binding Boundary | Accepted |
-| [ADR-0056](current/contract/governance/0056-governance-contract-policy-world-control-whole-machine-coordination-and-selection-boundary.md)             | Governance Contract, Policy-World Control, Whole-Machine Scope, and Selection Boundary                       | Proposed |
+| ADR                                                                                                                                                         | Title                                                                                                        | Status   |
+|-------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------|----------|
+| [ADR-0053](current/contract/governance/0053-version-contract-sovereign-meaning-identity-version-claims-and-authority-boundary.md)                           | Version Contract, Sovereign Contract Revision History, and Realization Boundary                              | Accepted |
+| [ADR-0054](current/contract/one-dimensional/0054-policy-contract-explicit-operating-modes-self-contained-contract-worlds-and-interface-binding-boundary.md) | Policy Contract, Explicit Operating Policies, Self-Contained Contract Worlds, and Interface Binding Boundary | Accepted |
+| [ADR-0056](current/contract/governance/0056-governance-contract-policy-world-control-whole-machine-coordination-and-selection-boundary.md)                  | Governance Contract, Policy-World Control, Whole-Machine Scope, and Selection Boundary                       | Proposed |
 
 #### Composition
 
