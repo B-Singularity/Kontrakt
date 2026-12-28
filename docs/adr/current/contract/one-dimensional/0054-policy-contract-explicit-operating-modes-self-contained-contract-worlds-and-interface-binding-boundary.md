@@ -99,6 +99,8 @@ selections for that use. The owning law of each role determines whether Policies
 may share a target or choose different Definitions.
 
 Policies cannot inherit or override responses. No other World may fill a gap.
+A reviewer can therefore check the entire Interface in one Policy. Authors may
+need to repeat selections even when the backend shares their storage.
 
 ### 3.4. Interface without Policy
 
@@ -193,6 +195,10 @@ A condition that changes the admissibility of an input belongs to Admission. A
 condition that selects a different World belongs to Governance. A choice with no
 effect on Contract meaning remains an implementation decision.
 
+A routing preference that changes a contractual obligation needs an explicit
+owner. If no existing Contract owns it, introducing that authority requires
+a separate decision. A Policy name alone gives a heuristic no such force.
+
 ### 3.8. Policy Version
 
 Each Policy declares exactly one opaque Version. Within a Policy Authority, that
@@ -250,10 +256,10 @@ member of a Policy.
 
 ### 3.10. Separation from Governance
 
-Governance determines which declared World applies to a governed scope. It can
-coordinate several Interfaces by selecting a complete arrangement of their Worlds.
-Governance owns both the conditions for a change and the arbitration of competing
-changes (proposed ADR-0056 Sections 4.3–4.8).
+Governance owns the open questions of which World applies to a governed
+scope and when that choice takes effect. Coordination across Interfaces and
+arbitration between changes remain with proposed ADR-0056. Individual Policies
+can be verified independently of the switching mechanism.
 
 A declaration alone never activates a Policy. Governance can select a declared
 World only as a whole and cannot edit it. Combining the `submit` entry from `Normal`
@@ -637,6 +643,9 @@ deliver the formed `Command` to the correct implementation. The caller supplies 
 Policy argument. Equal method signatures do not qualify a `NormalSubmit` implementation
 for `EmergencySubmit`. Both `cancel` entries use the same `Cancel` interface.
 
+Moving a shared action into a Policy changes its declaration scope and generated
+type. Review existing implementation bindings even if the signature stays the same.
+
 If distinct declarations require the same type name in one generated package, the
 compiler must report the collision and withhold that product. For example, a shared
 `normalSubmit` and a local `Normal.submit` both yield `NormalSubmit`. Generation
@@ -645,7 +654,7 @@ established identities survive a generation failure (ADR-0088 Section 10).
 
 ---
 
-## 5. Verification
+## 5. Establishment and Verification
 
 ### 5.1. Establishing a complete World
 
@@ -666,24 +675,184 @@ If one entry lacks a prerequisite, retain conflicts that can already be judged
 independently. A judgment that could not enter produces no refusal. Independently
 established Definitions retain their status (ADR-0063 Sections 4.7 and 10).
 
-### 5.2. Conformance cases
+### 5.2. Policy Definition Judgment
+
+**Establish one complete Policy at a time.** The judgment takes the sealed
+Candidate in Section 4.2.3 and the required Interface domain in Section 4.3.
+It checks coverage against that domain and establishes the two relations in
+Section 3.9 from the results supplied by their owners.
+
+#### 5.2.1. Required Basis
+
+The Candidate tells Policy which references to follow. Each positive selection
+requires evidence for the exact use that selected it. The same established target
+can satisfy several references.
+
+| Question                                  | Required evidence                                                                                                                                    |
+|-------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Which revision is being established?      | One owning Interface and Policy identity with one valid Version Binding for that Authority.                                                          |
+| Which action fulfills a request?          | Exactly one Established Operation Definition for the unique response, in the scope identified by IDL.                                                |
+| What governs that action?                 | For each selected binding, one exact Established target and the owning judgment that qualifies it at that position. Preserve the role's cardinality. |
+| What was omitted?                         | For each permitted absence, the complete observation that establishes the omission and the law allowing it. No target is required there.             |
+| Which other relations determine this use? | Every applicable Interface association and indirect correspondence required by Section 3.6. Each must have a qualified source.                       |
+
+For `B08` and `B22`, one Established Input Definition supplies `CancelInput`.
+There are two uses to qualify. The first belongs to `Normal` and the second to
+`Emergency`. The same distinction applies to `B03` and `B17`, where the shared
+Lowering must supply a parameter of two different Operations. Counting distinct
+target Definitions would miss these obligations.
+
+#### 5.2.2. Independent establishment and Composition
+
+The declaration scope of `Order.Emergency.submit` is available before the
+World is complete. ADR-0088 can establish the Operation using that scope and
+its own prerequisites. Requiring the completed World to identify the Operation
+would make each result depend on the other.
+
+Composition checks the proposed paths using their resolved selections and
+the requisite established targets. Policy consumes those checks where they
+determine its arrangement. Neither a successful path nor a set of independently
+established targets can establish coverage for the whole Interface.
+
+Suppose `EmergencyCapacity` names a valid target that no lawful path of
+`Emergency.submit` can reach. Its Definition can stand while Composition rejects
+that use. `Emergency / E7` cannot establish. The local Operation keeps its
+Definition and `Normal / N3` can still establish on its own evidence.
+
+If the target Definition is unavailable, a check that requires it cannot enter.
+A duplicate `cancel` visible in the sealed correspondence can still be reported.
+Section 4.2.5 governs failures that prevent sealing in the first place.
+
+### 5.3. Established Policy Definition
+
+The following two Definitions complete the example in Section 4.2.2.
+Each label in this section denotes an established subject or relation.
+Target names abbreviate exact references at their declared Versions.
+The two Interaction designations retain the external signatures of `R1` and `R2`.
+
+```text
+Established Policy Definition
+    EstablishedPolicyDefinitionRef    W1
+    Owning Authority Binding          Order.Normal
+    Version Binding                   Order.Normal / N3
+    Policy Definition Meaning
+        Declared Response Correspondence
+            Order.submit    D1    Order.Normal.submit / S1
+            Order.cancel    D3    Order.cancel / C1
+        Applicable Contract Arrangement
+            Order.submit    U01–U07    Command with ValidOrder, Recorded
+            Order.cancel    U08–U14    CancelCommand, CancelRecorded
+
+Established Policy Definition
+    EstablishedPolicyDefinitionRef    W2
+    Owning Authority Binding          Order.Emergency
+    Version Binding                   Order.Emergency / E7
+    Policy Definition Meaning
+        Declared Response Correspondence
+            Order.submit    D2    Order.Emergency.submit / S2
+            Order.cancel    D3    Order.cancel / C1
+        Applicable Contract Arrangement
+            Order.submit    U15–U21    Command with ValidOrder, Recorded
+            Order.cancel    U22–U28    CancelCommand, CancelRecorded
+```
+
+The table completes both arrangements. Each `U` label identifies the selection
+at the indicated World, Interaction and role. The labels require no independent
+reference domain. All four flows lawfully omit Canonicalization.
+
+| Role        | W1 · submit · D1      | W1 · cancel · D3      | W2 · submit · D2       | W2 · cancel · D3               |
+|-------------|-----------------------|-----------------------|------------------------|--------------------------------|
+| Input       | U01 SubmitInput       | U08 CancelInput       | U15 SubmitInput        | U22 CancelInput                |
+| Admission   | U02 NormalAdmission   | U09 CancelAdmission   | U16 EmergencyAdmission | U23 CancelAdmission            |
+| Lowering    | U03 SubmitLowering    | U10 CancelLowering    | U17 SubmitLowering     | U24 CancelLowering             |
+| Budget      | U04 NormalBudget      | U11 CancelBudget      | U18 EmergencyBudget    | U25 EmergencyCancelBudget / B2 |
+| Capacity    | U05 NormalCapacity    | U12 CancelCapacity    | U19 EmergencyCapacity  | U26 CancelCapacity             |
+| Publication | U06 SubmitPublication | U13 CancelPublication | U20 SubmitPublication  | U27 CancelPublication          |
+| Output      | U07 SubmitOutput      | U14 CancelOutput      | U21 SubmitOutput       | U28 CancelOutput               |
+
+The trace from `B25` in Section 4.2.6 ends at `U25`. A consumer can now follow
+that relation to the Budget Definition without consulting HIR. `D3` remains
+independently addressable in the Canonical Contract World (ADR-0063 Section 10).
+
+### 5.4. Established Semantic Protocol
+
+**Choose the smallest observation that answers the question completely.**
+The Established Policy Definition Projection exposes all of Section 5.3 for
+one exact Definition. A consumer comparing the meaning of two Policies uses
+Section 3.9. A consumer identifying a particular revision also needs the
+Authority and Version.
+
+| Observation                            | What a consumer can establish from it                                                                                        | Limit                                                                                      |
+|----------------------------------------|------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| Complete response correspondence       | Generation can enumerate all declared actions and their scopes for this World.                                               | Coverage still requires the independent Interface domain.                                  |
+| Arrangement for one response           | Composition can identify all selections and lawful absences for that response, including its applicable Interface relations. | Other responses remain unobserved.                                                         |
+| Direct Established Relation Projection | CRI or analysis can follow one qualified relation to its exact target.                                                       | The target owner supplies its meaning. Reachability alone cannot prove a direct selection. |
+
+For example, a backend preparing the cancellation path can read the following
+direct relation and obtain the allowance through the Budget Protocol.
+
+```text
+Direct Established Relation Projection
+    Source             W2
+    Interaction        Order.cancel
+    Operation          D3
+    Role               Budget
+    Selection          U25
+    Target             EmergencyCancelBudget / B2
+```
+
+Equality of a restricted observation preserves its exact subject and every
+distinction it exposes. A reverse lookup must reproduce the same relations
+within its declared scope. A traversal that visits `D3` once must still return
+both uses when asked which Policies reference it. ADR-0063 Sections 11.4–11.6
+govern derived analyses and incomplete observations.
+
+### 5.5. Concurrent establishment and reuse
+
+**The evidence must justify the result at establishment and publication.**
+Independent workers may check different entries. Before publishing a complete
+Definition, confirm that their results cover the same qualified Candidate
+and required Interface domain. A late worker cannot overwrite a newer result
+merely because it finished last.
+
+For example, IDL may resolve the shared `cancel` uniquely before a second
+shared overload appears. The first target remains present. Reusing the old
+answer for the changed input would lose the ambiguity. The evidence needed
+here includes the scope in which another eligible declaration could appear.
+A failed lookup likewise requires complete coverage before it can prove absence.
+
+A change can affect both a response and its target. Include new matches between
+the two changes even when neither matches an old entry. If a reverse index
+cannot establish complete coverage, consult the authoritative relations or
+recompute the affected result. Missing index entries alone prove nothing.
+
+Suppose a later revision replaces one Budget with another offering the same
+allowance. A calculation using only that amount may retain its value after
+validation. Its dependencies must now track the replacement so that a later
+change to the new Budget reaches the calculation. The Policy correspondence
+itself changed at the first replacement.
+
+### 5.6. Conformance cases
 
 In addition to the cases in Sections 4.2.4 and 4.2.5, verify each change below
 independently.
 
-| Case                                                                              | Required result                                                               |
-|-----------------------------------------------------------------------------------|-------------------------------------------------------------------------------|
-| Remove the `cancel` entry from `Emergency` but keep its shared declaration.       | Reject the incomplete Policy even though `Normal` covers `R2`.                |
-| Add a second `cancel` with identical bindings or a different command type.        | Both variants produce the duplicate in Section 4.2.5.                         |
-| Add a shared overload of `cancel` that only one Lowering can supply.              | Reject the ambiguous shared reference.                                        |
-| Fill a missing selection from the first Policy or a runtime registry.             | Reject the undeclared dependency even if the target would otherwise be legal. |
-| Keep the two local `submit` signatures identical.                                 | Preserve two Operation identities and one external method.                    |
-| Select an internal result the declared Publication cannot consume.                | Composition cannot establish that result path.                                |
-| Confirm execution of an order only queued for review.                             | The response breaks the promise even if the return type matches.              |
-| Change the public return type only in `Emergency`.                                | Reject the inconsistent Interface surface.                                    |
-| Exchange the two distinct `Payment.Normal` Budgets under the same Policy Version. | Report a Version conflict even though the target set is unchanged.            |
-| Use `B08` as evidence for `B22` because both select `CancelInput` for `O3`.       | Reject the substitution. The selecting Policies differ.                       |
-| Reorder files or change worker completion order.                                  | Equal resolved meaning preserves the World and every target correspondence.   |
+| Case                                                                              | Required result                                                                                                   |
+|-----------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
+| Remove the `cancel` entry from `Emergency` but keep its shared declaration.       | Reject the incomplete Policy even though `Normal` covers `R2`.                                                    |
+| Add a second `cancel` with identical bindings or a different command type.        | Both variants produce the duplicate in Section 4.2.5.                                                             |
+| Add a shared overload of `cancel` that only one Lowering can supply.              | Reject the ambiguous shared reference.                                                                            |
+| Fill a missing selection from the first Policy or a runtime registry.             | Reject the undeclared dependency even if the target would otherwise be legal.                                     |
+| Keep the two local `submit` signatures identical.                                 | Preserve two Operation identities and one external method.                                                        |
+| Select an internal result the declared Publication cannot consume.                | Composition cannot establish that result path.                                                                    |
+| Confirm execution of an order only queued for review.                             | The response breaks the promise even if the return type matches.                                                  |
+| Change the public return type only in `Emergency`.                                | Reject the inconsistent Interface surface.                                                                        |
+| Exchange the two distinct `Payment.Normal` Budgets under the same Policy Version. | Report a Version conflict even though the target set is unchanged.                                                |
+| Use `B08` as evidence for `B22` because both select `CancelInput` for `O3`.       | Reject the substitution. The selecting Policies differ.                                                           |
+| Reorder files or change worker completion order.                                  | Equal resolved meaning preserves the World and every target correspondence.                                       |
+| Add a response and its target in the same revision.                               | Compare the incremental result with an independent full resolution, including new matches and any conflicts.      |
+| Interrupt a reader between two projections of the same use.                       | Check the combinations in Section 6.3 and the attribution of each result, even if the returned values agree.      |
+| Resume a cancelled compiler task after its replacement has published.             | Its late result cannot replace the current result. Independently valid evidence retains its original attribution. |
 
 ---
 
@@ -708,21 +877,85 @@ A service registry can locate an implementation already qualified for the select
 Operation. Its runtime contents confer no Contract authority. The procedure inside
 the Operation body remains the implementation author's responsibility.
 
-### 6.2. Changes during use
+### 6.2. Observing the applied Policy
 
-Each governed use requires one coherent correspondence. If the governing World
-changes between two reads, the backend must never pair `Order.Normal.submit` with
-`EmergencyAdmission`. An earlier result retains its original attribution.
+**A Definition describes an available response. An actual use identifies which
+response applied.** For a named Policy, the execution of the Interaction must
+preserve the link from that use to the exact Policy Definition and response.
+Policy specifies what must be identifiable. The applicable Interaction and
+Composition relations supply the execution context.
 
-In particular, a change cannot revise an active Budget allowance or replace the Use
-already fixed for a Capacity Application (ADR-0051 and ADR-0052, Section 5.9 of each).
-Other uses follow their own lifetime rules. Governance determines when another
-World takes effect.
+```text
+Applied Policy Observation
+    Actual Interaction use       F17, Order.cancel
+    Applied Policy Definition    W2
+    Applicable response          W2, Order.cancel, D3
+```
 
-Shared storage must preserve the observed meaning for existing readers. A failed
-replacement must expose no partial World. Test that a late result from an earlier
-revision cannot replace a current binding. Check incremental reuse against a fresh
-resolution of the same declarations.
+Here `F17` labels one actual passage through the Interaction. The response
+identifies `U25` through Section 5.3. Another passage can use the same response.
+Conversely, `D3` alone cannot distinguish `W1` from `W2`, even when both
+implementations return the same value.
+
+If Admission rejects the input under `W2`, the use remains attributable to
+`W2`. No Operation Occurrence exists for that path (ADR-0088 Section 9).
+If processing never reached an actual use, an available Definition supplies
+no evidence of application. Section 3.4 requires no synthetic Policy reference
+for a static World.
+
+This observation needs no separate Policy Application Reference or runtime
+object. Policy establishes no independent Occurrence Material, Reference or
+Projection (Section 3.7). Each Contract records only the context that determines
+its own result under ADR-0063 Section 7.6.
+
+### 6.3. Concurrent reads and changes during use
+
+**All selections consumed together for the same use must agree with its
+applied response.** Suppose A begins under `W1` and pauses. B later enters under
+`W2`. If A resumes the same use, its remaining reads must preserve the original
+correspondence, including reads delegated to another worker.
+
+| Request  | A under W1              | B under W2                 | Invalid combination for A    |
+|----------|-------------------------|----------------------------|------------------------------|
+| `submit` | D1 with NormalAdmission | D2 with EmergencyAdmission | D1 with EmergencyAdmission   |
+| `cancel` | D3 with U11             | D3 with U25                | D3 with U25 attributed to W1 |
+
+Reading each field atomically can still produce either invalid combination.
+The same risk arises if an unchanged root points to a table that a writer
+modifies in place. A failed replacement must expose no partial World.
+
+An earlier result keeps its original attribution. When a required relation
+cannot be recovered, a reader cannot substitute the latest World or infer
+a lawful absence. Retaining the old relation alone grants no permission to
+continue. Governance determines when another World takes effect.
+
+Each owner defines how long its obligations persist. No single Flow lifetime
+applies to every selection.
+
+| Existing use | What a World change must preserve                                                                                                                                                                     |
+|--------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Budget       | The active allowance and original Use. Required cleanup remains attributable to the original Flow (ADR-0051 Sections 4.3 and 5.9).                                                                    |
+| Capacity     | The Application's limits and subject correspondence while occupancy responsibility remains (ADR-0052 Sections 4.4.2 and 5.9).                                                                         |
+| Machine      | The exact Definition and condition of the existing Application. A pending movement retains its original Transition and still requires its own grounds at establishment (ADR-0091 Sections 17.3–17.4). |
+
+### 6.4. Sharing and safe access
+
+Two Worlds may share immutable Definitions. Sharing code alone establishes
+no interference. Distinct Worlds can still affect the same mutable resource.
+Where that occurs, preserve the ordering and joint obligations required by
+the resource owners and Composition. Pairwise checks cannot establish a
+limit that applies to all simultaneous users.
+
+Protect the storage actually read through each Projection, including any
+shared tables reached through it. Readers may use different physical
+generations when the combined observation remains valid (ADR-0063 Section
+11.6). Reusing a local index requires checking what it now designates.
+A delayed completion must keep its original attribution even if the same
+Policy Version becomes applicable again.
+
+The backend may resolve these links in advance and retain only the data
+needed for the use. Neither a copy of the entire World per Flow nor a
+fresh lookup at every step is required (ADR-0063 Section 11.11).
 
 ---
 
@@ -748,31 +981,3 @@ Earlier passages in `What Is Contract` and the pipeline ADRs still describe an
 Operation-level Policy judgment. They require reconciliation with Section 3.7.
 Governance remains a separate proposal. Its control API must preserve the ownership
 boundary in Section 3.10.
-
----
-
-## 8. Consequences
-
-### Positive
-
-A new mode can change how the machine fulfills an existing request without forcing
-callers to branch. An author can reuse an action when only its obligations vary and
-provide a separate implementation when the action itself changes. Reviewing one
-Policy reveals the response for the whole Interface.
-
-### Negative
-
-A complete World can repeat bindings across many entries. Sharing backend storage
-does not remove that authoring cost. Moving a shared action into a Policy changes
-its declaration scope and generated type. Existing implementation bindings then
-need review even if the method signature is unchanged.
-
-A routing preference with contractual effect needs an owner for that obligation.
-If no existing Contract owns it, a new authority requires an explicit decision.
-A Policy name alone cannot make an implementation heuristic contractual.
-
-### Neutral
-
-Changing an activation mechanism alone leaves the declared Worlds intact. Work on
-deterministic concurrent switching can proceed independently of the verification
-of individual Contracts.
