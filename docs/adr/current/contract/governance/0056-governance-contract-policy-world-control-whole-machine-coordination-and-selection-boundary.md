@@ -120,13 +120,57 @@ evidence confers no decision authority.
 
 ### 4.3. Decision Basis
 
-The Decision Basis specifies **what must be known for this decision**. It may require
-any legally usable Established Material under ADR-0063. The Contract Pipeline and the
-State-Machine Axis can both supply evidence. Governance imposes no fixed catalogue of
-sources.
+The Decision Basis specifies **what Governance needs to know to choose a declared
+response for this Scope**. Each requirement must identify an operating question that
+can affect the choice. The source determines what its answer means and where it may
+be used. A reference to an Interface grants no general access to its Pipeline.
 
-Consider a law that always requires a maintenance finding. The following example
-describes its conditional requirement for payment eligibility.
+**Operating information.** The following observations can answer different questions.
+The law specifies which observations it requires. Each must qualify for the intended
+use under ADR-0063 Sections 8 and 11. An unavailable required observation leaves
+the Basis incomplete.
+
+| Source        | Question it can answer                                                                                            |
+|---------------|-------------------------------------------------------------------------------------------------------------------|
+| State         | What condition holds for this Machine Application at the required boundary?                                       |
+| Transition    | Which movement does this Definition describe? For an actual request, what did the owning judgments establish?     |
+| State Machine | Which States and Transitions belong to this Machine? Which Application is being observed?                         |
+| Policy        | Which responses does the Interface declare? For an actual use, which response applied under ADR-0054 Section 6.2? |
+| Governance    | Which Binding is in effect? Has a previously established change taken effect for this use?                        |
+| Failure       | Which Failure was established, and to which obligation and use was it attributed?                                 |
+| Metric        | What did execution of the Interface cost, or how did it perform over a specified interval?                        |
+
+An authorized operator's request can itself suffice to select a declared Policy when
+the law allows that choice. A rule can also select a response from observations
+alone. Neither form of selection may depend on the result it is about to establish.
+
+**Runtime measurements.** The Metric subsystem supplies measurements of Interface
+use. These include elapsed time and memory consumption measured for Budget (ADR-0051 Section 5.10) and current or peak
+occupancy measured for Capacity (ADR-0052 Section 5.10). Governance obtains these values through Metric. It can
+reuse a qualified reading without measuring the same work again. This introduces
+no additional 1D Contract.
+
+Preserve the unit and validity of each reading and the boundary it covers.
+For an aggregate such as mean response time, specify which uses count and the interval
+covered. An estimate retains its uncertainty. A missing reading cannot count as zero.
+This scope excludes per-object allocation traces and profiles of implementation layers.
+
+**A measured amount and a Failure answer different questions.** In the replacement
+example in ADR-0052 Section 5.10, a 100 MiB limit prevents a change that would
+require 140 MiB. Metric reports an observed peak of only 60 MiB. Comparing that
+peak with the limit would miss the stop. When the choice depends on a Budget or
+Capacity violation, Governance uses the Failure established under ADR-0057. That
+observation preserves the original attribution and cannot reopen the stopped Flow.
+
+Diagnostic information can explain an outcome to an operator. It supplies no
+Decision Basis. Version identifies the exact material involved under Section 4.19
+and supplies no operating condition.
+
+**Conditional requirements.** A qualified operating assessment can answer a question
+that no single measurement settles.
+
+For example, a law always requires a maintenance finding. It requires an assessment
+of payment eligibility only when maintenance is inactive.
 
 ```text
 requirement
@@ -535,22 +579,24 @@ untouched.
 
 ### 4.16. Separation from Policy and Other 1D Contracts
 
-Policy names a response for an Interface. Governance can require that a response remain
-available in a permitted configuration. The selected Policy must already cover the
-request under the Interface's promise.
+The author defines each distinct operating response in Policy. Governance selects
+the complete World that applies and can require a response to remain available in a
+permitted configuration. The selected Policy must already cover the request under
+the Interface's promise. An Interface without named Policies keeps its single static
+World under ADR-0054 Section 3.4.
 
 For example, an exchange may restrict new submissions while preserving cancellation.
 The selected World must define a lawful response to `submit` as well as `cancel`.
 Governance cannot delete a method or return an invented result. The name `Emergency` in
 Section 4.4 promises no particular restriction.
 
-| Requirement                                     | Boundary for Governance                                                                                             |
-|-------------------------------------------------|---------------------------------------------------------------------------------------------------------------------|
-| Change which World applies                      | Select the complete World under ADR-0054 Section 3.10.                                                              |
-| Decide whether a particular input may proceed   | Leave that judgment to the selected Admission. A missing Binding cannot count as input refusal.                     |
-| React to exhausted time or unavailable capacity | Use a qualified result. Governance supplies no second timeout, allowance or occupancy limit.                        |
-| Preserve a function during restricted operation | Check that the arrangement retains the required response. Selection alone guarantees neither resources nor success. |
-| Use material produced under an earlier World    | Let the currently applicable Contracts judge it. Require its provenance explicitly if that history matters.         |
+| Requirement                                     | Boundary for Governance                                                                                              |
+|-------------------------------------------------|----------------------------------------------------------------------------------------------------------------------|
+| Change which World applies                      | Select the complete World under ADR-0054 Section 3.10.                                                               |
+| Decide whether a particular input may proceed   | Leave that judgment to the selected Admission. A missing Binding cannot count as input refusal.                      |
+| Enforce a resource limit                        | Budget and Capacity enforce their own limits. Governance cannot impose a second limit or redistribute the allowance. |
+| Preserve a function during restricted operation | Check that the arrangement retains the required response. Selection alone guarantees neither resources nor success.  |
+| Use material produced under an earlier World    | Let the currently applicable Contracts judge it. Require its provenance explicitly if that history matters.          |
 
 A World change performs no implicit migration or reconciliation. Where a wider resource
 limit is needed, the owning law must identify the participants and accounting boundary.
@@ -564,25 +610,34 @@ response.** For an overheated unit, the selected response can depend on whether 
 is available. Another condition may call for the same restricted response. Reading the
 Binding cannot establish which condition held.
 
-A Decision Basis can combine an observation from the State-Machine Axis with a result
-from the Contract Pipeline. For example, a recovery decision may require a particular
-unit to be idle and its inspection to have succeeded. Both observations must qualify
-for the intended unit at the required boundary.
+An Operation implementation can branch on State and request a Transition directly
+through its Machine. It needs no Governance rule to do so. If a Policy choice also
+depends on that State, each consumer must be entitled to the observation for its own
+use. Governance cannot choose the branch or issue a movement request on the
+implementation's behalf.
 
-| What the decision needs                  | Evidence that answers the question                                                                                                                     |
-|------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Is this Application currently in `Idle`? | A qualified observation for that Application at the required boundary (ADR-0089 Sections 10.2 and 10.7).                                               |
-| Did it arrive there from `Recovering`?   | The established movement and its target for this visit. Permission alone cannot distinguish it from a return from `Preparing` (ADR-0091 Section 15.3). |
-| Was a movement refused?                  | The owning judgment's actual result. A missing movement or a request that never entered judgment cannot supply it.                                     |
+For example, a recovery decision may require a particular unit to be idle and its
+inspection to have succeeded. Both observations must qualify for the intended unit
+at the required boundary.
+
+| What the decision needs                                                  | Evidence that answers the question                                                                                                                                            |
+|--------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Does this Machine declare a particular move from `Recovering` to `Idle`? | Match the exact Transition's membership to its directed endpoints (ADR-0091 Section 16.3 and ADR-0090 Section 10.1). This establishes no permission for a particular request. |
+| Is this Application currently in `Idle`?                                 | A qualified observation for that Application at the required boundary (ADR-0089 Sections 10.2 and 10.7).                                                                      |
+| Did it arrive there from `Recovering`?                                   | The established movement and its target for this visit. Permission alone cannot distinguish it from a return from `Preparing` (ADR-0091 Section 15.3).                        |
+| Was the requested Transition permitted?                                  | Use the Transition judgment for this request. Permission alone cannot establish arrival (ADR-0090 Sections 8.4 and 10.2).                                                     |
+| Did State refuse the request because the source State differed?          | Use the State judgment. There is no separate Transition refusal (ADR-0090 Section 8.4).                                                                                       |
+| Did the requested movement end unsuccessfully?                           | Use the `Unsuccessful` outcome and its attribution under ADR-0090 Section 10.2. Neither non-entry nor an indeterminate outcome establishes it.                                |
 
 Use the permitted observation of the established source material. A successful State
 test need not create a new Fact or occurrence. An unavailable observation cannot supply
 a negative test result.
 
-A State observation triggers no change on its own. Governance must apply the declared
-Decision Law. Conversely, changing a Binding cannot establish a State or grant movement
-permission. A later movement may rely on a Governance result where both laws admit the
-dependency.
+An observation alone triggers no change. Governance applies its Decision Law to
+select a response. A Binding change cannot establish a State or grant movement
+permission. Where both laws admit the dependency, a later movement may rely on an
+established Governance result. The movement still proceeds under its own judgments
+without a second Governance veto.
 
 Under ADR-0091 Section 8, two Flows selecting the same Machine still have different
 Applications. Their shared order number cannot establish a common current State. A
@@ -802,7 +857,9 @@ resulting failure claim.
 An explicit cooperation can be the governed application of a Scope. That relation
 promises only the declared coordination. Under ADR-0055 Section 3.4 it creates no
 implicit wait between Pipelines. It cannot turn separately admitted Flows into stages
-of one mutable Flow.
+of one mutable Flow. Coordinating Policy choices neither starts the participating
+Flows nor determines their execution order. A joint choice alone requires no parallel
+execution and supplies no authority to merge results.
 
 For example, a customer submits an order and later makes a payment. A shared
 configuration at the two call sites establishes neither a common purchase nor a joint
@@ -923,7 +980,8 @@ when Governance only needs evidence about the equipment.
 
 A different requirement arises if Kontrakt must itself enforce which movements remain
 legal across several Flows. Before extending Machine Application beyond ADR-0091
-Section 8, the owning design must answer the following questions.
+Section 8, the Whole Machine review must address the following questions with the
+State-Machine Contracts.
 
 - Which operating subject persists when an individual Flow ends?
 - Which uses can observe or request a movement for that subject?
@@ -938,6 +996,7 @@ users can rely on the restriction it places on subsequent action.
 
 | Owner                    | Remaining decision                                                                                                                                                                                                                         |
 |--------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Whole Machine (ADR-0055) | Identify which uses participate across Cores and what information may cross their boundaries. Resolve obligations at points where work proceeds in parallel or results come together. Include the case in Section 9.3.                     |
 | Governance and IDL       | Specify the flat `.kontrakt` form of Scope and Policy references. Include existing domains and new multi-part groups.                                                                                                                      |
 | Governance frontend      | Define Basis declarations and the finite languages for decision and arbitration. Specify how complete arrangements and their constraints are written.                                                                                      |
 | Governance frontend      | Define Binding and the forms for Replacement and Withdrawal. Specify the Binding Transition law and how its boundary is expressed.                                                                                                         |
@@ -968,18 +1027,21 @@ parallel one. Keep the declared history fixed. Vary the order of discovery and
 completion. Compare the intermediate judgments as well as the final response. The full
 V1 calculation must be independent of the index or cache under test.
 
-| Case                                                      | Required observation                                                                                                           |
-|-----------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
-| Two matching rules, same result                           | One Decision retains both law elements in either presentation order.                                                           |
-| Two independent Decisions, same Selection                 | Retain both occurrences. Where they govern the same boundary, establish one effective Binding.                                 |
-| A previously absent contender becomes applicable          | Revalidate completeness before reusing the earlier Arbitration result. Equal winning responses do not prove equal attribution. |
-| Three inspection services, two concurrent changes         | The resulting arrangement cannot violate the minimum in Section 8 even when each worker validated a different part.            |
-| Two competing successors for one predecessor              | Neither may be established when both are supported at the same boundary. Reversing completion order cannot choose one.         |
-| Two proposed boundaries for one established Withdrawal    | Neither Binding Transition may be established. The Withdrawal itself remains established.                                      |
-| A delayed change names an already superseded Binding      | It cannot displace the established successor, even after a return to the original World.                                       |
-| An observation belongs to another Machine Application     | The matching State name cannot satisfy the required observation.                                                               |
-| A worker resumes the earlier cancellation in Section 4.11 | It must still observe `U11`. A read of `U25` is a violation even if both public results agree.                                 |
-| A local image lacks a required relation after deployment  | Preserve the decision and report only the failure or missing evidence the owning law establishes.                              |
+| Case                                                                              | Required observation                                                                                                           |
+|-----------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| Two matching rules, same result                                                   | One Decision retains both law elements in either presentation order.                                                           |
+| Two independent Decisions, same Selection                                         | Retain both occurrences. Where they govern the same boundary, establish one effective Binding.                                 |
+| A previously absent contender becomes applicable                                  | Revalidate completeness before reusing the earlier Arbitration result. Equal winning responses do not prove equal attribution. |
+| Three inspection services, two concurrent changes                                 | The resulting arrangement cannot violate the minimum in Section 8 even when each worker validated a different part.            |
+| Two competing successors for one predecessor                                      | Neither may be established when both are supported at the same boundary. Reversing completion order cannot choose one.         |
+| Two proposed boundaries for one established Withdrawal                            | Neither Binding Transition may be established. The Withdrawal itself remains established.                                      |
+| A delayed change names an already superseded Binding                              | It cannot displace the established successor, even after a return to the original World.                                       |
+| An observation belongs to another Machine Application                             | The matching State name cannot satisfy the required observation.                                                               |
+| The Machine declares the requested Transition, but State refuses the source       | Preserve the membership and the State refusal. Neither establishes arrival or a separate Transition refusal.                   |
+| Two replacements have the same observed peak, but only one incurs a Capacity Stop | The peak alone cannot distinguish them. A rule requiring the resulting Failure must use its exact attribution.                 |
+| Only the diagnostic rendering changes                                             | With the same established evidence, the Policy choice stays the same.                                                          |
+| A worker resumes the earlier cancellation in Section 4.11                         | It must still observe `U11`. A read of `U25` is a violation even if both public results agree.                                 |
+| A local image lacks a required relation after deployment                          | Preserve the decision and report only the failure or missing evidence the owning law establishes.                              |
 
 For V2 reuse, validate the dependencies that supported both positive and negative
 answers under ADR-0075 Sections 8–9. A membership change can invalidate a prior
