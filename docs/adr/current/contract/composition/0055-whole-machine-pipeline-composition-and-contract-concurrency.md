@@ -31,147 +31,224 @@ Accepted
 The earlier ADRs already define the local Operation model. Contract meaning is explicit, State-Machine meaning is
 separate, and realization has no authority over either.
 
-Those Contracts do not exist as an arbitrary collection. They describe a machine. A Core is the contract scope in which
-the Contracts that describe one machine are brought together.
-
-An Interface is related to that work, but it is not the Core itself. An Interface makes a contractual relationship
-explicit. It naturally gathers Operations and the Contracts needed for that relationship into a coherent surface.
-Because Core formation also depends on keeping related Contracts coherent around one machine, an Interface often becomes
-a convenient authoring surface for a Core. The two concepts still remain distinct.
-
-An Interface may expose most of a Core when that relationship needs most of the machine. It may also expose only the
-part that is relevant to one relationship. The size of an Interface therefore does not determine the size of the Core.
-
-ADR-0055 addresses the point beyond one local machine. It asks what becomes Contract meaning when several Cores must
-work together as one larger machine.
+A machine can use one Definition in several Pipelines. A local judgment can identify the Definition it used.
+Finding every Pipeline that uses it requires a view across the machine, even when those Pipelines never call
+one another.
 
 ---
 
 ## 2. Problem
 
-Physical concurrency and execution mechanisms are realization concerns. ADR-0055 therefore does not define threads,
-scheduling, communication, waiting, or synchronization as Contract meaning.
-
-The Contract problem begins only when independent Cores participate in a larger machine purpose. The question is not how
-their realizations coordinate. The question is what Contract surfaces may relate while each Contract Pipeline remains
-independent, one-way, and authoritative only over its own flow.
-
-An Operation remains one explicit contractual interaction. Internal functions, workers, calls, or transport steps used
-to realize it do not create additional Contract flows or Whole Machine meaning.
+When independent Cores work together, which Contract surfaces may relate without giving one Pipeline authority
+over another? How can a consumer account for all relevant uses when several paths lead to the same use?
 
 ## 3. Contract Decision
 
 ### 3.1. One-Dimensional Contract Processing
 
-ADR-0055 does not introduce a separate concurrency model for one-dimensional Contracts.
+The established Contract Pipeline remains immutable throughout a Flow. Its one-dimensional Contract Authorities
+remain independent. For a given Contract World and established State, the same contractual input must yield
+the same contract-visible result whenever the applicable Contract material is the same.
 
-Within an Operation flow, the established Contract pipeline remains immutable and its one-dimensional Contract
-Authorities remain independent. The same applicable Contract material, contractual input, Contract World, and
-established State produce the same contract-visible result.
+One Operation remains one explicit contractual interaction. A realization may divide its work into internal steps
+or combine steps when that preserves Contract meaning. Neither choice creates an Operation or a Contract stage.
+Internal calls and transport steps cannot by themselves start another Flow or establish Whole Machine meaning.
 
-Physical execution does not create contractual contention. It also does not create a merge relation or an implicit
-order.
+Physical execution creates no contractual contention. It imposes no Contract order and cannot merge Flows.
+Thread scheduling and synchronization belong to realization. This ADR introduces no separate concurrency model
+for one-dimensional Contracts.
 
-A realization may divide one Operation into any number of internal steps. It may also combine internal work when that
-preserves Contract meaning. Those choices belong to the implementation pipeline. They do not create additional
-Operations or additional Contract pipeline stages by themselves.
+A Contract Pipeline is one-way and acyclic. External material enters only through the Input Airlock. Material
+cannot return to an earlier stage and may leave the Core only through Publication / Output.
 
-A Contract Pipeline is one-way. External material enters through the Input Airlock, proceeds through the established
-Contract processing path, and leaves only through Publication / Output. Material does not re-enter an earlier Contract
-stage and the pipeline does not form a cycle. If published material later enters the same Core or another Core, that
-admission begins a new pipeline flow through that Core's Input Airlock. It does not continue or loop the earlier
-pipeline.
-
-One Contract Pipeline also does not know another Contract Pipeline. Whole Machine composition can therefore relate
-explicit Contract surfaces, but it cannot connect pipeline internals or create direct Contract-level communication
-between them.
-
-The remaining decisions in this ADR begin where several Cores participate in one larger machine.
+Each Pipeline is independent of every other Pipeline. It cannot inspect another Pipeline's internals or
+communicate directly with it at the Contract level.
 
 ### 3.2. Core Engineering Guidance
 
 A Core is the contract scope in which the Contracts that describe one machine are brought together.
 
-Contract theory does not prescribe the correct Core boundary. Doing so would prescribe how the machine should be divided
-rather than state what its Contract means. Implementation structure does not decide that boundary either.
+The purpose of the machine guides the choice of Core boundary. Contract theory leaves that choice to the designer.
+Implementation structure cannot settle it either.
 
-This does not make Core formation arbitrary. Kontrakt is based on a contract theory that treats software as an explicit
-and practical machine. A machine exists to fulfill a purpose. The theory therefore gives engineering guidance for
-examining a Core without turning that guidance into a decomposition rule.
-
-As the Contracts of a machine become explicit, ask:
+Three questions help assess the boundary in practice.
 
 - Do these Contracts still make sense as parts of the same machine?
 - Are these Contracts still aligned with the purpose of that machine?
 - As the machine changes, does the Core still describe one understandable machine?
 
-A difficult answer does not require the Core to be split. It is a reason to examine the machine again. The machine may
-still be poorly understood. A Contract may be misplaced. The machine's purpose may need a clearer statement. Another
-machine may also be beginning to appear.
-
-Machines evolve. A Core is therefore not a boundary that is solved once at the beginning. As new Contract material
-becomes explicit, the same questions should be asked again.
-
-This guidance is not an implementation method. It follows from the contract theory itself. The purpose is to keep the
-explicit Contracts understandable as one practical machine built to fulfill its purpose.
+A difficult answer calls for another look at the machine. The designer may have misunderstood it or placed a
+Contract in the wrong Core. The purpose may need clarification, or a second machine may be emerging. None of
+these possibilities requires a split. Revisit the questions as new Contracts become explicit.
 
 ### 3.3. Interface and Core
 
-An Interface is a Contract for a relationship. It is not the identity of the Core that participates in that
-relationship.
+An Interface is a Contract for a relationship. It can serve as an authoring surface for a Core because it
+gathers the Operations and Contracts that serve that relationship.
 
-An Interface is still a natural place to gather related Operations and their Contracts. That authoring pattern is useful
-because the same concern for coherence also appears when a Core is understood as one machine. This practical overlap
-does not make Interface and Core the same concept.
-
-One Interface may describe a relationship that uses most of a Core. Another may expose only a smaller part of the same
-Core. A Core may therefore participate through more than one Interface when different relationships require different
-contract surfaces.
-
-The Contract does not infer Core boundaries from the number or shape of Interfaces. An Interface remains a relationship
-surface. The Core remains the machine whose Contract material gives that relationship meaning.
+One Interface may expose most of a Core. Another may expose only a small part. A Core can participate through
+several Interfaces, so neither their number nor their shape determines the identity or boundary of the Core.
 
 ### 3.4. Whole Machine
 
 A Whole Machine exists when independent Cores participate in a larger machine purpose.
 
-Each admitted Input starts one independent Contract flow through one Contract Pipeline. Once admitted, that flow
-proceeds without Contract-level interference from other flows or pipelines. It sees only material admitted through its
-own Input Airlock and is judged only by the Contracts applicable at its own boundaries. Each applicable Contract either
-satisfies its obligation and allows the flow to continue, or establishes Failure.
+Each admitted Input starts one independent Flow through one Contract Pipeline. Other Flows cannot interfere
+with its Contract judgments. Only the Contracts applicable at the Flow's own boundaries govern it.
+Each applicable Contract either satisfies its obligation and allows the Flow to continue or establishes Failure.
 
-Whole Machine composition adds no waiting, joining, producer identity, source counting, or arrival-order semantics. A
-boundary cares only whether the material presented there satisfies its declared Contract. One realization, several
-realizations, or any combination of them may produce that material; if the same Contract is satisfied, the producer
-topology is irrelevant unless provenance itself was explicitly declared as Contract material.
+When published material enters the same Core or another Core, a fresh admission starts a new Flow. Later material
+cannot extend or modify an admitted Flow. At the Contract level, Pipelines neither wait for one another nor
+join their executions. The backend handles any waiting or buffering needed to coordinate producers. It also
+handles transport and aggregation of their outputs.
 
-Published material may later become external material for another Core. If it satisfies that Core's Input Contract, it
-starts a new independent flow there. Material presented later never extends or modifies a flow that was already
-admitted.
+A boundary judges the material it receives under the applicable Input Contract. A single producer or any
+combination of producers may supply it. Producer identity and count matter only when explicitly declared as
+Contract material. The same rule applies to other provenance, including upstream topology. Neither arrival order
+nor physical waiting carries Contract meaning unless the Contract expressly gives it that meaning.
 
-Whole Machine relations are therefore acyclic relations among explicit Contract surfaces. Contract Pipelines do not
-share internals, communicate directly, wait for one another, or merge their execution. Any synchronization, transport,
-aggregation, buffering, or waiting needed to realize those relations belongs to implementation.
+**Whole Machine composition is acyclic and connects only explicit Contract surfaces.** A cross-unit Basis Binding
+under ADR-0063 Section 8.9 needs a law that establishes the connection. Observing a transfer cannot supply that
+law. It grants no access to another Core's internals and cannot turn its private material into a source for
+a Required Basis (ADR-0077 Section 14.8).
 
 ### 3.5. Contract-First Scope
 
-ADR-0055 defines only the Contract relations above. A backend may realize them by any mechanism that preserves those
-relations and may not supply missing Contract meaning from execution structure, communication, timing, or topology.
+**Whole World** is the Contract for combining information about a machine's Pipelines. It governs the result
+across the requested scope. Each source retains authority over the information it supplies.
+
+For example, an Application identifies the Definition that governed it. Whole World can establish how many
+distinct Applications of that Definition occurred across a group of Pipelines. Access to that result neither
+expands the consumer's authority nor gives Whole World the power to select a Policy or direct execution.
+
+#### 3.5.1. Which Pipelines does Whole World cover?
+
+The inventory covers **every Pipeline in the identified machine configuration**. Use the existing IDL and assembly
+information wherever they establish membership. This ADR requires neither a separate Whole World declaration
+nor a second declaration of relations already specified by their owners.
+If the available information leaves the boundary uncertain, report only the scope it establishes.
+
+A scheduled settlement Pipeline still belongs to the machine when it has no callers and has never run. Neither
+reachability nor membership in a Governance Scope defines the inventory. Conversely, separate machines can share
+a build or deployment without becoming one machine.
+
+Keep three questions separate when describing a Pipeline.
+
+| Question                   | What settles it                                                                                         |
+|----------------------------|---------------------------------------------------------------------------------------------------------|
+| Is it part of the machine? | Its place in the machine configuration, even if only one Policy uses it.                                |
+| Can a new use begin?       | The applicable conditions for that new use, where a determination is available.                         |
+| Is it active?              | The existence of a Flow still in progress. An earlier use may continue after new uses have been barred. |
+
+For an external system, report the boundary interaction that the available evidence supports. Calling a bank
+does not bring its internal Pipelines into the payment machine. A separate machine may expose further information
+through an explicit Contract without surrendering control of its internal configuration.
+
+#### 3.5.2. What can be learned across Pipelines?
+
+Each source determines how its information may be used. Whole World combines the available answers to the
+questions below. New subsystems can contribute on the same terms without making detailed tracing a prerequisite
+for describing the machine.
+
+| Area                    | Question for Whole World                                                                                 |
+|-------------------------|----------------------------------------------------------------------------------------------------------|
+| Composition             | Which Pipelines belong to each Core, and through which Interfaces are their Interactions exposed?        |
+| Contract use            | At which positions does a Definition apply? Which uses require a particular result?                      |
+| Realization             | Which artifacts implement each obligation? Which Pipelines does a verification or analysis result cover? |
+| Governance              | Which Pipelines fall within a Scope, and which uses actually acquired a particular Binding?              |
+| Execution               | Which Flows participated, and what calls or transfers connect those uses?                                |
+| State                   | Which Machine Applications belong to those uses, and what State was observed for each?                   |
+| Resources               | Which Budget and Capacity limits govern each use? Which measurements cover it?                           |
+| Failure                 | Which uses incurred a Failure? What evidence and confirmed effects belong to each?                       |
+| Subsystem participation | Which Pipelines does a subsystem serve, and in what role?                                                |
+
+For a configured position, follow its existing binding to the Definition. For an actual use, preserve the
+attribution recorded for that use, including any applicable Version. Two uses of the same Operation can have
+different Bindings. The current selection alone cannot establish which Binding governed an earlier use.
+
+Whole World may relate compiler products to execution without importing runtime history into the Canonical
+Contract World (ADR-0063 Section 10). A shared validator may serve several obligations. A static proof
+may make a runtime check unnecessary. Preserve which obligation applied even when the corresponding
+physical work was combined or removed. Identify the artifact actually used only when execution evidence supports it.
+A build or Query dependency cannot establish a Contract relation (ADR-0063 Section 8.10).
+
+#### 3.5.3. What does a connection establish?
+
+A relation retains its kind and grounds. Preserve the roles of its participants, including direction where relevant,
+and the conditions under which it holds. Several relations may connect the same participants. A reverse lookup
+must preserve the original direction.
+
+| Grounds                 | Limit of the claim                                                                                              |
+|-------------------------|-----------------------------------------------------------------------------------------------------------------|
+| Resolved declaration    | Identifies the declared relation. A candidate alone cannot show that the relation was established.              |
+| Established material    | Supports the particular relation established by its owner. Membership alone adds no obligation between members. |
+| Implementation analysis | Describes possible behavior under the assumptions of the analysis.                                              |
+| Execution evidence      | Supports the particular uses and events observed within its coverage.                                           |
+
+**Preserve the original group.** A single obligation over several Interfaces remains one obligation with its full
+scope. For example, `{Order, Payment}` and `{Payment, Settlement}` share an Interface. The overlap alone establishes
+neither a common Binding nor participation in the same purchase. It creates no joint obligation between Order
+and Settlement. A shared Definition alone establishes neither a shared resource limit nor a shared Machine
+Application.
+
+**Distinguish direct and indirect relations.** A path through Payment does not establish a direct call from
+Order to Settlement. If the two links require mutually exclusive Policies for the same use, the path cannot
+establish that both calls could occur together. A path alone proves neither causal order nor Failure propagation.
+
+A cycle found in implementation calls can be reported without admitting a cycle in the Contract composition
+governed by Section 3.4.
+
+**Identify actual transfers.** Compatible Output and Input shapes alone cannot establish a transfer.
+The Contract must support any claim about a declared connection. To report actual delivery, link the particular
+publication to the receiving use through execution evidence. One result can have several recipients.
+A recipient may use several results. Keep each supported connection without merging the Flows.
+
+#### 3.5.4. What counts as one?
+
+The question determines what to count. Each source determines whether its observations concern the same subject.
+One occurrence counts once, however many paths lead to it. Distinct occurrences count separately even if their
+values agree. A worker handoff or an internal retry within a Flow leaves the Flow count unchanged.
+
+Suppose Metric reports a duration of 40 ms for each of two Flows and repeats the first report. There are
+two readings. Adding the three reports gives 120 ms. Discarding equal values gives 40 ms. The individual
+durations sum to 80 ms, which does not establish the elapsed time of the two Flows together.
+
+Whole World may identify the members that satisfy a condition and report their number.
+Metric determines which measurements can be combined and over what interval. Other specialist judgments remain
+with their producers. A measured peak below a Capacity limit cannot disprove a Failure that prevented an increase.
+
+A single confirmed use can establish presence. A claim of absence or an exact total requires evidence covering
+every eligible subject in the stated scope. If a report cannot be attributed reliably, do not guess whether it
+duplicates another. A missing measurement cannot count as zero. Keep estimates distinguishable from exact results.
+
+When a Binding requires one Policy and execution evidence indicates another, preserve both claims with their
+origins. Do not let report order decide which one applied. Where the conflict prevents a reliable answer, leave
+that conclusion unresolved. Optional telemetry cannot replace required evidence.
+
+#### 3.5.5. What must an implementation preserve?
+
+A Whole World answer is a logical result. It requires neither a separate IR nor a second record of each Application.
+Use existing source protocols where they apply (ADR-0071 Section 8.9 and ADR-0063 Section 11). A backend may
+share source material or copy selected information for efficient access. A derived copy gains no independent
+authority. Rebuilding or discarding it cannot alter the underlying relation.
+
+Given the same scope and evidence, selective evaluation must agree with a complete evaluation of the question.
+The same holds for incremental and parallel computation. This requires neither loading the entire machine
+nor collecting optional details continuously. Internal compiler dependencies remain with their producers.
+
+Physical execution cannot supply missing Contract meaning, even when timing or communication patterns make a
+relation appear inevitable.
 
 ### 3.6. Distributed Whole Machine Realization Threat Inventory
 
-Distributed realization can still fail to preserve the simple Contract model above. The tables in this section record
-implementation threats only so later backend design does not overlook them. They do not create Contract concepts and
-they do not prescribe mitigation, recovery, protocol, topology, or runtime mechanisms.
+The inventory records implementation threats. No entry creates a Contract obligation. The design for each
+distributed backend must identify the threats that apply to its architecture and document concrete responses.
+The backend may choose any mechanism that preserves the Contract. Even a necessary safeguard confers no
+Contract authority.
 
-The backend implementation document must review the threats that apply to its architecture and define its concrete
-responses there.
-
-ADR-0055 defines no independent Lifecycle Contract. Startup, shutdown, restart, resume, checkpointing, local recovery,
-and equivalent runtime lifecycle work remain backend concerns.
-
-ADR-0055 also does not decide whether retry, isolation, circuit breaking, or failover exposes any Contract-visible
-Governance concern. ADR-0056 may revisit only that Governance question; the mechanisms themselves remain realization.
+This ADR defines no independent Lifecycle Contract. The backend manages the execution lifecycle from startup
+to shutdown. It chooses how to checkpoint or recover locally and when to restart or resume work within the
+applicable Contracts.
 
 #### Excluded by Established Contract Laws
 
@@ -604,50 +681,47 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Perfect global clock assumption                                            | Distributed participants cannot treat unsynchronized local clocks as one exact source of global event order.                         |
 | Byzantine tolerance assumption                                             | Arbitrary or malicious faults require a stronger failure model than ordinary crash and omission failures.                            |
 
-The inventory above is not the Whole Machine Contract model. It is a retained implementation review surface for later
-distributed backend work. A backend may use consensus, transactions, queues, retries, locks, leases, replication,
-routing, or another mechanism, but ADR-0055 does not select or prescribe those mechanisms.
-
-The implementation document that realizes a distributed Whole Machine must review the threats that apply to its selected
-architecture and record the chosen response there. Those responses remain realization and must not become Contract
-Authority merely because they are necessary to preserve the Contract.
-
-
 ---
 
 ## 4. Verification
 
 Verification must reject Whole Machine definitions that depend on undeclared realization structure.
 
-A Contract Pipeline must remain one-way and acyclic, must not observe another pipeline's internals, and must admit
-external material only through its Input Airlock. One admitted Input establishes one flow, and later material cannot
-modify that flow.
+For each admitted Flow, verify the boundary rules in Sections 3.1 and 3.4. Vary the physical execution while
+holding the Contract inputs fixed. Verify that changing an undeclared property of the producer cannot change
+the Input judgment.
 
-Input meaning must come only from the applicable Contract. Producer identity, producer count, arrival order, waiting,
-and upstream topology have no authority unless explicitly declared as Contract material.
+Check the combined result against its sources under the following changes.
 
-The threat inventory in Section 3.6 adds no Contract semantics by itself. Concrete distributed-backend checks belong to
-later implementation design.
+| Verification case                                                    | Required result                                                                           |
+|----------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
+| Add a configured Pipeline with no callers and no active Flow.        | The inventory grows by one. The active set is unchanged.                                  |
+| Report the same Payment use through two overlapping Scopes.          | Both memberships remain visible. Count the use once across the two Scopes.                |
+| Admit a second Flow with equal input and the same result.            | The Flow count increases by one, even if both use one generated artifact.                 |
+| Lose the only record of one recipient of a publication.              | The confirmed recipients remain reportable. Their list cannot be presented as exhaustive. |
+| Add an eligible member without changing any previously known member. | An answer claiming complete membership must account for the addition.                     |
 
-The exact verification rules for the remaining Whole Machine relations stay open until those relations are decided.
+The exact checks for further Whole Machine relations depend on the decisions in Section 5.
 
 ## 5. Deferred Decisions
 
-The following remain open for the continuation of ADR-0055:
+Section 3.5 takes the identified machine configuration as its starting point. The following questions remain open.
 
-- the identity and exact boundary of a Whole Machine;
-- the exact Contract forms by which participating Core surfaces relate;
-- whether existing Interface material is sufficient for every Whole Machine relation;
-- cross-Core Contract material and authority boundaries;
-- coexistence and ordering where they are observable;
-- Contract World continuity across collaborating Cores;
-- the meaning of physical separation when it is itself an obligation;
-- whether retry, isolation, circuit breaking, failover, or related resilience controls expose any Contract-visible
-  Governance trigger or Contract World selection;
-- the distributed backend implementation design that will consume the threat inventory in Section 3.6;
-- and determinism for valid Whole Machine compositions.
+| Area                    | Remaining decision                                                                                                                                       |
+|-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Machine identity        | What identifies a Whole Machine and fixes its exact boundary when the available configuration is ambiguous?                                              |
+| Cross-Core composition  | Which Contract forms can connect Core surfaces? Do existing Interfaces suffice for every permitted connection?                                           |
+| Authority               | Which additional material, if any, may cross Core boundaries, and who may establish its use?                                                             |
+| Concurrency             | When do coexistence and order carry observable meaning?                                                                                                  |
+| Continuity              | When must collaborating Cores preserve the same Contract World?                                                                                          |
+| Determinism             | Which further guarantees apply to valid Whole Machine compositions?                                                                                      |
+| Joint observation       | When can separate observations describe one current machine state? What must remain observable as the configuration changes?                             |
+| Whole World results     | Which results require distinct forms, and what guarantees apply to each scope of observation?                                                            |
+| Physical separation     | What does separation require when the Contract itself demands it?                                                                                        |
+| Governance              | Can retry or isolation expose a Governance trigger or affect Contract World selection? The same question remains open for circuit breaking and failover. |
+| Distributed realization | Which backend design will address the applicable threats in Section 3.6?                                                                                 |
 
-These questions are decided in Contract terms first. Realization follows afterward.
+Settle each Contract obligation before choosing its realization.
 
 ---
 
@@ -655,18 +729,15 @@ These questions are decided in Contract terms first. Realization follows afterwa
 
 ### Positive
 
-Whole Machine composition stays small. Independent Contract Pipelines remain independent flows, each boundary is judged
-only by its applicable Contracts, and implementation topology cannot acquire Contract Authority. Waiting,
-synchronization, transport, buffering, and producer coordination remain backend concerns.
-
-Distributed realization threats remain visible without placing their responses in the ADR.
+A consumer can identify the Pipelines to review when a Definition changes. This remains possible even when
+different uses share the same implementation.
 
 ### Negative
 
-The remaining Whole Machine relation and authority questions still need to be decided, and distributed realizations
-still require separate backend design against the threat inventory.
+A partial observation may answer a local question while leaving a machine-wide question unresolved. The remaining
+composition rules and the distributed backend review still require separate work.
 
 ### Neutral
 
-The realization axis remains intentionally open. Section 3.6 records threats for later implementation work without
-selecting responses.
+The same Whole World result can be computed when needed or maintained across changes. Neither choice fixes
+the execution topology.
