@@ -121,6 +121,9 @@ For example, an Application identifies the Definition that governed it. Whole Wo
 distinct Applications of that Definition occurred across a group of Pipelines. Access to that result neither
 expands the consumer's authority nor gives Whole World the power to select a Policy or direct execution.
 
+The machine determines which Pipelines can be in scope. How their information is divided among sources
+does not determine which questions can be asked across them.
+
 #### 3.5.1. Which Pipelines does Whole World cover?
 
 The inventory covers **every Pipeline in the identified machine configuration**. Use the existing IDL and assembly
@@ -225,16 +228,87 @@ When a Binding requires one Policy and execution evidence indicates another, pre
 origins. Do not let report order decide which one applied. Where the conflict prevents a reliable answer, leave
 that conclusion unresolved. Optional telemetry cannot replace required evidence.
 
-#### 3.5.5. What must an implementation preserve?
+#### 3.5.5. How far must an observation reach?
+
+The question identifies the subjects of the answer. Establishing that answer may require information about
+other subjects. The consumer may receive only what it is entitled to learn, including what a count or a
+claim of absence would reveal.
+
+Suppose a consumer asks whether Payment meets a limit it shares with Settlement.
+The answer can concern Payment alone. Evaluating the obligation still requires its full scope, even if the
+consumer cannot inspect Settlement. Filtering the answer cannot change the obligation. If only authorized
+members were examined, a finding about them cannot be presented as a finding about the entire group.
+
+**Combine partial answers only to the extent their evidence permits.** Account for overlaps and for relations
+that cross the boundaries of the parts. Two local counts alone cannot establish a combined count of distinct
+uses when the same use may appear in both. A sufficient summary can settle the question without exposing
+individual uses. If the summaries are insufficient, obtain further authorized evidence or limit the conclusion.
+
+A relation followed across several parts must hold under conditions compatible along the entire path.
+Different uses can have different Contract Worlds. Any requirement that they share one must come from
+the applicable Contracts.
+
+#### 3.5.6. When do observations describe one current state?
+
+An exact answer about the current machine must hold at some common point between the request and the
+return of the answer. Membership and the relations used to answer the question must hold together with
+the reported values. Separate answers obtained at different times carry no such joint guarantee.
+
+Suppose B starts before A ends. A reader sees B inactive before it starts and A inactive after it ends.
+Both readings are accurate. Reporting that neither was active would describe a state that never occurred
+during the observation if at least one was active throughout.
+
+A coherent copy can still be too old to answer a current question. Distinguish a past observation from a
+claim about an interval. When the question asks whether two uses physically overlapped, the evidence must
+support that overlap. The order in which reports arrived cannot establish it.
+
+Incomplete observations can settle a conclusion if it holds in every state compatible with the available
+evidence and the requested observation. Otherwise leave that conclusion open. Missing information about
+an unrelated subject does not weaken a conclusion already established.
+
+The answer describes what was observed. The authority responsible for a later action determines whether
+the conditions required at the point of effect still hold.
+
+#### 3.5.7. What survives a change?
+
+Removing a Pipeline from the current configuration does not end a Flow already in progress. A question
+about active uses in the machine must still account for that Flow while it belongs to the requested scope.
+A prepared replacement does not show which configuration took effect.
+
+For example, a Flow that acquired one Binding can continue under it while a later Flow acquires its
+successor (ADR-0056 Section 4.11). A shared Operation name cannot establish a shared resource limit.
+Conversely, a change of Binding does not disprove continued use of the same resource. Follow the evidence
+for the particular resource.
+
+Returning to an earlier configuration does not establish uninterrupted use. A relation can also remain
+relevant after a participant finishes. A recipient may still be processing a result after its producer
+has completed. Preserve the attribution needed for the promised observation without requiring a complete
+history of every Flow.
+
+#### 3.5.8. What must an implementation preserve?
 
 A Whole World answer is a logical result. It requires neither a separate IR nor a second record of each Application.
 Use existing source protocols where they apply (ADR-0071 Section 8.9 and ADR-0063 Section 11). A backend may
 share source material or copy selected information for efficient access. A derived copy gains no independent
 authority. Rebuilding or discarding it cannot alter the underlying relation.
 
-Given the same scope and evidence, selective evaluation must agree with a complete evaluation of the question.
-The same holds for incremental and parallel computation. This requires neither loading the entire machine
-nor collecting optional details continuously. Internal compiler dependencies remain with their producers.
+**Changing the partition must preserve the answer.** Given the same question and valid evidence, splitting,
+combining or moving information must preserve the result of a complete evaluation. Information may have
+independent lifetimes as long as each required observation remains possible. A change of physical ownership
+cannot create a second use or make a continuing use disappear.
+
+The same rule applies to every answer exposed during selective, incremental or parallel evaluation.
+If a Pipeline joins a group as its first Flow starts, a count of active group members must reflect both
+changes whenever both hold at the observation point. Applying each change only to the old state can miss
+the new member entirely. A late completion from an earlier attempt cannot supersede a valid current answer
+merely because it finished last.
+
+Equal results need not have the same grounds. Reuse requires the producer's assumptions to remain valid
+for the requested observation. A local compiler request cannot silently widen the scope of an analysis (ADR-0075
+Sections 11–15). Internal compiler dependencies remain with their producers.
+
+No consumer is required to route an independent local observation through Whole World. Neither loading
+the entire machine nor collecting optional details continuously is required.
 
 Physical execution cannot supply missing Contract meaning, even when timing or communication patterns make a
 relation appear inevitable.
@@ -701,6 +775,20 @@ Check the combined result against its sources under the following changes.
 | Lose the only record of one recipient of a publication.              | The confirmed recipients remain reportable. Their list cannot be presented as exhaustive. |
 | Add an eligible member without changing any previously known member. | An answer claiming complete membership must account for the addition.                     |
 
+For a fixed observation, compare each exposed answer with an independent evaluation from the sources.
+Under concurrent change, check that the source history admits the reported answer under Section 3.5.6.
+Agreement after all changes have finished cannot establish that earlier answers were valid.
+
+| Verification case                                                                    | Required result                                                                                               |
+|--------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
+| Split a group across two stores, move one member and merge the stores again.         | The split and merge leave the obligation and its participants unchanged.                                      |
+| Transfer responsibility for an active Flow while both owners report it.              | Count the Flow once. A gap in reporting cannot establish inactivity.                                          |
+| Start B before A completes and read their activity on opposite sides of the overlap. | Reject an idle result if at least one was active throughout the request.                                      |
+| Change membership and activity together.                                             | The count and member list for one observation agree with the same source state.                               |
+| Remove a Pipeline while a Flow with a Binding continues.                             | The current inventory excludes the Pipeline. The active-use answer retains the Flow and its original Binding. |
+| Complete a superseded calculation after its replacement.                             | The late result cannot displace the current answer without establishing current validity.                     |
+| Change a supporting relation without changing the count.                             | A later reuse must account for the new grounds.                                                               |
+
 The exact checks for further Whole Machine relations depend on the decisions in Section 5.
 
 ## 5. Deferred Decisions
@@ -715,7 +803,7 @@ Section 3.5 takes the identified machine configuration as its starting point. Th
 | Concurrency             | When do coexistence and order carry observable meaning?                                                                                                  |
 | Continuity              | When must collaborating Cores preserve the same Contract World?                                                                                          |
 | Determinism             | Which further guarantees apply to valid Whole Machine compositions?                                                                                      |
-| Joint observation       | When can separate observations describe one current machine state? What must remain observable as the configuration changes?                             |
+| Observation coverage    | Which current and historical observations must each realization support, and for how long?                                                               |
 | Whole World results     | Which results require distinct forms, and what guarantees apply to each scope of observation?                                                            |
 | Physical separation     | What does separation require when the Contract itself demands it?                                                                                        |
 | Governance              | Can retry or isolation expose a Governance trigger or affect Contract World selection? The same question remains open for circuit breaking and failover. |
@@ -725,19 +813,3 @@ Settle each Contract obligation before choosing its realization.
 
 ---
 
-## 6. Consequences
-
-### Positive
-
-A consumer can identify the Pipelines to review when a Definition changes. This remains possible even when
-different uses share the same implementation.
-
-### Negative
-
-A partial observation may answer a local question while leaving a machine-wide question unresolved. The remaining
-composition rules and the distributed backend review still require separate work.
-
-### Neutral
-
-The same Whole World result can be computed when needed or maintained across changes. Neither choice fixes
-the execution topology.
