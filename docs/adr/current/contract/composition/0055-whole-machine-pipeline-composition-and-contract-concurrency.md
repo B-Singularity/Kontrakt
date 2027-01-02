@@ -28,50 +28,54 @@ Accepted
 
 ## 1. Context
 
-The earlier ADRs already define the local Operation model. Contract meaning is explicit, State-Machine meaning is
-separate, and realization has no authority over either.
+One Definition can govern several Pipelines that never call each other. When the Definition changes,
+the compiler needs to identify every affected position, including those that have never been used.
+During execution, a consumer may need to find a Flow that still uses an earlier Definition.
 
-A machine can use one Definition in several Pipelines. A local judgment can identify the Definition it used.
-Finding every Pipeline that uses it requires a view across the machine, even when those Pipelines never call
-one another.
+Each Pipeline supplies its own judgments. Contract meaning remains explicit and independent of the
+State Machine axis. Neither derives its authority from execution.
 
 ---
 
 ## 2. Problem
 
-When independent Cores work together, which Contract surfaces may relate without giving one Pipeline authority
-over another? How can a consumer account for all relevant uses when several paths lead to the same use?
+A list of observed calls omits unused positions. The current configuration alone can omit continuing
+Flows. Even when both sources are complete, several paths can lead to the same use.
+
+A consumer needs to account for the full scope of a question without giving one Pipeline authority
+over another. The same boundary applies when independent Cores exchange material.
+
+---
 
 ## 3. Contract Decision
 
 ### 3.1. One-Dimensional Contract Processing
 
-The established Contract Pipeline remains immutable throughout a Flow. Its one-dimensional Contract Authorities
-remain independent. For a given Contract World and established State, the same contractual input must yield
-the same contract-visible result whenever the applicable Contract material is the same.
+The established Contract Pipeline remains immutable throughout a Flow. Each one-dimensional Contract
+Authority owns its judgment. For a given Contract World and established State, the same contractual
+input must yield the same contract-visible result under the same applicable Contract material and
+required order (Section 3.5).
 
 One Operation remains one explicit contractual interaction. A realization may divide its work into internal steps
 or combine steps when that preserves Contract meaning. Neither choice creates an Operation or a Contract stage.
 Internal calls and transport steps cannot by themselves start another Flow or establish Whole Machine meaning.
 
-Physical execution creates no contractual contention. It imposes no Contract order and cannot merge Flows.
-Thread scheduling and synchronization belong to realization. This ADR introduces no separate concurrency model
-for one-dimensional Contracts.
+Physical contention alone creates no Contract obligation. A schedule cannot impose a Contract order
+or merge Flows. Thread scheduling and synchronization belong to realization. This ADR introduces
+no separate concurrency model for one-dimensional Contracts.
 
 A Contract Pipeline is one-way and acyclic. External material enters only through the Input Airlock. Material
 cannot return to an earlier stage and may leave the Core only through Publication / Output.
 
-Each Pipeline is independent of every other Pipeline. It cannot inspect another Pipeline's internals or
-communicate directly with it at the Contract level.
+A Pipeline cannot inspect another Pipeline's internals or communicate directly with it at the
+Contract level. Section 3.4 governs connections through explicit surfaces.
 
 ### 3.2. Core Engineering Guidance
 
 A Core is the contract scope in which the Contracts that describe one machine are brought together.
 
-The purpose of the machine guides the choice of Core boundary. Contract theory leaves that choice to the designer.
-Implementation structure cannot settle it either.
-
-Three questions help assess the boundary in practice.
+The designer chooses the Core boundary according to the purpose of the machine. Neither Contract theory
+nor implementation structure settles that choice. Three questions guide the decision.
 
 - Do these Contracts still make sense as parts of the same machine?
 - Are these Contracts still aligned with the purpose of that machine?
@@ -93,93 +97,133 @@ several Interfaces, so neither their number nor their shape determines the ident
 
 A Whole Machine exists when independent Cores participate in a larger machine purpose.
 
-Each admitted Input starts one independent Flow through one Contract Pipeline. Other Flows cannot interfere
-with its Contract judgments. Only the Contracts applicable at the Flow's own boundaries govern it.
-Each applicable Contract either satisfies its obligation and allows the Flow to continue or establishes Failure.
+**Each lawful entry into an Interaction starts one Flow through one Contract Pipeline.**
+An external request alone creates no Flow. The entry rule also applies when the Interaction
+omits Input (ADR-0051 Sections 4.1 and 4.3).
 
-When published material enters the same Core or another Core, a fresh admission starts a new Flow. Later material
-cannot extend or modify an admitted Flow. At the Contract level, Pipelines neither wait for one another nor
-join their executions. The backend handles any waiting or buffering needed to coordinate producers. It also
-handles transport and aggregation of their outputs.
+If Input refuses the material, the Flow has already begun. Admission never enters. If Admission
+instead refuses to continue after Input succeeds, the Flow still counts even though the Operation
+never enters.
 
-A boundary judges the material it receives under the applicable Input Contract. A single producer or any
-combination of producers may supply it. Producer identity and count matter only when explicitly declared as
-Contract material. The same rule applies to other provenance, including upstream topology. Neither arrival order
-nor physical waiting carries Contract meaning unless the Contract expressly gives it that meaning.
+Only the Contracts applicable at a Flow's boundaries govern its progress. Attribute each refusal
+to the judgment that made it. A judgment that never entered has no result. Interruption alone
+establishes neither success nor refusal. Report a Failure only when its authority establishes it.
+
+Published material re-entering the same Core or entering another Core passes through the
+recipient's Input boundary as fresh external material. The receiving Flow must satisfy its own
+entry conditions. Later material cannot extend or modify an admitted Flow.
+
+At the Contract level, Pipelines neither wait for one another nor join their executions.
+The backend handles transport and aggregation, including any waiting or buffering needed to
+coordinate producers.
+
+Where Input applies, the boundary judges the material it receives under that Contract. A single
+producer or any combination of producers may supply it. Producer identity and count matter only
+when explicitly declared as Contract material. The same rule applies to other provenance, including
+upstream topology. Neither arrival order nor physical waiting carries Contract meaning unless
+the Contract expressly gives it that meaning.
 
 **Whole Machine composition is acyclic and connects only explicit Contract surfaces.** A cross-unit Basis Binding
 under ADR-0063 Section 8.9 needs a law that establishes the connection. Observing a transfer cannot supply that
 law. It grants no access to another Core's internals and cannot turn its private material into a source for
 a Required Basis (ADR-0077 Section 14.8).
 
-### 3.5. Contract-First Scope
+### 3.5. Contract Independence and Concurrency
 
-**Whole World** is the Contract for combining information about a machine's Pipelines. It governs the result
-across the requested scope. Each source retains authority over the information it supplies.
+**Independence concerns who decides.** Two uses interfere when one constrains what the other may
+observe or establish. An explicit joint condition can therefore constrain several Flows while
+each authority retains its own judgment (ADR-0091 Section 10).
 
-For example, an Application identifies the Definition that governed it. Whole World can establish how many
-distinct Applications of that Definition occurred across a group of Pipelines. Access to that result neither
-expands the consumer's authority nor gives Whole World the power to select a Policy or direct execution.
+A joint obligation must identify its participants and what each owes. The conditions must hold
+together at the boundary where the proposed change takes effect. Two changes can each preserve
+a shared limit when assessed alone and exceed it together. Separate permissions cannot justify
+that combination.
 
-The machine determines which Pipelines can be in scope. How their information is divided among sources
-does not determine which questions can be asked across them.
+Where order affects a required observation, the governing Contracts must specify which uses
+precede others. A partial order suffices. Without the necessary rule, the affected composition
+is inadmissible. A backend cannot fill the gap by choosing whichever request finishes first.
 
-#### 3.5.1. Which Pipelines does Whole World cover?
+Reordering is lawful only when it preserves every required observation and its attribution.
+For example, suppose only one of two requests can establish the same target State. Selecting
+the other request would change who succeeded even though the final State would be identical.
 
-The inventory covers **every Pipeline in the identified machine configuration**. Use the existing IDL and assembly
-information wherever they establish membership. This ADR requires neither a separate Whole World declaration
-nor a second declaration of relations already specified by their owners.
-If the available information leaves the boundary uncertain, report only the scope it establishes.
+---
 
-A scheduled settlement Pipeline still belongs to the machine when it has no callers and has never run. Neither
-reachability nor membership in a Governance Scope defines the inventory. Conversely, separate machines can share
-a build or deployment without becoming one machine.
+## 4. Whole World Contract
 
-Keep three questions separate when describing a Pipeline.
+### 4.1. Meaning and Authority
 
-| Question                   | What settles it                                                                                         |
-|----------------------------|---------------------------------------------------------------------------------------------------------|
-| Is it part of the machine? | Its place in the machine configuration, even if only one Policy uses it.                                |
-| Can a new use begin?       | The applicable conditions for that new use, where a determination is available.                         |
-| Is it active?              | The existence of a Flow still in progress. An earlier use may continue after new uses have been barred. |
+**Whole World is the Contract for combining observations across a machine's Pipelines.**
+Whole Machine determines which Pipelines participate. Each source retains authority over the meaning
+and permitted use of its information, whether Whole World refers to it or carries it directly.
 
-For an external system, report the boundary interaction that the available evidence supports. Calling a bank
-does not bring its internal Pipelines into the payment machine. A separate machine may expose further information
-through an explicit Contract without surrendering control of its internal configuration.
+For example, an Application identifies the Definition that governed it. Whole World can count the
+distinct Applications of that Definition across several Pipelines. Access to the count does not extend
+the consumer's authority. Whole World cannot select a Policy or direct execution.
 
-#### 3.5.2. What can be learned across Pipelines?
+Combining State observations cannot merge Machine Applications or extend a Flow's authority to
+request a movement. An operating condition may outlast a Flow. A retained observation alone cannot
+establish its current State or give Whole World control over later Transitions (ADR-0056 Section 9.3).
 
-Each source determines how its information may be used. Whole World combines the available answers to the
-questions below. New subsystems can contribute on the same terms without making detailed tracing a prerequisite
-for describing the machine.
+### 4.2. Configuration and Active Use
 
-| Area                    | Question for Whole World                                                                                 |
-|-------------------------|----------------------------------------------------------------------------------------------------------|
-| Composition             | Which Pipelines belong to each Core, and through which Interfaces are their Interactions exposed?        |
-| Contract use            | At which positions does a Definition apply? Which uses require a particular result?                      |
-| Realization             | Which artifacts implement each obligation? Which Pipelines does a verification or analysis result cover? |
-| Governance              | Which Pipelines fall within a Scope, and which uses actually acquired a particular Binding?              |
-| Execution               | Which Flows participated, and what calls or transfers connect those uses?                                |
-| State                   | Which Machine Applications belong to those uses, and what State was observed for each?                   |
-| Resources               | Which Budget and Capacity limits govern each use? Which measurements cover it?                           |
-| Failure                 | Which uses incurred a Failure? What evidence and confirmed effects belong to each?                       |
-| Subsystem participation | Which Pipelines does a subsystem serve, and in what role?                                                |
+The inventory includes every Pipeline in the identified configuration. Existing IDL and assembly
+information suffice wherever they establish membership. No separate Whole World declaration or
+duplicate declaration of a relation is required. If the machine boundary is uncertain, only the
+established scope can support a claim of completeness.
 
-For a configured position, follow its existing binding to the Definition. For an actual use, preserve the
-attribution recorded for that use, including any applicable Version. Two uses of the same Operation can have
-different Bindings. The current selection alone cannot establish which Binding governed an earlier use.
+A configured settlement Pipeline belongs to the inventory even if it has no callers. Reachability and
+membership in a Governance Scope cannot determine the inventory.
 
-Whole World may relate compiler products to execution without importing runtime history into the Canonical
-Contract World (ADR-0063 Section 10). A shared validator may serve several obligations. A static proof
-may make a runtime check unnecessary. Preserve which obligation applied even when the corresponding
-physical work was combined or removed. Identify the artifact actually used only when execution evidence supports it.
-A build or Query dependency cannot establish a Contract relation (ADR-0063 Section 8.10).
+| Subject                   | Basis                                                                                               |
+|---------------------------|-----------------------------------------------------------------------------------------------------|
+| Configuration membership  | The Pipeline occupies a configured position, even if only one Policy uses it.                       |
+| Eligibility for a new use | The conditions governing that use determine whether it may begin, where that judgment is available. |
+| Current activity          | At least one Flow is in progress. An earlier use can continue after new uses have been barred.      |
 
-#### 3.5.3. What does a connection establish?
+Production and test can run the same configuration independently. A production count covers production
+uses wherever they run. A shared build or deployment does not bring test uses into that count.
 
-A relation retains its kind and grounds. Preserve the roles of its participants, including direction where relevant,
-and the conditions under which it holds. Several relations may connect the same participants. A reverse lookup
-must preserve the original direction.
+An interaction with a bank establishes only the exchange supported by evidence at the boundary.
+The bank's internal Pipelines remain outside the payment machine. The bank may expose further information
+under an explicit Contract while retaining authority over its own configuration.
+
+### 4.3. Scope of Observation
+
+Each finding retains its source and the subject it concerns, even when the combined answer is incomplete.
+The following observations apply equally to information supplied by additional subsystems. They do
+not require detailed tracing of every Flow.
+
+| Area                    | Observable relation                                                                               |
+|-------------------------|---------------------------------------------------------------------------------------------------|
+| Composition             | Membership of Pipelines in Cores and the Interfaces exposing their Interactions.                  |
+| Contract use            | Positions governed by a Definition and uses that require a particular result.                     |
+| Realization             | Artifacts implementing an obligation and Pipelines covered by an analysis or verification result. |
+| Governance              | Pipelines within a Scope and uses that acquired a particular Binding.                             |
+| Execution               | Participating Flows and the calls or transfers between their uses.                                |
+| State                   | Machine Applications associated with each use and the State observed for each Application.        |
+| Resources               | Budget and Capacity limits applicable to a use and the measurements covering it.                  |
+| Failure                 | Uses that incurred a Failure, with the supporting evidence and confirmed effects of each Failure. |
+| Subsystem participation | Pipelines served by a subsystem and its role in each.                                             |
+
+### 4.4. Obligation and Application
+
+A configured position refers to its Definition through the existing binding. An actual use retains
+its own attribution, including the applicable Version. The current selection cannot establish which
+Binding governed an earlier use of the same Operation.
+
+A complete comparison accounts for both sides. An obligation remains in scope when no corresponding
+use has been confirmed. An observed use remains in scope when its governing obligation is unknown.
+A missing match alone establishes neither compliance nor a violation.
+
+If a Binding requires one Policy and execution evidence indicates another, both claims retain their
+origins. Report order cannot settle the disagreement. Optional telemetry cannot replace required evidence.
+
+### 4.5. Contract Relations and Execution Evidence
+
+A relation keeps its meaning when viewed from either participant. A reverse lookup preserves the
+original direction and each participant's role. The same participants may have several distinct
+relations.
 
 | Grounds                 | Limit of the claim                                                                                              |
 |-------------------------|-----------------------------------------------------------------------------------------------------------------|
@@ -188,134 +232,298 @@ must preserve the original direction.
 | Implementation analysis | Describes possible behavior under the assumptions of the analysis.                                              |
 | Execution evidence      | Supports the particular uses and events observed within its coverage.                                           |
 
-**Preserve the original group.** A single obligation over several Interfaces remains one obligation with its full
-scope. For example, `{Order, Payment}` and `{Payment, Settlement}` share an Interface. The overlap alone establishes
-neither a common Binding nor participation in the same purchase. It creates no joint obligation between Order
-and Settlement. A shared Definition alone establishes neither a shared resource limit nor a shared Machine
-Application.
+Where two independent grounds each establish a relation, withdrawing one leaves the other intact.
+After the last ground ceases to apply, the earlier finding alone cannot establish continued validity.
 
-**Distinguish direct and indirect relations.** A path through Payment does not establish a direct call from
-Order to Settlement. If the two links require mutually exclusive Policies for the same use, the path cannot
-establish that both calls could occur together. A path alone proves neither causal order nor Failure propagation.
+A path from Order through Payment to Settlement establishes no direct call from Order to Settlement.
+All conditions along the path must be compatible, even when different sources establish its links.
+For example, two links cannot require mutually exclusive Policies for the same use and hold together.
+Different uses may have different Contract Worlds unless the applicable Contracts require a shared one.
 
-A cycle found in implementation calls can be reported without admitting a cycle in the Contract composition
-governed by Section 3.4.
+The path alone establishes neither causal order nor Failure propagation. A cycle in implementation
+calls may be reported without admitting a cycle under Section 3.4.
 
-**Identify actual transfers.** Compatible Output and Input shapes alone cannot establish a transfer.
+Compatible Output and Input shapes alone cannot establish a transfer.
 The Contract must support any claim about a declared connection. To report actual delivery, link the particular
 publication to the receiving use through execution evidence. One result can have several recipients.
 A recipient may use several results. Keep each supported connection without merging the Flows.
 
-#### 3.5.4. What counts as one?
+### 4.6. Joint Obligations
 
-The question determines what to count. Each source determines whether its observations concern the same subject.
-One occurrence counts once, however many paths lead to it. Distinct occurrences count separately even if their
-values agree. A worker handoff or an internal retry within a Flow leaves the Flow count unchanged.
+An obligation applies to its original group under the conditions established for that group.
+Suppose an explicit joint obligation limits three participants to ten units in total.
+Each uses four units. Every pair stays within the limit, yet the group uses twelve. Pairwise
+findings suffice only if they establish the whole obligation under the same conditions.
 
-Suppose Metric reports a duration of 40 ms for each of two Flows and repeats the first report. There are
-two readings. Adding the three reports gives 120 ms. Discarding equal values gives 40 ms. The individual
-durations sum to 80 ms, which does not establish the elapsed time of the two Flows together.
+The groups `{Order, Payment}` and `{Payment, Settlement}` share an Interface. Their overlap creates
+no joint obligation between Order and Settlement. It establishes neither a common Binding nor
+participation in the same purchase. A shared Definition alone cannot establish a common resource
+limit or a shared Machine Application.
 
-Whole World may identify the members that satisfy a condition and report their number.
-Metric determines which measurements can be combined and over what interval. Other specialist judgments remain
-with their producers. A measured peak below a Capacity limit cannot disprove a Failure that prevented an increase.
+### 4.7. Occurrence Identity and Counting
 
-A single confirmed use can establish presence. A claim of absence or an exact total requires evidence covering
-every eligible subject in the stated scope. If a report cannot be attributed reliably, do not guess whether it
-duplicates another. A missing measurement cannot count as zero. Keep estimates distinguishable from exact results.
+The question determines what to count. Each source determines whether its reports concern the
+same occurrence. Count it once, however many paths lead to it. Equal values from distinct
+occurrences count separately.
 
-When a Binding requires one Policy and execution evidence indicates another, preserve both claims with their
-origins. Do not let report order decide which one applied. Where the conflict prevents a reliable answer, leave
-that conclusion unresolved. Optional telemetry cannot replace required evidence.
+**Count Flows by entry under Section 3.4.** A worker handoff or an internal retry continues the
+same Flow. A retry that enters a new Interaction adds a Flow. For recovery, use the responsible
+authority's determination of continuity. The name of the attempt cannot settle the count.
 
-#### 3.5.5. How far must an observation reach?
+A producer and a recipient that each enter an Interaction contribute two Flows. Observing their
+connection adds none. If the observation itself runs as a separate Interaction, its entry counts
+in any scope that includes it.
 
-The question identifies the subjects of the answer. Establishing that answer may require information about
-other subjects. The consumer may receive only what it is entitled to learn, including what a count or a
-claim of absence would reveal.
+For example, Metric reports 40 ms for each of two Flows and repeats the first report. The two
+individual durations sum to 80 ms. Counting every report gives 120 ms. Counting distinct values
+gives 40 ms. None of these totals establishes elapsed time across both Flows.
 
-Suppose a consumer asks whether Payment meets a limit it shares with Settlement.
-The answer can concern Payment alone. Evaluating the obligation still requires its full scope, even if the
-consumer cannot inspect Settlement. Filtering the answer cannot change the obligation. If only authorized
-members were examined, a finding about them cannot be presented as a finding about the entire group.
+Whole World can count members that satisfy a condition. It may combine measurements only as Metric
+permits for the relevant interval. A missing measurement cannot count as zero. A peak below a
+Capacity limit cannot disprove a Failure that prevented an increase.
 
-**Combine partial answers only to the extent their evidence permits.** Account for overlaps and for relations
-that cross the boundaries of the parts. Two local counts alone cannot establish a combined count of distinct
-uses when the same use may appear in both. A sufficient summary can settle the question without exposing
-individual uses. If the summaries are insufficient, obtain further authorized evidence or limit the conclusion.
+### 4.8. Coverage and Partial Evidence
 
-A relation followed across several parts must hold under conditions compatible along the entire path.
-Different uses can have different Contract Worlds. Any requirement that they share one must come from
-the applicable Contracts.
+One confirmed use establishes presence. Absence and exact totals require evidence covering every
+eligible subject in scope. The records found so far cannot by themselves establish that coverage.
 
-#### 3.5.6. When do observations describe one current state?
+Partial results must account for relations across their boundaries. Two counts of distinct uses
+cannot settle the combined count if the overlap is unknown. A report of uncertain origin cannot
+be assumed to duplicate another or to identify a new use.
 
-An exact answer about the current machine must hold at some common point between the request and the
-return of the answer. Membership and the relations used to answer the question must hold together with
-the reported values. Separate answers obtained at different times carry no such joint guarantee.
+A valid summary can establish an exact total without identifying every member, even when one
+source is unavailable. Where the summary falls short, further authorized evidence is needed to
+extend the conclusion.
+
+Incomplete evidence settles a question under two conditions.
+
+1. At least one state satisfies the relevant evidence and the terms of the observation.
+2. The conclusion holds in every such state.
+
+Otherwise the affected conclusion remains open. A delay or conflict elsewhere leaves an
+independently established finding intact. Section 4.15 defines what the answer can still guarantee.
+
+### 4.9. Disclosure Boundary
+
+A finding about Payment may depend on Settlement when both share a limit. The judgment must cover
+the full obligation even if the consumer cannot inspect Settlement. A finding about the visible
+members alone cannot stand for the group.
+
+Disclosure is limited to what the consumer may learn, including what follows from an absence claim
+or a combination of answers covered by the applicable rules. For example, suppose eight Pipelines
+are active. Excluding Payment leaves seven at the same instant. Releasing both counts reveals
+Payment's activity even if neither answer names an active Pipeline.
+
+An earlier disclosure grants no permission for a later one. The applicable authority determines
+whether further disclosure remains permitted, even when the original observation is still valid.
+A withheld finding can be conclusive. Neither withheld information nor missing evidence establishes
+absence. The reason for withholding a finding is subject to the same disclosure boundary.
+
+### 4.10. Consistent Observation
+
+**An exact current answer must hold at one common point between the request and the response.**
+The reported values must hold together with the membership and relations on which they depend.
 
 Suppose B starts before A ends. A reader sees B inactive before it starts and A inactive after it ends.
 Both readings are accurate. Reporting that neither was active would describe a state that never occurred
 during the observation if at least one was active throughout.
 
+When one current observation spans several responses, all parts must agree at a common point
+between the original request and the first response. Every page must agree with the count and
+the original membership. If the original observation can no longer be continued, a fresh request
+cannot supply its missing pages.
+
+Independent requests may describe different points. **All answers must fit a single history**
+consistent with the actual source changes. Each observation must fit its own request interval.
+Overlapping requests need not take effect in the order they began.
+
+Suppose an idle machine starts one Flow that remains active. Once a current answer confirms
+activity, a request made after that response cannot report inactivity while the Flow stays in scope.
+
 A coherent copy can still be too old to answer a current question. Distinguish a past observation from a
 claim about an interval. When the question asks whether two uses physically overlapped, the evidence must
 support that overlap. The order in which reports arrived cannot establish it.
 
-Incomplete observations can settle a conclusion if it holds in every state compatible with the available
-evidence and the requested observation. Otherwise leave that conclusion open. Missing information about
-an unrelated subject does not weaken a conclusion already established.
-
 The answer describes what was observed. The authority responsible for a later action determines whether
 the conditions required at the point of effect still hold.
 
-#### 3.5.7. What survives a change?
+### 4.11. Continuity Across Changes
+
+Use the start and end established for each subject by its source. A group's activity can continue
+without a single use spanning the interval. If B starts before A ends, the group stays active
+across both uses even when A and B are separate Flows. Equal counts before and after a change
+cannot establish continuity between the two observations.
 
 Removing a Pipeline from the current configuration does not end a Flow already in progress. A question
 about active uses in the machine must still account for that Flow while it belongs to the requested scope.
 A prepared replacement does not show which configuration took effect.
 
 For example, a Flow that acquired one Binding can continue under it while a later Flow acquires its
-successor (ADR-0056 Section 4.11). A shared Operation name cannot establish a shared resource limit.
-Conversely, a change of Binding does not disprove continued use of the same resource. Follow the evidence
-for the particular resource.
+successor (ADR-0056 Section 4.11). The resource itself needs separate evidence. A shared Operation
+name cannot establish a common limit, and a change of Binding does not rule out continued use of the
+same resource.
 
 Returning to an earlier configuration does not establish uninterrupted use. A relation can also remain
 relevant after a participant finishes. A recipient may still be processing a result after its producer
 has completed. Preserve the attribution needed for the promised observation without requiring a complete
 history of every Flow.
 
-#### 3.5.8. What must an implementation preserve?
+### 4.12. Observation Dependencies
+
+**The judgment determines what the consumer needs.** Access to Whole World gives no general
+permission to read every source. Where a qualified local observation suffices, the judgment
+must not depend on establishing a view of the entire machine. The consumer may obtain that
+observation directly from its source.
+
+| Scope      | Question                                                                    |
+|------------|-----------------------------------------------------------------------------|
+| Judgment   | Which subjects does the conclusion concern?                                 |
+| Evidence   | What information is sufficient to establish it?                             |
+| Disclosure | What may this consumer learn from the answer?                               |
+| Dependency | Which changes could affect the conclusion or the validity of its grounds?   |
+| Use        | For what purpose and for how long may the consumer rely on the information? |
+
+For example, a valid summary of a shared limit may settle the question about Payment in Section 4.9.
+The judgment depends on the summary covering the whole group. It need not depend on access to each
+member's records. A change that invalidates the coverage matters even if the reported value is unchanged.
+
+A broader physical read cannot enlarge the consumer's rights or the judgment's dependencies.
+Sharing a delivery path creates no duty to observe unrelated material at the same point or to
+retain it. A change or delay confined to that material cannot invalidate the finding.
+
+### 4.13. Observation Lifetime
+
+An established observation can remain true of its original point after it ceases to be current.
+Whether it is still available and whether it may still be disclosed are separate questions.
+Preserve sufficient evidence for as long as the promised observation requires it. When the promise
+ends, the earlier finding stands. Any later use must qualify on its own terms.
+
+**Protection follows actual use.** A reader must be able to finish each authorized access safely.
+Its last use of a source can precede completion of the calculation or delivery of the answer.
+Keeping a self-contained result creates no duty to retain all its sources. If a later page still
+needs source material, that access must remain authorized and the material protected while in use.
+
+Each new reader must qualify independently. Suppose readers continually overlap, but only the
+first needs an older source. Once its last use ends, later readers inherit neither its access
+rights nor its need for protection. If no other obligation requires that source, it must become
+eligible for release even while those readers continue. The backend chooses how to reclaim storage.
+
+### 4.14. Required and Additional Observations
+
+Under supported conditions, a realization must complete each required observation for an
+authorized consumer with the stated guarantee. Repeatedly returning an inconclusive answer
+or retrying indefinitely fails this obligation.
+
+| Required observation | Guarantee                                                                                               |
+|----------------------|---------------------------------------------------------------------------------------------------------|
+| Configuration        | Identify every Pipeline in the specified machine configuration, including unused positions.             |
+| Contract application | Identify the exact governing relations at those positions under their applicable conditions.            |
+| Actual use           | Preserve the exact attribution of each use and its results under Section 4.4.                           |
+| Current activity     | While the identified machine is operating, determine whether it has any active Flow under Section 4.10. |
+
+One continuing Flow suffices to establish activity, even after removal of its Pipeline. A negative
+answer must cover every location where a Flow of that machine could still be active. Silence from
+one location cannot establish inactivity, though a valid summary covering it may suffice. An idle
+machine can still have cleanup in progress or resources awaiting release.
+
+The following observations are optional unless an applicable Contract requires them. In that
+case, its guarantee applies within the scope it specifies.
+
+- An exact current count or complete list of active Flows.
+- Live aggregates for arbitrary subsets or an exact machine-wide total for a resource.
+- Detailed call histories or reconstruction of State at an arbitrary earlier point.
+
+Exact attribution of a use requires no permanent history of all uses. Section 4.13 governs how
+long each promised observation must remain available.
+
+### 4.15. Result Guarantees
+
+State what the evidence establishes for each conclusion. One answer can settle a question about
+presence while leaving the exact count open.
+
+| Result                | Meaning                                                                                    |
+|-----------------------|--------------------------------------------------------------------------------------------|
+| Exact conclusion      | The evidence settles the question at the stated scope, including absence when established. |
+| Confirmed part        | The reported members or relations are established. Others may exist.                       |
+| Guaranteed bound      | Every possibility consistent with Section 4.8 respects the stated lower or upper limit.    |
+| Estimate              | The value is approximate and carries no implied guarantee of a bound.                      |
+| Unresolved conclusion | The available evidence does not settle the requested claim.                                |
+
+Suppose a group has three Pipelines. Each pair contains at least one active member at the same
+point. Two inactive members would contradict one of those findings. At least two Pipelines are
+therefore active, and all three could be. The evidence identifies no particular active member.
+
+A weaker answer cannot fulfill a stronger promise. If an observation fails, report that outcome
+separately. It establishes neither a Failure of the observed use nor its absence. Section 4.9
+governs disclosure of each finding.
+
+---
+
+## 5. Contract and Implementation Boundary
+
+### 5.1. Compiler and Runtime Attribution
+
+One obligation can apply at several sites, and a shared validator can serve several obligations.
+Preserve each obligation's connection to the work that implements it and the evidence that
+verifies it. Sharing code cannot extend a proof beyond the uses its assumptions cover.
+
+When a static proof makes a runtime check unnecessary, retain the obligation and identify the
+proof that justifies the omission. Generating an artifact does not establish that it ran.
+Identify the artifact used for a particular Application or result only when execution evidence
+supports that attribution.
+
+Relating compiler products to execution does not bring runtime history into the Canonical Contract World (ADR-0063
+Section 10). A build or Query dependency cannot establish a Contract relation (ADR-0063 Section 8.10).
+
+Physical execution cannot supply missing Contract meaning, even when timing or communication
+patterns make a relation appear inevitable.
+
+### 5.2. Representation Freedom
 
 A Whole World answer is a logical result. It requires neither a separate IR nor a second record of each Application.
 Use existing source protocols where they apply (ADR-0071 Section 8.9 and ADR-0063 Section 11). A backend may
-share source material or copy selected information for efficient access. A derived copy gains no independent
-authority. Rebuilding or discarding it cannot alter the underlying relation.
+share source material or copy selected information for efficient access. Rebuilding or discarding a copy
+cannot alter the underlying relation.
 
-**Changing the partition must preserve the answer.** Given the same question and valid evidence, splitting,
-combining or moving information must preserve the result of a complete evaluation. Information may have
-independent lifetimes as long as each required observation remains possible. A change of physical ownership
-cannot create a second use or make a continuing use disappear.
+How sources divide information cannot restrict which questions may be asked across them.
+Neither loading the entire machine nor collecting optional details continuously is required.
+A derived copy acquires no independent authority.
 
-The same rule applies to every answer exposed during selective, incremental or parallel evaluation.
-If a Pipeline joins a group as its first Flow starts, a count of active group members must reflect both
-changes whenever both hold at the observation point. Applying each change only to the old state can miss
-the new member entirely. A late completion from an earlier attempt cannot supersede a valid current answer
-merely because it finished last.
+Whole World is responsible for the conclusions drawn from combined observations. Each source
+remains responsible for its own judgments. The implementation chooses how to obtain and maintain
+the answer within the limits of Sections 4.12–4.15.
 
-Equal results need not have the same grounds. Reuse requires the producer's assumptions to remain valid
-for the requested observation. A local compiler request cannot silently widen the scope of an analysis (ADR-0075
-Sections 11–15). Internal compiler dependencies remain with their producers.
+### 5.3. Preservation Under Change
 
-No consumer is required to route an independent local observation through Whole World. Neither loading
-the entire machine nor collecting optional details continuously is required.
+For the same question and valid evidence, any change in the physical distribution of information
+must preserve the result of a complete evaluation. Transferring responsibility for a continuing use
+cannot duplicate it or make it disappear. Sources may have independent lifetimes as long as
+each required observation remains possible.
 
-Physical execution cannot supply missing Contract meaning, even when timing or communication patterns make a
-relation appear inevitable.
+This rule applies to every answer exposed during selective, incremental or parallel evaluation.
+Account for the combined effect of concurrent changes. If a Pipeline joins a group as its first
+Flow starts, comparing each change only with the old state can miss the new active member.
 
-### 3.6. Distributed Whole Machine Realization Threat Inventory
+Apply each change to the use and scope it concerns. A delayed withdrawal of an earlier Binding
+cannot withdraw its successor. After a handoff, a former owner's report may establish an earlier
+event. Its arrival time gives it no authority over the current answer.
 
-The inventory records implementation threats. No entry creates a Contract obligation. The design for each
+Cancellation alone neither erases an established effect nor establishes a pending result.
+A late completion from an earlier attempt cannot supersede a valid current answer merely
+because it finished last.
+
+### 5.4. Reuse
+
+Equal results need not have the same grounds. Reuse requires the producer's assumptions to remain
+valid for the requested observation. A change to a shared artifact can affect one proof while
+leaving another valid. Assess each use against its own dependencies under Section 4.12.
+
+A local compiler request cannot silently widen the scope of an analysis (ADR-0075 Sections 11–15).
+Internal compiler dependencies remain with their producers.
+
+### 5.5. Distributed Realization
+
+Appendix A records implementation threats. No entry creates a Contract obligation. The design for each
 distributed backend must identify the threats that apply to its architecture and document concrete responses.
 The backend may choose any mechanism that preserves the Contract. Even a necessary safeguard confers no
 Contract authority.
@@ -324,18 +532,54 @@ This ADR defines no independent Lifecycle Contract. The backend manages the exec
 to shutdown. It chooses how to checkpoint or recover locally and when to restart or resume work within the
 applicable Contracts.
 
-#### Excluded by Established Contract Laws
+---
+
+## 6. Deferred Decisions
+
+Sections 3 and 4 govern composition and observation wherever the participating machine is identified.
+The following decisions remain open.
+
+| Area                    | Remaining decision                                                                                                    |
+|-------------------------|-----------------------------------------------------------------------------------------------------------------------|
+| Machine identity        | What additional criteria fix the machine boundary when the configuration is ambiguous?                                |
+| Cross-Core composition  | Which connections, if any, require declarations beyond the existing Interfaces?                                       |
+| Authority               | What additional material may cross Core boundaries, and who may authorize its use?                                    |
+| Continuity              | Which collaborations require a common Contract World or continuity across a change of World?                          |
+| Additional observations | Which uses require historical access or stronger coverage than Section 4.14, and for how long?                        |
+| Physical separation     | What does separation require when the Contract itself demands it?                                                     |
+| Governance              | Can retry or isolation trigger Governance or alter Contract World selection? Does circuit breaking or failover do so? |
+| State across Flows      | Which authority, if required, governs a continuing subject and its movements across Flows (ADR-0056 Section 9.3)?     |
+| Distributed realization | Which backend design will address the applicable threats in Appendix A?                                               |
+
+Settle each Contract obligation before choosing its realization.
+
+---
+
+## Appendix A. Distributed Whole Machine Realization Threat Inventory
+
+### Prohibited Contract Compositions
+
+Section 3.4 excludes a collaboration that returns to an earlier stage or depends on its own
+result. A cycle in implementation calls alone cannot establish either violation.
 
 - Repeated collaboration cycle
 - Dependency cycle
-- Causal dependency arrives late
-- Late event after transition
-- Late material
-- Missing fan-in participant
-- Join waits on absent stream
-- Idle input stalls progress
 
-#### Deferred to Governance Review
+### Delay and Omission in Execution and Observation
+
+Acyclic composition cannot guarantee timely delivery. Each applicable case requires backend review
+under Section 5.5.
+
+| Situation                      | Threat to the observation or execution                                                   |
+|--------------------------------|------------------------------------------------------------------------------------------|
+| Causal dependency arrives late | A decision appears complete before evidence of a required predecessor arrives.           |
+| Late event after transition    | A report about an earlier condition is applied to the current State.                     |
+| Late material                  | Delayed material is treated as absent or attributed to a later use.                      |
+| Missing fan-in participant     | A result is presented as complete while a required contribution remains unaccounted for. |
+| Join waits on absent stream    | The backend waits indefinitely for a contribution that will never arrive.                |
+| Idle input stalls progress     | Silence on one input blocks a required answer or is mistaken for evidence of completion. |
+
+### Deferred to Governance Review
 
 The following situations are not decided by ADR-0055. ADR-0056 may consider only whether they expose an explicit
 Governance trigger or Contract World selection. Their resilience mechanisms are not defined here.
@@ -346,7 +590,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 - Recovery from degraded mode
 - Nested retry policies
 
-#### Deferred to Backend Lifecycle Work
+### Deferred to Backend Lifecycle Work
 
 - Crash-recovery failure
 - Long process pause
@@ -374,7 +618,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 - Checkpoint timeout
 - Restore replay
 
-#### Communication and Reachability
+### Communication and Reachability
 
 | Situation                              | Threat to preserve Contract meaning against                                                                                         |
 |----------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------|
@@ -398,7 +642,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Misrouting                             | External material is presented to a live realization that is not bound to the intended Contract surface.                            |
 | Reconnection to a replacement instance | A transport path reconnects to a replacement realization whose local execution context may differ from the previous endpoint.       |
 
-#### Participant Failure
+### Participant Failure
 
 | Situation               | Threat to preserve Contract meaning against                                                                |
 |-------------------------|------------------------------------------------------------------------------------------------------------|
@@ -406,7 +650,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Zombie participant      | An old instance resumes after another instance has already taken over its role.                            |
 | Orphaned held state     | A participant disappears while another Core still treats its reservation, ownership, or session as active. |
 
-#### Time and Temporal Observation
+### Time and Temporal Observation
 
 | Situation                               | Threat to preserve Contract meaning against                                                               |
 |-----------------------------------------|-----------------------------------------------------------------------------------------------------------|
@@ -425,7 +669,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Duplicate scheduled action              | Recovery or ownership movement causes the same logical timer action to fire more than once.               |
 | Stale scheduled action                  | A timer fires after the condition that originally authorized it has already changed.                      |
 
-#### Interaction Identity, Retry, and Delivery Semantics
+### Interaction Identity, Retry, and Delivery Semantics
 
 | Situation                             | Threat to preserve Contract meaning against                                                                              |
 |---------------------------------------|--------------------------------------------------------------------------------------------------------------------------|
@@ -447,7 +691,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Deduplication-window expiry           | A very late retry arrives after the receiver has forgotten prior interaction identity.                                   |
 | Deduplication-state loss              | Recovery removes the material needed to recognize a repeated attempt.                                                    |
 
-#### Ordering and Causality
+### Ordering and Causality
 
 | Situation                             | Threat to preserve Contract meaning against                                                      |
 |---------------------------------------|--------------------------------------------------------------------------------------------------|
@@ -460,7 +704,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Equal or incomparable timestamps      | Time metadata cannot establish the required order between two events.                            |
 | Fan-out completion skew               | Several branches of one larger activity finish at different times.                               |
 
-#### Observation, Replication, and Consistency
+### Observation, Replication, and Consistency
 
 | Situation                     | Threat to preserve Contract meaning against                                                                |
 |-------------------------------|------------------------------------------------------------------------------------------------------------|
@@ -481,7 +725,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Incomplete global observation | No participant has enough current information to know the Whole Machine condition directly.                |
 | Uncommitted observation       | One participant reacts to intermediate material that the producing side later abandons.                    |
 
-#### Concurrent Change and Cross-Core Invariants
+### Concurrent Change and Cross-Core Invariants
 
 | Situation                                | Threat to preserve Contract meaning against                                                              |
 |------------------------------------------|----------------------------------------------------------------------------------------------------------|
@@ -501,7 +745,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Stale lock holder                        | A participant continues acting after another participant considers its ownership expired.                |
 | Ownership-transfer race                  | Old and new owners overlap or leave a gap while authority moves.                                         |
 
-#### Atomicity, Commit, and Recovery
+### Atomicity, Commit, and Recovery
 
 | Situation                              | Threat to preserve Contract meaning against                                                                         |
 |----------------------------------------|---------------------------------------------------------------------------------------------------------------------|
@@ -524,7 +768,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Cross-shard atomicity                  | One logical change spans independently owned partitions.                                                            |
 | Transaction timeout during commit      | A caller reaches its time boundary while participants are still deciding the commit result.                         |
 
-#### Replication, Leadership, and Membership
+### Replication, Leadership, and Membership
 
 | Situation                    | Threat to preserve Contract meaning against                                                                    |
 |------------------------------|----------------------------------------------------------------------------------------------------------------|
@@ -546,7 +790,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Leader lease uncertainty     | A leader relies on time-based authority while another participant may already consider that authority expired. |
 | Consensus liveness limit     | Required agreement may preserve safety while progress becomes impossible under the current failures.           |
 
-#### Partitioning, Sharding, and Ownership
+### Partitioning, Sharding, and Ownership
 
 | Situation                    | Threat to preserve Contract meaning against                                                  |
 |------------------------------|----------------------------------------------------------------------------------------------|
@@ -563,7 +807,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Cross-shard transaction      | One atomic requirement spans separate partition owners.                                      |
 | Resharding with version skew | Ownership changes while old and new participants understand the material differently.        |
 
-#### Discovery, Topology, and Failure Domains
+### Discovery, Topology, and Failure Domains
 
 | Situation                                     | Threat to preserve Contract meaning against                                                       |
 |-----------------------------------------------|---------------------------------------------------------------------------------------------------|
@@ -584,7 +828,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Correlated failure                            | A common cause defeats several redundant participants at once.                                    |
 | Shared dependency failure                     | Independent Cores fail together because they rely on the same hidden service or resource.         |
 
-#### Load, Capacity, and Failure Amplification
+### Load, Capacity, and Failure Amplification
 
 | Situation                      | Threat to preserve Contract meaning against                                                                 |
 |--------------------------------|-------------------------------------------------------------------------------------------------------------|
@@ -610,7 +854,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Fan-out amplification          | One admitted interaction creates enough downstream work to overload otherwise healthy participants.         |
 | Straggler amplification        | Completion of a larger relation is dominated by its slowest required participant.                           |
 
-#### Version, Schema, Configuration, and Contract World Skew
+### Version, Schema, Configuration, and Contract World Skew
 
 | Situation                      | Threat to preserve Contract meaning against                                                        |
 |--------------------------------|----------------------------------------------------------------------------------------------------|
@@ -631,7 +875,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Mixed replica versions         | Replicas of what should be one machine do not execute equivalent semantics.                        |
 | Downgrade incompatibility      | A failed upgrade cannot safely return to the previous version.                                     |
 
-#### Availability and Degraded Operation
+### Availability and Degraded Operation
 
 | Situation                 | Threat to preserve Contract meaning against                                                       |
 |---------------------------|---------------------------------------------------------------------------------------------------|
@@ -648,7 +892,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Partial result            | A caller receives only the part of the larger result that could be established.                   |
 | Best-effort completion    | The Whole Machine continues even though some participating obligations remain unresolved.         |
 
-#### Streaming, Event, and Queue-Based Realizations
+### Streaming, Event, and Queue-Based Realizations
 
 | Situation                                   | Threat to preserve Contract meaning against                                                                    |
 |---------------------------------------------|----------------------------------------------------------------------------------------------------------------|
@@ -668,7 +912,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Poison material                             | One item repeatedly fails and blocks or destabilizes normal progress.                                          |
 | Dead-letter divergence                      | Failed material leaves the normal flow and no longer participates in the same completion semantics.            |
 
-#### Security, Trust, and Arbitrary Faults
+### Security, Trust, and Arbitrary Faults
 
 | Situation                          | Threat to preserve Contract meaning against                                                   |
 |------------------------------------|-----------------------------------------------------------------------------------------------|
@@ -687,7 +931,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Cross-tenant identity mix-up       | Material from one tenant or authority domain is attributed to another.                        |
 | Protocol downgrade                 | Participants are induced to use weaker semantics than the intended Whole Machine relation.    |
 
-#### Diagnostics, Attribution, and Audit
+### Diagnostics, Attribution, and Audit
 
 | Situation                                     | Threat to preserve Contract meaning against                                                                       |
 |-----------------------------------------------|-------------------------------------------------------------------------------------------------------------------|
@@ -705,7 +949,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Duplicate audit record                        | Replay records one authoritative action more than once.                                                           |
 | Unknown terminal outcome                      | Recovery and evidence cannot establish whether the logical interaction succeeded, failed, or remained incomplete. |
 
-#### External Dependencies and Irreversible Effects
+### External Dependencies and Irreversible Effects
 
 | Situation                           | Threat to preserve Contract meaning against                                                        |
 |-------------------------------------|----------------------------------------------------------------------------------------------------|
@@ -723,7 +967,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | External acknowledgement loss       | The effect occurs but the Whole Machine receives no reliable confirmation.                         |
 | Unknown dependency failure model    | The Whole Machine relies on another distributed system whose guarantees are weaker or unspecified. |
 
-#### Determinism and Realization Leakage
+### Determinism and Realization Leakage
 
 | Situation                              | Threat to preserve Contract meaning against                                                                  |
 |----------------------------------------|--------------------------------------------------------------------------------------------------------------|
@@ -740,7 +984,7 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Partial-failure-dependent meaning      | The realization invents a new semantic result only because a particular node or network path failed.         |
 | Local randomness or wall-clock leakage | A backend-local source changes meaning that the Contract did not authorize it to choose.                     |
 
-#### Fundamental Guarantee Boundaries
+### Fundamental Guarantee Boundaries
 
 | Situation                                                                  | Threat to preserve Contract meaning against                                                                                          |
 |----------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
@@ -754,62 +998,3 @@ Governance trigger or Contract World selection. Their resilience mechanisms are 
 | Atomicity across non-transactional participants                            | A strong all-or-nothing guarantee may be unrealizable when a required participant cannot take part in an equivalent commit boundary. |
 | Perfect global clock assumption                                            | Distributed participants cannot treat unsynchronized local clocks as one exact source of global event order.                         |
 | Byzantine tolerance assumption                                             | Arbitrary or malicious faults require a stronger failure model than ordinary crash and omission failures.                            |
-
----
-
-## 4. Verification
-
-Verification must reject Whole Machine definitions that depend on undeclared realization structure.
-
-For each admitted Flow, verify the boundary rules in Sections 3.1 and 3.4. Vary the physical execution while
-holding the Contract inputs fixed. Verify that changing an undeclared property of the producer cannot change
-the Input judgment.
-
-Check the combined result against its sources under the following changes.
-
-| Verification case                                                    | Required result                                                                           |
-|----------------------------------------------------------------------|-------------------------------------------------------------------------------------------|
-| Add a configured Pipeline with no callers and no active Flow.        | The inventory grows by one. The active set is unchanged.                                  |
-| Report the same Payment use through two overlapping Scopes.          | Both memberships remain visible. Count the use once across the two Scopes.                |
-| Admit a second Flow with equal input and the same result.            | The Flow count increases by one, even if both use one generated artifact.                 |
-| Lose the only record of one recipient of a publication.              | The confirmed recipients remain reportable. Their list cannot be presented as exhaustive. |
-| Add an eligible member without changing any previously known member. | An answer claiming complete membership must account for the addition.                     |
-
-For a fixed observation, compare each exposed answer with an independent evaluation from the sources.
-Under concurrent change, check that the source history admits the reported answer under Section 3.5.6.
-Agreement after all changes have finished cannot establish that earlier answers were valid.
-
-| Verification case                                                                    | Required result                                                                                               |
-|--------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
-| Split a group across two stores, move one member and merge the stores again.         | The split and merge leave the obligation and its participants unchanged.                                      |
-| Transfer responsibility for an active Flow while both owners report it.              | Count the Flow once. A gap in reporting cannot establish inactivity.                                          |
-| Start B before A completes and read their activity on opposite sides of the overlap. | Reject an idle result if at least one was active throughout the request.                                      |
-| Change membership and activity together.                                             | The count and member list for one observation agree with the same source state.                               |
-| Remove a Pipeline while a Flow with a Binding continues.                             | The current inventory excludes the Pipeline. The active-use answer retains the Flow and its original Binding. |
-| Complete a superseded calculation after its replacement.                             | The late result cannot displace the current answer without establishing current validity.                     |
-| Change a supporting relation without changing the count.                             | A later reuse must account for the new grounds.                                                               |
-
-The exact checks for further Whole Machine relations depend on the decisions in Section 5.
-
-## 5. Deferred Decisions
-
-Section 3.5 takes the identified machine configuration as its starting point. The following questions remain open.
-
-| Area                    | Remaining decision                                                                                                                                       |
-|-------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Machine identity        | What identifies a Whole Machine and fixes its exact boundary when the available configuration is ambiguous?                                              |
-| Cross-Core composition  | Which Contract forms can connect Core surfaces? Do existing Interfaces suffice for every permitted connection?                                           |
-| Authority               | Which additional material, if any, may cross Core boundaries, and who may establish its use?                                                             |
-| Concurrency             | When do coexistence and order carry observable meaning?                                                                                                  |
-| Continuity              | When must collaborating Cores preserve the same Contract World?                                                                                          |
-| Determinism             | Which further guarantees apply to valid Whole Machine compositions?                                                                                      |
-| Observation coverage    | Which current and historical observations must each realization support, and for how long?                                                               |
-| Whole World results     | Which results require distinct forms, and what guarantees apply to each scope of observation?                                                            |
-| Physical separation     | What does separation require when the Contract itself demands it?                                                                                        |
-| Governance              | Can retry or isolation expose a Governance trigger or affect Contract World selection? The same question remains open for circuit breaking and failover. |
-| Distributed realization | Which backend design will address the applicable threats in Section 3.6?                                                                                 |
-
-Settle each Contract obligation before choosing its realization.
-
----
-
